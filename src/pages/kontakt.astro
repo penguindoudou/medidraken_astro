@@ -457,6 +457,8 @@ if (Astro.request.method === "POST") {
                                                 this.taichiCourseTypes = [sub];
                                             } else if (params.has('subject') && params.get('subject') === 'qigong') {
                                                 this.qigongCourseTypes = [sub];
+                                            } else if (params.get('subject') === 'behandling' && ['terapeutisk', 'oljemassage'].includes(sub)) {
+                                                this.behandlingType = [sub];
                                             }
                                         }
                                         if (params.has('location')) this.locations = [params.get('location')];

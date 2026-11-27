@@ -22,7 +22,8 @@ if (!entry) throw new Error(`Missing local copy: src/content/local/hub/${town}.m
 const { Content } = await render(entry);
 const page = entry.data;
 
-const ctaHref = bookingHref({ subject: 'behandling', town });
+// Hub is not service-specific: preselect only the clinic, let the visitor pick the service
+const ctaHref = bookingHref({ town });
 
 const hrefFor = (s: Service) => (townsFor(s.path).includes(town) ? townHref(s.path, town) : s.path);
 const groups: { title: string; note?: string; items: Service[] }[] = [

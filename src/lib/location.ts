@@ -67,9 +67,11 @@ export function withLocationParam(href: string, town: TownSlug | null): string {
 }
 
 /** Booking link to the contact form, preselecting subject and (optionally) the clinic. */
-export function bookingHref(opts: { subject: string; sub?: string; town?: TownSlug | null }): string {
-  const params = new URLSearchParams({ subject: opts.subject });
-  if (opts.sub) params.set('sub', opts.sub);
+export function bookingHref(opts: { subject?: string; sub?: string; town?: TownSlug | null }): string {
+  const params = new URLSearchParams();
+  if (opts.subject) params.set('subject', opts.subject);
+  if (opts.subject && opts.sub) params.set('sub', opts.sub);
   if (opts.town) params.set('location', opts.town);
-  return `/kontakt/?${params.toString()}#tidsbokning`;
+  const query = params.toString();
+  return `/kontakt/${query ? `?${query}` : ''}#tidsbokning`;
 }
