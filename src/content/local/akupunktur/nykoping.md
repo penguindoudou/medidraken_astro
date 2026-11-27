@@ -9,7 +9,7 @@ faq:
   - question: "Var ligger er mottagning i Nyköping?"
     answer: "Vi finns på Östra Storgatan 2, 611 34 Nyköping. Entrén är glasdörren med skylten \"Medidraken Hälsans Mottagning\", mellan Rockbaren och Brovakten, ett par minuters promenad från Stora torget och Sankt Nicolai kyrka."
   - question: "Kan jag parkera nära mottagningen?"
-    answer: "Ja. Vårt tips är parkeringen vid Culturum (biblioteket), där det brukar finnas lediga platser och det är nära till mottagningen. I centrum finns också avgiftsbelagd gatuparkering som du enklast betalar med app, till exempel Parkster eller EasyPark."
+    answer: "Ja. Vårt tips är parkeringen vid Culturum (biblioteket), där det brukar finnas lediga platser och det är nära till mottagningen. Parkeringen är avgiftsbelagd, precis som gatuparkeringen i centrum. Du betalar med kort eller app, till exempel Parkster eller EasyPark, och tider och avgifter står på skyltarna."
   - question: "Vilka tider kan jag komma?"
     answer: "Vi tar emot alla dagar mellan 09 och 20, men alltid efter överenskommelse. Hör av dig så hittar vi en tid som passar dig."
   - question: "Kan jag använda friskvårdsbidrag för akupunktur?"
