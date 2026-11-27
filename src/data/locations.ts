@@ -107,10 +107,12 @@ export const locations: Record<TownSlug, Location> = {
     findUs:
       'Entrén är glasdörren med skylten "Medidraken Hälsans Mottagning", mellan Rockbaren och Brovakten på Östra Storgatan.',
     // Source: research 2026-11-27 (nykoping.se/trafik--resor/parkering, OpenStreetMap). Keep wording general so it does not go stale.
-    // Culturum tip from Johannes (owner, 2026-11-27): usually free spots, short walk.
+    // Culturum tip from Johannes (owner, 2026-11-27): usually vacant spaces, short walk. It is PAID: municipal car park in
+    // the red zone (nykoping.se/trafik--resor/parkering, checked 2026-11-28). Rates left out on purpose (they change, and a
+    // free-hour trial runs to Dec 2026); the signs on site are what applies.
     parking: [
       'Vårt tips: parkera vid Culturum (biblioteket). Där brukar det finnas lediga platser, och det är nära till mottagningen.',
-      'I centrum finns också avgiftsbelagd gatuparkering. Betala med app (t.ex. Parkster eller EasyPark), kort eller sms.',
+      'Både Culturum och gatuparkeringen i centrum är avgiftsbelagda. Betala med kort eller app (t.ex. Parkster eller EasyPark). Tider och avgifter står på skyltarna.',
     ],
     transit: [
       'Närmaste busshållplatser är Östra Kvarngatan och Stadshuset, några minuters promenad bort.',
