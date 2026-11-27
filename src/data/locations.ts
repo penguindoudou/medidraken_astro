@@ -51,10 +51,10 @@ export const services: Record<ServiceKey, Service> = {
 };
 
 /**
- * Visible wording for hours. No clock times on purpose (owner, 2026-11-28): 09–20 is only a rough guideline and times
- * outside it can be arranged. The 09–20 in the schema/Google profile stays as the structured guideline.
+ * Hours wording for the "Tider" box on town pages (owner, 2026-11-28): 09:00–20:00 is the usual guideline, framed as
+ * "vanligtvis" like kontakt.astro, since other times can be arranged. Clock times only here and in the hours FAQ.
  */
-export const HOURS_TEXT = 'Alla dagar, efter överenskommelse. Vi hittar en tid som passar dig.';
+export const HOURS_TEXT = 'Vanligtvis alla dagar mellan kl. 09:00 och 20:00, men vi är flexibla och hittar en tid som passar dig.';
 
 export interface Location {
   slug: TownSlug;
