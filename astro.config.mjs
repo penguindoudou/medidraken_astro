@@ -118,7 +118,11 @@ export default defineConfig({
   devToolbar: {
     enabled: false
   },
+  // Caches live in the checkout, not in node_modules, so git worktrees can symlink node_modules
+  // from the main checkout without sharing (and corrupting) each other's Vite/Astro caches.
+  cacheDir: './.cache/astro',
   vite: {
+    cacheDir: '.cache/vite',
     plugins: [tailwindcss()],
     optimizeDeps: {
       exclude: ['astro/compiler-runtime', 'mrmime']
