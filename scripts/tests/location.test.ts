@@ -61,4 +61,7 @@ test('bookingHref', () => {
     bookingHref({ subject: 'behandling', sub: 'terapeutisk', town: 'gnesta' }),
     '/kontakt/?subject=behandling&sub=terapeutisk&location=gnesta#tidsbokning',
   );
+  // Town hubs: only the clinic is preselected, no service
+  assert.equal(bookingHref({ town: 'nykoping' }), '/kontakt/?location=nykoping#tidsbokning');
+  assert.equal(bookingHref({}), '/kontakt/#tidsbokning');
 });
