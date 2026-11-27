@@ -1,6 +1,6 @@
 ---
 title: "Akupunktur i Gnesta – Dalgatan 20"
-description: "Akupunktur i Gnesta hos TCM-läkare Linnéa Mao på Dalgatan 20, nära Frejahallen. Gratis parkering i tätorten. Tider alla dagar efter överenskommelse."
+description: "Akupunktur i Gnesta hos TCM-läkare Linnéa Mao på Dalgatan 20, nära Frejahallen. Parkering direkt utanför. Tider alla dagar efter överenskommelse."
 h1: "Akupunktur i Gnesta"
 heroSubtitle: "På Dalgatan 20, nära Frejahallen"
 heroText: "I Gnesta tar vi emot på Dalgatan 20, ett par hundra meter söder om Frejahallen. Här får du akupunktur av Linnéa Mao, läkare i traditionell kinesisk medicin, mot smärta, stress och obalanser."
@@ -9,7 +9,7 @@ faq:
   - question: "Var ligger er mottagning i Gnesta?"
     answer: "Vi finns på Dalgatan 20, 646 32 Gnesta, ett par hundra meter söder om Frejahallen och Frejaskolan."
   - question: "Kan jag parkera nära mottagningen?"
-    answer: "Det är gratis att parkera i Gnesta tätort, men vissa platser kräver P-skiva. Kontrollera skyltningen där du ställer bilen."
+    answer: "Ja, du parkerar direkt utanför mottagningen. Själva behandlingen sker i vår egen behandlingsstuga på tomten."
   - question: "Kan jag ta tåget till mottagningen?"
     answer: "Ja. Från Gnesta station, dit pendeltåget från Södertälje och Mälartåg går, är det cirka 1 km, ungefär 15 minuters promenad."
   - question: "Vilka tider kan jag komma?"

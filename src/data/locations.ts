@@ -107,9 +107,10 @@ export const locations: Record<TownSlug, Location> = {
     findUs:
       'Entrén är glasdörren med skylten "Medidraken Hälsans Mottagning", mellan Rockbaren och Brovakten på Östra Storgatan.',
     // Source: research 2026-11-27 (nykoping.se/trafik--resor/parkering, OpenStreetMap). Keep wording general so it does not go stale.
+    // Culturum tip from Johannes (owner, 2026-11-27): usually free spots, short walk.
     parking: [
-      'Avgiftsbelagd gatuparkering i centrum, betala med app (t.ex. Parkster eller EasyPark), kort eller sms.',
-      'Kommunala parkeringar finns i närheten, bland annat vid Culturum.',
+      'Vårt tips: parkera vid Culturum (biblioteket). Där brukar det finnas lediga platser, och det är nära till mottagningen.',
+      'I centrum finns också avgiftsbelagd gatuparkering. Betala med app (t.ex. Parkster eller EasyPark), kort eller sms.',
     ],
     transit: [
       'Närmaste busshållplatser är Östra Kvarngatan och Stadshuset, några minuters promenad bort.',
@@ -128,9 +129,11 @@ export const locations: Record<TownSlug, Location> = {
     gbpUrl: 'https://maps.google.com/?cid=1076983961258570872',
     mapUrl: a.gnesta.mapUrl,
     embedUrl: a.gnesta.embedUrl,
-    // Source: research 2026-11-27 (gnesta.se parkering, OSRM walking route, sormlandstrafiken.se).
-    // Not claimed: that the lots by Frejahallen are public, or a direct pendeltåg to Stockholm (line 48 only runs to Södertälje).
-    parking: ['Det är gratis att parkera i Gnesta tätort, men vissa platser kräver P-skiva. Kontrollera skyltningen.'],
+    // Source: research 2026-11-27 (OSRM walking route, sormlandstrafiken.se); parking + stuga from owner 2026-11-27.
+    // Not claimed: a direct pendeltåg to Stockholm (line 48 only runs to Södertälje). Not said on purpose: that the
+    // owners live here, or that sessions sometimes happen in the main house or outdoors (varies, would confuse).
+    findUs: 'Behandlingarna ges i vår egen behandlingsstuga på tomten, i en lugn och avskild miljö.',
+    parking: ['Du parkerar direkt utanför mottagningen.'],
     transit: ['Från Gnesta station (pendeltåg från Södertälje eller Mälartåg) är det cirka 1 km, ungefär 15 minuters promenad.'],
     landmarks: ['Ett par hundra meter söder om Frejahallen och Frejaskolan.'],
     offers: allServices,
@@ -146,8 +149,8 @@ export const locations: Record<TownSlug, Location> = {
     mapUrl: a.oxelosund.mapUrl,
     embedUrl: a.oxelosund.embedUrl,
     // Source: research 2026-11-27 (OpenStreetMap stops, Transit timetable data). Line numbers left out on purpose
-    // (could not be confirmed on sormlandstrafiken.se and would go stale). Parking: owner to supply.
-    parking: [],
+    // (could not be confirmed on sormlandstrafiken.se and would go stale). Parking from owner 2026-11-27.
+    parking: ['Vi har en egen stor parkering precis utanför. Som kund parkerar du där gratis så länge ditt besök varar.'],
     transit: [
       'Närmaste busshållplats är Trädgårdsgatan, cirka 100 meter bort, med bussar till och från Nyköping. Aktuella tider finns på sormlandstrafiken.se.',
       'Hållplatsen Esplanaden ligger cirka 250 meter bort.',
