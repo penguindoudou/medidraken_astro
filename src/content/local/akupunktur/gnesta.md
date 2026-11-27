@@ -9,13 +9,13 @@ faq:
   - question: "Var ligger er mottagning i Gnesta?"
     answer: "Vi finns på Dalgatan 20, 646 32 Gnesta, ett par hundra meter söder om Frejahallen och Frejaskolan."
   - question: "Kan jag parkera nära mottagningen?"
-    answer: "Ja, du parkerar direkt utanför mottagningen. Själva behandlingen sker i vår egen behandlingsstuga på tomten."
+    answer: "Ja, du parkerar direkt utanför mottagningen. Knacka på huvudentrén när du kommer. Behandlingen sker oftast i vår egen behandlingsstuga på tomten."
   - question: "Kan jag ta tåget till mottagningen?"
     answer: "Ja. Från Gnesta station, dit pendeltåget från Södertälje och Mälartåg går, är det cirka 1 km, ungefär 15 minuters promenad."
   - question: "Vilka tider kan jag komma?"
-    answer: "Vi tar emot alla dagar mellan 09 och 20, men alltid efter överenskommelse. Hör av dig så hittar vi en tid som passar dig."
+    answer: "Vi tar emot alla dagar i veckan, alltid efter överenskommelse. Hör av dig så hittar vi tillsammans en tid som passar dig."
 ---
 
 Här tar vi emot dig som bor i Gnesta med omnejd och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje. Linnéa Mao behandlar bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.
 
-Alla besök sker efter tidsbokning, alla dagar i veckan mellan 09 och 20. Alla våra behandlingar är godkända för friskvårdsbidrag.
+Alla besök sker efter tidsbokning, alla dagar i veckan. Alla våra behandlingar är godkända för friskvårdsbidrag.

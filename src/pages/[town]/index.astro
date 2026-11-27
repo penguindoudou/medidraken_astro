@@ -30,7 +30,7 @@ const groups: { title: string; note?: string; items: Service[] }[] = [
     { title: 'Behandlingar', items: loc.offers.map((k) => services[k]).filter((s) => s.kind === 'behandling') },
     {
         title: 'Kurser',
-        note: 'Planerade kursstarter visas på kurssidan. Finns ingen start än kan du anmäla intresse, så hör vi av oss när en grupp startar.',
+        note: [loc.courseNote, 'Planerade kursstarter visas på kurssidan. Finns ingen start än kan du anmäla intresse, så hör vi av oss när en grupp startar.'].filter(Boolean).join(' '),
         items: loc.offers.map((k) => services[k]).filter((s) => s.kind === 'kurs'),
     },
     {

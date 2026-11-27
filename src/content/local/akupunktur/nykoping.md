@@ -11,11 +11,11 @@ faq:
   - question: "Kan jag parkera nära mottagningen?"
     answer: "Ja. Vårt tips är parkeringen vid Culturum (biblioteket), där det brukar finnas lediga platser och det är nära till mottagningen. Parkeringen är avgiftsbelagd, precis som gatuparkeringen i centrum. Du betalar med kort eller app, till exempel Parkster eller EasyPark, och tider och avgifter står på skyltarna."
   - question: "Vilka tider kan jag komma?"
-    answer: "Vi tar emot alla dagar mellan 09 och 20, men alltid efter överenskommelse. Hör av dig så hittar vi en tid som passar dig."
+    answer: "Vi tar emot alla dagar i veckan, alltid efter överenskommelse. Hör av dig så hittar vi tillsammans en tid som passar dig."
   - question: "Kan jag använda friskvårdsbidrag för akupunktur?"
     answer: "Ja, alla våra behandlingar är godkända för friskvårdsbidrag."
 ---
 
 De flesta av våra klienter kommer från Nyköping med omnejd, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil. Här behandlar Linnéa Mao bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur. Vid behov kompletteras behandlingen med öronakupunktur eller värmande moxa.
 
-Alla besök sker efter tidsbokning. Vi har inga fasta mottagningsdagar, utan bokar tid efter vad som passar dig – alla dagar i veckan mellan 09 och 20.
+Alla besök sker efter tidsbokning. Vi har inga fasta mottagningsdagar, utan bokar tid efter vad som passar dig, alla dagar i veckan.
