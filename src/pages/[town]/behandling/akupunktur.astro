@@ -9,6 +9,7 @@ import AkupunkturConditions from '../../../components/services/akupunktur/Akupun
 import AkupunkturPractitioner from '../../../components/services/akupunktur/AkupunkturPractitioner.astro';
 import AkupunkturCTA from '../../../components/services/akupunktur/AkupunkturCTA.astro';
 import SymptomFAQ from '../../../components/symptom/SymptomFAQ.astro';
+import Icon from '../../../components/Icon.astro';
 import Breadcrumbs from '../../../components/local/Breadcrumbs.astro';
 import LocationSwitcher from '../../../components/local/LocationSwitcher.astro';
 import LocationInfo from '../../../components/local/LocationInfo.astro';
@@ -51,31 +52,58 @@ const serviceSchema = townServiceSchema({
     <LocationSwitcher basePath={BASE_PATH} current={town} />
     <Breadcrumbs items={[{ name: loc.name, path: hubHref(town) }, { name: 'Akupunktur', path: townHref(BASE_PATH, town) }]} />
 
-    <section class="section-standard bg-white">
+    <section class="bg-white pt-20 lg:pt-28 pb-12 lg:pb-16">
         <div class="container-base max-w-3xl">
             <h2 class="text-brand-earth mb-6">{page.introHeading}</h2>
             <div class="space-y-4 text-lg text-neutral-700 leading-relaxed">
                 <Content />
             </div>
         </div>
-        <!-- Fold-out instead of a link to /behandling/akupunktur/: the visitor stays on the town page.
-             Native <details>: works without JS and the content is in the HTML. -->
-        <details class="group mt-8">
-            <summary class="container-base max-w-3xl flex items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-brand-sky hover:text-brand-sky-dark font-semibold text-lg">
-                <span class="h-9 w-9 shrink-0 rounded-full bg-white shadow-sm border border-brand-earth/15 flex items-center justify-center">
-                    <svg class="h-5 w-5 transition-transform duration-200 group-open:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6" />
-                    </svg>
-                </span>
-                Hur fungerar akupunktur?
-            </summary>
-            <div class="container-base max-w-5xl mt-8">
-                <div class="rounded-3xl bg-brand-earth-lightest px-4 py-10 md:px-10 md:py-14">
-                    <AkupunkturHowItWorks embedded />
+    </section>
+
+    <!-- Fold-out instead of a link to /behandling/akupunktur/, so the visitor stays on the town page.
+         Native <details>: works without JS, and the content is in the HTML. When open, the teaser card
+         gives way to the full-width section from the general page, closed again by "Visa mindre". -->
+    <details id="hur-fungerar-akupunktur" class="group">
+        <summary class="block list-none [&::-webkit-details-marker]:hidden cursor-pointer bg-white pb-4 lg:pb-6 group-open:hidden focus:outline-none">
+            <div class="container-base max-w-3xl">
+                <div class="flex items-center gap-4 md:gap-6 rounded-2xl bg-brand-earth-lightest border border-brand-earth/10 p-5 md:p-7 shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 hover:border-brand-earth/25 [summary:focus-visible_&]:ring-2 [summary:focus-visible_&]:ring-brand-earth/40">
+                    <div class="hidden sm:flex h-14 w-14 md:h-16 md:w-16 shrink-0 rounded-full bg-white items-center justify-center ring-4 ring-brand-earth/5">
+                        <Icon name="Yin_yang" class="h-10 w-10 md:h-11 md:w-11 text-brand-sky" />
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-heading text-lg sm:text-xl md:text-2xl font-bold text-brand-earth-dark m-0 leading-snug">Hur fungerar akupunktur?</p>
+                        <p class="text-sm md:text-base text-neutral-600 m-0 mt-1">Från obalans till balans i tre steg, och hur vi ibland kompletterar med öronakupunktur och moxa.</p>
+                    </div>
+                    <span class="h-10 w-10 shrink-0 rounded-full bg-brand-earth text-white flex items-center justify-center shadow-sm" aria-hidden="true">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" d="M19 9l-7 7-7-7" /></svg>
+                    </span>
                 </div>
             </div>
-        </details>
-    </section>
+        </summary>
+        <AkupunkturHowItWorks>
+            <div class="text-center mt-10 md:mt-14">
+                <button type="button" data-fold-close class="inline-flex items-center gap-2 rounded-full border border-brand-earth/20 bg-white px-6 py-3 font-semibold text-brand-earth-dark shadow-sm transition-all duration-200 hover:border-brand-earth/40 hover:shadow-md hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-earth/40">
+                    Visa mindre
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" d="M5 15l7-7 7 7" /></svg>
+                </button>
+            </div>
+        </AkupunkturHowItWorks>
+    </details>
+
+    <script>
+        // "Visa mindre": close the fold-out and bring the teaser card back into view,
+        // so the visitor is not left further down the page once the content collapses.
+        document.querySelectorAll<HTMLButtonElement>('[data-fold-close]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const details = btn.closest('details');
+                if (!details) return;
+                details.open = false;
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                details.querySelector('summary')?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+            });
+        });
+    </script>
 
     <LocationInfo town={town} ctaHref={ctaHref} />
     <AkupunkturConditions />
