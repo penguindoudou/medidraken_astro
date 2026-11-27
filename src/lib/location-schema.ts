@@ -81,7 +81,7 @@ export function clinicDescription(town: TownSlug): string {
   const hasCompany = loc.offers.some((k) => services[k].kind === 'foretag');
   return [
     `${capitalize(joinSv(offered.map((s) => s.short)))} ${loc.inName}.`,
-    `Medidraken erbjuder TCM-behandlingar på ${loc.address.full}, alla dagar 09–20 efter överenskommelse.`,
+    `Medidraken erbjuder TCM-behandlingar på ${loc.address.full}, alla dagar efter överenskommelse.`,
     hasCompany ? 'Företagsbehandlingar på plats möjliga.' : '',
   ]
     .filter(Boolean)

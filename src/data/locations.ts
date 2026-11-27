@@ -50,8 +50,11 @@ export const services: Record<ServiceKey, Service> = {
   },
 };
 
-/** General wording for hours: every day 09–20, always by appointment. */
-export const HOURS_TEXT = 'Alla dagar 09–20, efter överenskommelse';
+/**
+ * Visible wording for hours. No clock times on purpose (owner, 2026-11-28): 09–20 is only a rough guideline and times
+ * outside it can be arranged. The 09–20 in the schema/Google profile stays as the structured guideline.
+ */
+export const HOURS_TEXT = 'Alla dagar, efter överenskommelse. Vi hittar en tid som passar dig.';
 
 export interface Location {
   slug: TownSlug;
@@ -72,6 +75,8 @@ export interface Location {
   entrancePhotoAlt?: string;
   /** One or two sentences on how to recognise the door. Only verified facts. */
   findUs?: string;
+  /** Where courses are held in this town (shown on the hub's course group). */
+  courseNote?: string;
   parking: string[];
   transit: string[];
   landmarks: string[];
@@ -104,6 +109,7 @@ export const locations: Record<TownSlug, Location> = {
     entrancePhoto: nykopingEntrance,
     entrancePhotoAlt:
       'Entrén till Medidraken Hälsans Mottagning på Östra Storgatan 2 i Nyköping, glasdörren mellan Rockbaren och Brovakten',
+    courseNote: 'Kurserna hålls i bra lokaler inomhus, och utomhus när vädret är fint.',
     findUs:
       'Entrén är glasdörren med skylten "Medidraken Hälsans Mottagning", mellan Rockbaren och Brovakten på Östra Storgatan.',
     // Source: research 2026-11-27 (nykoping.se/trafik--resor/parkering, OpenStreetMap). Keep wording general so it does not go stale.
@@ -134,7 +140,10 @@ export const locations: Record<TownSlug, Location> = {
     // Source: research 2026-11-27 (OSRM walking route, sormlandstrafiken.se); parking + stuga from owner 2026-11-27.
     // Not claimed: a direct pendeltåg to Stockholm (line 48 only runs to Södertälje). Not said on purpose: that the
     // owners live here, or that sessions sometimes happen in the main house or outdoors (varies, would confuse).
-    findUs: 'Behandlingarna ges i vår egen behandlingsstuga på tomten, i en lugn och avskild miljö.',
+    // Owner 2026-11-28: knock on the main door; treatments are usually in the cottage.
+    findUs:
+      'Knacka på huvudentrén när du kommer. Behandlingarna ges oftast i vår egen behandlingsstuga på tomten, i en lugn och avskild miljö.',
+    courseNote: 'När vädret är fint tränar vi gärna utomhus.',
     parking: ['Du parkerar direkt utanför mottagningen.'],
     transit: ['Från Gnesta station (pendeltåg från Södertälje eller Mälartåg) är det cirka 1 km, ungefär 15 minuters promenad.'],
     landmarks: ['Ett par hundra meter söder om Frejahallen och Frejaskolan.'],
@@ -159,6 +168,7 @@ export const locations: Record<TownSlug, Location> = {
     ],
     landmarks: ['En kort promenad nordost om Oxelösunds centrum, nära brandstationen.'],
     // Courses are advertised here too and start when there is enough interest.
+    courseNote: 'Kurserna hålls i bra lokaler inomhus, och utomhus när vädret är fint.',
     offers: allServices,
   },
 };

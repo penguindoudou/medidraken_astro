@@ -146,6 +146,7 @@ The cost: the general page isn't the URL parent of its town versions. That's har
   - point each clinic's `url` to its hub once the hub exists;
   - add an `extraSchema` prop so a town page can add a `Service` (e.g. Akupunktur) whose `provider` is `{"@id": ".../#gnesta"}`. That reference is what tells Google "this page is about the Gnesta clinic"; today every page describes all three equally.
   - ✅ Hours fixed 2026-11-27: the schema now says every day 09–20, matching the page text (by appointment).
+  - ✅ 2026-11-28 (owner): no clock times in visible text. 09–20 is only a rough guideline and other times can be arranged, so pages say "alla dagar, efter överenskommelse" (`HOURS_TEXT`). The 09–20 stays only in the schema and the Google profile, as the structured guideline.
   - Use the profile pins for `geo` (after P0.3d).
   - Build each clinic's description from the town's `offers`. Oxelösund keeps Tai Chi and Qigong (advertised, starting when there's enough demand).
   - Courses: **no per-town status flag**. Use the pattern the course pages already have (`kurser/tai-chi/index.astro:421`, `helgkurser.astro:359`): when there are upcoming dates, show `CourseScheduleTable`; when there aren't, show "inga schemalagda starter just nu" plus the interest options, and always encourage people to register interest. The town pages filter `courses.json` by `location`, so a town's state follows the course sheet automatically. Add an Oxelösund row in the sheet and the Oxelösund page shows the dates, with no code change. Same for all 3 towns (owner agreed, 2026-11-27).
@@ -179,6 +180,7 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 
 ### Phase 4: För företag → Phase 5: Kurser → Phase 6: Upplevelser
 One worktree each, same recipe as Phase 2. For courses, create only the towns where courses run.
+Course venues (owner, 2026-11-28): Tai Chi and Qigong run outdoors when the weather is nice in all three towns. Nyköping and Oxelösund have good indoor venues, so make those a selling point there. Gnesta: outdoors in fine weather. Already in `locations.ts` as `courseNote` and shown on the hubs; reuse it on the course town pages.
 
 ### Phase 7: Tier 2 (worktree `local-seo/tier2`)
 - [ ] **T1** Add `LocalAvailability` and the preference-aware CTA to `SymptomCTA.astro` (covers all symptom pages in one change) and to the Hälsomål pages
