@@ -16,4 +16,19 @@ const artiklar = defineCollection({
   }),
 });
 
-export const collections = { artiklar };
+// Unique local copy for town pages: src/content/local/<service>/<town>.md (id "akupunktur/gnesta").
+// Frontmatter holds the SEO fields and FAQ; the markdown body is the local intro text.
+const local = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/local' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().max(170),
+    h1: z.string(),
+    heroSubtitle: z.string(),
+    heroText: z.string(),
+    introHeading: z.string(),
+    faq: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
+  }),
+});
+
+export const collections = { artiklar, local };

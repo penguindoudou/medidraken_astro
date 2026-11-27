@@ -1,0 +1,87 @@
+---
+// Town hub: /nykoping/, /gnesta/, /oxelosund/. Parent of every town page and the target for each
+// Google Business Profile's website link (Phase 3). Minimal for now: local info + what is offered here.
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/local/Breadcrumbs.astro';
+import LocationSwitcher from '../../components/local/LocationSwitcher.astro';
+import LocationInfo from '../../components/local/LocationInfo.astro';
+import { TOWN_SLUGS, locations, services, type Service, type TownSlug } from '../../data/locations.ts';
+import { bookingHref, hubHref, townHref, townsFor } from '../../lib/location.ts';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+    return TOWN_SLUGS.map((town) => ({ params: { town } }));
+}
+
+const town = Astro.params.town as TownSlug;
+const loc = locations[town];
+const entry = await getEntry('local', `hub/${town}`);
+if (!entry) throw new Error(`Missing local copy: src/content/local/hub/${town}.md`);
+const { Content } = await render(entry);
+const page = entry.data;
+
+const ctaHref = bookingHref({ subject: 'behandling', town });
+
+const hrefFor = (s: Service) => (townsFor(s.path).includes(town) ? townHref(s.path, town) : s.path);
+const groups: { title: string; note?: string; items: Service[] }[] = [
+    { title: 'Behandlingar', items: loc.offers.map((k) => services[k]).filter((s) => s.kind === 'behandling') },
+    {
+        title: 'Kurser',
+        note: 'Planerade kursstarter visas på kurssidan. Finns ingen start än kan du anmäla intresse, så hör vi av oss när en grupp startar.',
+        items: loc.offers.map((k) => services[k]).filter((s) => s.kind === 'kurs'),
+    },
+    {
+        title: 'För företag',
+        note: 'Vi tar emot på mottagningen och kan på förfrågan komma till er arbetsplats.',
+        items: loc.offers.map((k) => services[k]).filter((s) => s.kind === 'foretag'),
+    },
+].filter((g) => g.items.length > 0);
+---
+
+<BaseLayout title={page.title} description={page.description} location={town}>
+    <section class="bg-brand-earth-dark text-white">
+        <div class="container-base max-w-4xl py-16 md:py-24 text-center">
+            <h1 class="text-brand-earth-lighter mb-4">{page.h1}</h1>
+            <p class="text-xl md:text-2xl font-semibold text-white/90 mb-3">{page.heroSubtitle}</p>
+            <p class="text-lg text-white/80 max-w-2xl mx-auto">{page.heroText}</p>
+            <div class="mt-8">
+                <a href={ctaHref} class="btn btn-primary-on-dark shadow-lg shadow-black/10 px-8 py-4 text-lg mb-0 inline-block">
+                    Boka tid {loc.inName}
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <LocationSwitcher basePath="/" current={town} />
+    <Breadcrumbs items={[{ name: loc.name, path: hubHref(town) }]} />
+
+    <section class="section-standard bg-brand-earth-lightest">
+        <div class="container-base max-w-5xl">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-brand-earth mb-4">{page.introHeading}</h2>
+                <div class="text-lg text-neutral-700"><Content /></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {groups.map((g) => (
+                    <div class="bg-white rounded-2xl p-6 border border-brand-earth/10 shadow-sm">
+                        <h3 class="text-xl font-bold text-brand-earth-dark mb-4">{g.title}</h3>
+                        <ul class="space-y-3 list-none">
+                            {g.items.map((s) => (
+                                <li>
+                                    <a href={hrefFor(s)} class="text-brand-sky hover:text-brand-sky-dark font-medium">
+                                        {s.name} {townsFor(s.path).includes(town) ? loc.inName : ''} &rarr;
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                        {g.note && <p class="text-sm text-neutral-600 mt-4">{g.note}</p>}
+                    </div>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <LocationInfo town={town} ctaHref={ctaHref} />
+</BaseLayout>

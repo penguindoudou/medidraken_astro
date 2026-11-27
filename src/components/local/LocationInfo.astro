@@ -1,0 +1,79 @@
+---
+// The local block: address, hours, how to find the door, parking, transit, entrance photo and map.
+// Everything comes from src/data/locations.ts; empty lists are simply not shown.
+import { Image } from 'astro:assets';
+import { siteConfig } from '../../data/site.ts';
+import { locations, HOURS_TEXT, type TownSlug } from '../../data/locations.ts';
+
+interface Props {
+    town: TownSlug;
+    heading?: string;
+    /** Booking link for the button (already carries ?location=). */
+    ctaHref: string;
+}
+
+const { town, ctaHref } = Astro.props;
+const loc = locations[town];
+const heading = Astro.props.heading ?? `Hitta till mottagningen ${loc.inName}`;
+const groups = [
+    { title: 'Parkering', items: loc.parking },
+    { title: 'Buss & tåg', items: loc.transit },
+    { title: 'I närheten', items: loc.landmarks },
+].filter((g) => g.items.length > 0);
+---
+<section class="section-standard bg-white" id="hitta-hit">
+    <div class="container-base max-w-6xl">
+        <h2 class="text-brand-earth text-center mb-10">{heading}</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
+            <div class="space-y-6">
+                <div class="bg-brand-accent/10 rounded-2xl p-6 border border-brand-accent/20">
+                    <p class="text-sm uppercase tracking-wide text-brand-earth-dark/70 font-semibold mb-1">Adress</p>
+                    <p class="text-xl font-bold text-brand-earth-dark">{loc.address.street}</p>
+                    <p class="text-neutral-700">{loc.address.zip} {loc.address.city}</p>
+                    {loc.findUs && <p class="text-neutral-700 mt-3">{loc.findUs}</p>}
+                    <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-neutral-700">
+                        <dt class="font-semibold">Tider</dt>
+                        <dd>{HOURS_TEXT}</dd>
+                        <dt class="font-semibold">Bokning</dt>
+                        <dd><a href={`tel:${siteConfig.phones.linnea.clean}`} class="text-brand-sky hover:text-brand-sky-dark">{siteConfig.phones.linnea.display}</a> ({siteConfig.phones.linnea.name})</dd>
+                    </dl>
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <a href={ctaHref} class="btn btn-primary-on-dark px-6 py-3 mb-0">Boka tid {loc.inName}</a>
+                        <a href={loc.mapUrl} target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center px-4 py-3 text-brand-sky hover:text-brand-sky-dark font-semibold">
+                            Visa på Google Maps &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                {groups.length > 0 && (
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {groups.map((g) => (
+                            <div class="rounded-2xl border border-neutral-200 p-5">
+                                <h3 class="text-base font-bold text-brand-earth-dark mb-2">{g.title}</h3>
+                                <ul class="space-y-2 text-sm text-neutral-700 list-none">
+                                    {g.items.map((item) => <li>{item}</li>)}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            <div class="space-y-4">
+                {loc.entrancePhoto && (
+                    <figure>
+                        <Image src={loc.entrancePhoto} alt={loc.entrancePhotoAlt ?? `Entrén ${loc.inName}`}
+                            widths={[600, 1200]} sizes="(min-width: 1024px) 560px, 100vw"
+                            class="w-full rounded-2xl object-cover shadow-sm" />
+                        <figcaption class="text-sm text-neutral-500 mt-2">Entrén på {loc.address.street}, {loc.address.city}</figcaption>
+                    </figure>
+                )}
+                <div class="w-full h-72 rounded-2xl overflow-hidden bg-neutral-200 border border-neutral-200">
+                    <iframe src={loc.embedUrl} title={`Karta: Medidraken ${loc.inName}`} width="100%" height="100%"
+                        style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

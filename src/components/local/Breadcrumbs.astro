@@ -1,0 +1,27 @@
+---
+// Visible breadcrumb trail + BreadcrumbList schema. Last item is the current page (not linked).
+import { breadcrumbSchema } from '../../lib/location-schema.ts';
+
+interface Props {
+    items: { name: string; path: string }[];
+}
+
+const { items } = Astro.props;
+const schema = breadcrumbSchema([{ name: 'Hem', path: '/' }, ...items]);
+---
+<nav aria-label="Brödsmulor" class="bg-white border-b border-neutral-100">
+    <ol class="container-base flex flex-wrap items-center gap-x-2 gap-y-1 py-3 text-sm text-neutral-500">
+        <li><a href="/" class="hover:text-brand-earth transition-colors">Hem</a></li>
+        {items.map((item, i) => (
+            <li class="flex items-center gap-2">
+                <span aria-hidden="true">/</span>
+                {i === items.length - 1 ? (
+                    <span class="text-neutral-800 font-medium" aria-current="page">{item.name}</span>
+                ) : (
+                    <a href={item.path} data-no-localize class="hover:text-brand-earth transition-colors">{item.name}</a>
+                )}
+            </li>
+        ))}
+    </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

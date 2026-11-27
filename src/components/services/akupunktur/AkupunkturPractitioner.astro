@@ -1,0 +1,44 @@
+---
+// Shared akupunktur section: meet the acupuncturist.
+import { Image } from 'astro:assets';
+import linnea_mao_profileImage from '../../../assets/images/linnea_mao_profile.jpg';
+---
+    <!-- ======================================= -->
+    <!-- Sektion 4.5: Din Akupunktör             -->
+    <!-- ======================================= -->
+    <section class="section-standard bg-white pt-16 pb-8">
+        <div class="container-base max-w-4xl text-center">
+            <h2 class="text-brand-earth mb-4">Möt din Akupunktör</h2>
+            <p class="text-lg text-neutral-700 max-w-2xl mx-auto mb-12">
+                Hos oss utförs alla akupunkturbehandlingar av Linnéa Mao, läkare i
+                Traditionell Kinesisk Medicin. Hennes erfarenhet av att hjälpa patienter i Sverige sedan 2007
+                garanterar en trygg och mjuk behandling anpassad för dig.
+            </p>
+
+            <div class="max-w-2xl mx-auto px-4">
+                <article
+                    class="team-card flex-row items-start bg-brand-accent/5 border border-brand-accent/20 text-left overflow-hidden">
+                    <div class="relative w-36 md:w-64 shrink-0 aspect-[4/5] overflow-hidden">
+                        <Image src={linnea_mao_profileImage} alt="Linnéa Mao"
+                            class="absolute inset-0 h-full w-full object-cover object-top" />
+                    </div>
+                    <div class="team-content justify-center py-4 md:py-6 pl-5 md:pl-6">
+                        <h3 class="team-name text-xl">Linnéa Mao</h3>
+                        <p class="team-role text-xs">Läkare i TCM, Terapeut & Akupunktör</p>
+                        <div class="team-bio">
+                            <p class="text-sm leading-relaxed">Som TCM-läkare och akupunktör
+                                kombinerar Linnéa djup medicinsk kompetens med ett mjukt och inkännande bemötande i sina
+                                behandlingar.</p>
+                        </div>
+                        <div class="flex justify-left mt-10 pb-4">
+                            <a href="/om-oss/#team" class="btn-tertiary text-lg flex items-center group/link">
+                                Läs mer om Linnéa
+                                <span
+                                    class="ml-2 transform transition-transform group-hover/link:translate-x-1">&rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
