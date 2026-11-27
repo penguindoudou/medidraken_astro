@@ -7,5 +7,3 @@ heroText: "Akupunktur, medicinsk kinesisk massage, Tai Chi och Qigong på hemmap
 introHeading: "Det här erbjuder vi i Gnesta"
 faq: []
 ---
-
-Här samlar vi allt vi erbjuder på mottagningen i Gnesta, med adress, karta och vägbeskrivning.

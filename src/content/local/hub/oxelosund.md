@@ -7,5 +7,3 @@ heroText: "Akupunktur och medicinsk kinesisk massage i Oxelösund. Tai Chi och Q
 introHeading: "Det här erbjuder vi i Oxelösund"
 faq: []
 ---
-
-Här samlar vi allt vi erbjuder på mottagningen i Oxelösund, med adress, karta och vägbeskrivning.
