@@ -4,6 +4,7 @@
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AkupunkturHero from '../../../components/services/akupunktur/AkupunkturHero.astro';
+import AkupunkturHowItWorks from '../../../components/services/akupunktur/AkupunkturHowItWorks.astro';
 import AkupunkturConditions from '../../../components/services/akupunktur/AkupunkturConditions.astro';
 import AkupunkturPractitioner from '../../../components/services/akupunktur/AkupunkturPractitioner.astro';
 import AkupunkturCTA from '../../../components/services/akupunktur/AkupunkturCTA.astro';
@@ -56,13 +57,24 @@ const serviceSchema = townServiceSchema({
             <div class="space-y-4 text-lg text-neutral-700 leading-relaxed">
                 <Content />
             </div>
-            <p class="mt-8">
-                <a href={BASE_PATH} data-no-localize class="btn-tertiary inline-flex items-center group text-brand-sky hover:text-brand-sky-dark font-semibold">
-                    Läs mer om hur akupunktur fungerar
-                    <span class="ml-2 transform transition-transform group-hover:translate-x-1">&rarr;</span>
-                </a>
-            </p>
         </div>
+        <!-- Fold-out instead of a link to /behandling/akupunktur/: the visitor stays on the town page.
+             Native <details>: works without JS and the content is in the HTML. -->
+        <details class="group mt-8">
+            <summary class="container-base max-w-3xl flex items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-brand-sky hover:text-brand-sky-dark font-semibold text-lg">
+                <span class="h-9 w-9 shrink-0 rounded-full bg-white shadow-sm border border-brand-earth/15 flex items-center justify-center">
+                    <svg class="h-5 w-5 transition-transform duration-200 group-open:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6" />
+                    </svg>
+                </span>
+                Hur fungerar akupunktur?
+            </summary>
+            <div class="container-base max-w-5xl mt-8">
+                <div class="rounded-3xl bg-brand-earth-lightest px-4 py-10 md:px-10 md:py-14">
+                    <AkupunkturHowItWorks embedded />
+                </div>
+            </div>
+        </details>
     </section>
 
     <LocationInfo town={town} ctaHref={ctaHref} />

@@ -1,14 +1,21 @@
 ---
 // Shared akupunktur section: how acupuncture works (3 steps + complementary methods).
+// embedded: content only (no section, background or h2), for the town pages' fold-out.
 import Icon from '../../Icon.astro';
+
+interface Props {
+    embedded?: boolean;
+}
+const { embedded = false } = Astro.props;
+const Wrapper = embedded ? 'div' : 'section';
 ---
     <!-- ======================================= -->
     <!-- Sektion 2: Hur Fungerar Akupunktur?     -->
     <!-- ======================================= -->
-    <section class="section-standard bg-brand-earth-lightest">
-        <div class="container-base max-w-5xl">
-            <div class="text-center mb-10 md:mb-14">
-                <h2 class="text-brand-earth mb-4">Hur Fungerar Akupunktur?</h2>
+    <Wrapper class:list={embedded ? [] : ['section-standard bg-brand-earth-lightest']}>
+        <div class:list={embedded ? [] : ['container-base max-w-5xl']}>
+            <div class:list={['text-center', embedded ? 'mb-12 md:mb-16' : 'mb-10 md:mb-14']}>
+                {!embedded && <h2 class="text-brand-earth mb-4">Hur Fungerar Akupunktur?</h2>}
                 <p class="text-lg text-neutral-700 max-w-2xl mx-auto">
                     Akupunktur är ett sätt att kommunicera med kroppens egna energisystem för
                     självläkning och förstärkning.
@@ -140,4 +147,4 @@ import Icon from '../../Icon.astro';
                 </div>
             </div>
         </div>
-    </section>
+    </Wrapper>
