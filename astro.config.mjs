@@ -152,6 +152,11 @@ export default defineConfig({
         item.changefreq = EnumChangefreq.MONTHLY;
         item.priority = 0.8;
       }
+      // Town hubs and town pages (/nykoping/, /gnesta/…, /oxelosund/…)
+      else if (/^https:\/\/www\.medidraken\.com\/(nykoping|gnesta|oxelosund)\//.test(item.url)) {
+        item.changefreq = item.url.includes('/kurser/') ? EnumChangefreq.WEEKLY : EnumChangefreq.MONTHLY;
+        item.priority = 0.7;
+      }
       else if (item.url.includes('/kurser/')) {
         item.changefreq = EnumChangefreq.WEEKLY;
         item.priority = 0.7;

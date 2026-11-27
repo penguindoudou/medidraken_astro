@@ -1,0 +1,73 @@
+---
+// Town version of /behandling/akupunktur/: local hero, intro and "hitta hit" block first,
+// then a shorter set of the shared sections. Copy lives in src/content/local/akupunktur/<town>.md.
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AkupunkturHero from '../../../components/services/akupunktur/AkupunkturHero.astro';
+import AkupunkturConditions from '../../../components/services/akupunktur/AkupunkturConditions.astro';
+import AkupunkturPractitioner from '../../../components/services/akupunktur/AkupunkturPractitioner.astro';
+import AkupunkturCTA from '../../../components/services/akupunktur/AkupunkturCTA.astro';
+import SymptomFAQ from '../../../components/symptom/SymptomFAQ.astro';
+import Breadcrumbs from '../../../components/local/Breadcrumbs.astro';
+import LocationSwitcher from '../../../components/local/LocationSwitcher.astro';
+import LocationInfo from '../../../components/local/LocationInfo.astro';
+import { locations, type TownSlug } from '../../../data/locations.ts';
+import { siteConfig } from '../../../data/site.ts';
+import { bookingHref, hubHref, townHref, townsFor } from '../../../lib/location.ts';
+import { townServiceSchema } from '../../../lib/location-schema.ts';
+
+export const prerender = true;
+
+const BASE_PATH = '/behandling/akupunktur/';
+
+export function getStaticPaths() {
+    return townsFor('/behandling/akupunktur/').map((town) => ({ params: { town } }));
+}
+
+const town = Astro.params.town as TownSlug;
+const loc = locations[town];
+const entry = await getEntry('local', `akupunktur/${town}`);
+if (!entry) throw new Error(`Missing local copy: src/content/local/akupunktur/${town}.md`);
+const { Content } = await render(entry);
+const page = entry.data;
+
+const ctaHref = bookingHref({ subject: 'behandling', sub: 'terapeutisk', town });
+const pageUrl = `${siteConfig.url}${townHref(BASE_PATH, town)}`;
+const serviceSchema = townServiceSchema({
+    town,
+    name: 'Akupunktur',
+    serviceType: 'Acupuncture',
+    pageUrl,
+    description: page.description,
+});
+---
+
+<BaseLayout title={page.title} description={page.description} location={town} extraSchema={[serviceSchema]}>
+    <AkupunkturHero title={page.h1} subtitle={page.heroSubtitle} ctaHref={ctaHref}>
+        {page.heroText}
+    </AkupunkturHero>
+
+    <LocationSwitcher basePath={BASE_PATH} current={town} />
+    <Breadcrumbs items={[{ name: loc.name, path: hubHref(town) }, { name: 'Akupunktur', path: townHref(BASE_PATH, town) }]} />
+
+    <section class="section-standard bg-white">
+        <div class="container-base max-w-3xl">
+            <h2 class="text-brand-earth mb-6">{page.introHeading}</h2>
+            <div class="space-y-4 text-lg text-neutral-700 leading-relaxed">
+                <Content />
+            </div>
+            <p class="mt-8">
+                <a href={BASE_PATH} data-no-localize class="btn-tertiary inline-flex items-center group text-brand-sky hover:text-brand-sky-dark font-semibold">
+                    Läs mer om hur akupunktur fungerar
+                    <span class="ml-2 transform transition-transform group-hover:translate-x-1">&rarr;</span>
+                </a>
+            </p>
+        </div>
+    </section>
+
+    <LocationInfo town={town} ctaHref={ctaHref} />
+    <AkupunkturConditions />
+    <AkupunkturPractitioner />
+    <AkupunkturCTA ctaHref={ctaHref} town={town} />
+    {page.faq.length > 0 && <SymptomFAQ title={`Vanliga frågor om akupunktur ${loc.inName}`} faqs={page.faq} />}
+</BaseLayout>

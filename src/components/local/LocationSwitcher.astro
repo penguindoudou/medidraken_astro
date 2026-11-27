@@ -1,0 +1,33 @@
+---
+// Town pills: Alla orter · Nyköping · Gnesta · Oxelösund. Real links, so Google sees them too.
+// Clicking one also stores the choice (data-set-town) for the preference script.
+import { locationList, type TownSlug } from '../../data/locations.ts';
+import { townsFor, townHref, hubHref } from '../../lib/location.ts';
+
+interface Props {
+    /** General page path, e.g. "/behandling/akupunktur/". */
+    basePath: string;
+    /** Town of the current page, or undefined on the general page. */
+    current?: TownSlug;
+}
+
+const { basePath, current } = Astro.props;
+const available = townsFor(basePath);
+const pill =
+    'inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-sky/40';
+const active = 'border-brand-sky bg-brand-sky text-white';
+const idle = 'border-neutral-300 bg-white text-neutral-700 hover:border-brand-sky hover:text-brand-sky-dark';
+---
+<nav aria-label="Välj ort" class="bg-white border-b border-neutral-100">
+    <div class="container-base flex flex-wrap items-center gap-2 py-3">
+        <span class="text-sm text-neutral-500 mr-1">Mottagning:</span>
+        <a href={basePath} data-no-localize data-set-town=""
+            class:list={[pill, current ? idle : active]} aria-current={current ? undefined : 'page'}>Alla orter</a>
+        {locationList.map((loc) => (
+            <a href={available.includes(loc.slug) ? townHref(basePath, loc.slug) : hubHref(loc.slug)}
+                data-no-localize data-set-town={loc.slug}
+                class:list={[pill, current === loc.slug ? active : idle]}
+                aria-current={current === loc.slug ? 'page' : undefined}>{loc.name}</a>
+        ))}
+    </div>
+</nav>

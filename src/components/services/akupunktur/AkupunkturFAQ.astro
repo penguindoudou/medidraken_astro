@@ -1,0 +1,128 @@
+---
+// General akupunktur FAQ (static markup kept from the original page).
+---
+    <!-- ======================================= -->
+    <!-- Sektion 6: Vanliga Frågor               -->
+    <!-- ======================================= -->
+    <section class="section-standard bg-white">
+        <div class="container-base max-w-3xl">
+            <h2 class="text-brand-earth text-center mb-12">Vanliga Frågor om Akupunktur</h2>
+
+            <div class="space-y-4" x-data="{ active: null }">
+
+                <!-- Fråga 1 -->
+                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                    <button @click="active === 1 ? active = null : active = 1"
+                        class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
+                        <span class="font-bold text-brand-earth text-left">Gör det ont?</span>
+                        <span class="ml-4 text-brand-sky transform transition-transform"
+                            :class="active === 1 ? 'rotate-180' : ''">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
+                    </button>
+                    <div x-show="active === 1" x-collapse x-cloak
+                        class="p-5 bg-white text-neutral-700 leading-relaxed border-t border-neutral-100">
+                        De flesta upplever inte en behandling som smärtsam. Linnéas mjuka och inkännande teknik
+                        gör att de allra flesta snabbt slappnar av.
+                    </div>
+                </div>
+
+                <!-- Fråga 2 -->
+                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                    <button @click="active === 2 ? active = null : active = 2"
+                        class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
+                        <span class="font-bold text-brand-earth text-left">Är det säkert?</span>
+                        <span class="ml-4 text-brand-sky transform transition-transform"
+                            :class="active === 2 ? 'rotate-180' : ''">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
+                    </button>
+                    <div x-show="active === 2" x-collapse x-cloak
+                        class="p-5 bg-white text-neutral-700 leading-relaxed border-t border-neutral-100">
+                        Ja. Eftersom din behandling utförs av
+                        Linnéa Mao, läkare i Traditionell Kinesisk Medicin, kan du känna dig helt trygg med att den
+                        genomförs på ett säkert och professionellt sätt.
+                    </div>
+                </div>
+
+                <!-- Fråga 3 -->
+                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                    <button @click="active === 3 ? active = null : active = 3"
+                        class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
+                        <span class="font-bold text-brand-earth text-left">Hur känner man sig efteråt?</span>
+                        <span class="ml-4 text-brand-sky transform transition-transform"
+                            :class="active === 3 ? 'rotate-180' : ''">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
+                    </button>
+                    <div x-show="active === 3" x-collapse x-cloak
+                        class="p-5 bg-white text-neutral-700 leading-relaxed border-t border-neutral-100">
+                        Många känner sig djupt avslappnade, lugna och ibland behagligt trötta direkt efter en
+                        behandling.
+                        Det är ett tecken på att kroppen har svarat och att läkningsprocesser har startat.
+                    </div>
+                </div>
+
+                <!-- Fråga 4 -->
+                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                    <button @click="active === 4 ? active = null : active = 4"
+                        class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
+                        <span class="font-bold text-brand-earth text-left">Vad kan jag göra själv för att förbättra
+                            resultatet?</span>
+                        <span class="ml-4 text-brand-sky transform transition-transform"
+                            :class="active === 4 ? 'rotate-180' : ''">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
+                    </button>
+                    <div x-show="active === 4" x-collapse x-cloak
+                        class="p-5 bg-white text-neutral-700 leading-relaxed border-t border-neutral-100">
+                        <p class="mb-6">
+                            Din delaktighet är avgörande för ett hållbart resultat. Ett framgångsrikt upplägg bygger
+                            ofta på
+                            tre delar som samverkar:
+                        </p>
+                        <ul class="space-y-6 list-none">
+                            <li>
+                                <strong class="text-brand-earth-dark block mb-2">Effektiva Verktyg för Hälsa &
+                                    Läkning:</strong>
+                                För att skapa en varaktig förändring använder vi flera metoder. Våra djupgående
+                                behandlingar fokuserar på att effektivt återhämta och stärka kroppen 
+                                och skapa förutsättningar för minskad smärta och förbättrad
+                                funktionell rörlighet, medan Medicinsk Qigong och Tai Chi ger dig verktyg att bygga och
+                                upprätthålla en stark och stabil hälsa på sikt.
+                            </li>
+                            <li>
+                                <strong class="text-brand-earth-dark block mb-2">Skapa Hållbara Vanor för Långsiktigt
+                                    Välmående:</strong>
+                                Nyckeln till ett hållbart resultat är att skapa och upprätthålla goda vanor. Här ser vi
+                                regelbunden praktik av Medicinsk Qigong & Tai Chi som en viktig del för att hantera
+                                stress
+                                och bygga och upprätthålla stärkande rutiner.
+                            </li>
+                            <li>
+                                <strong class="text-brand-earth-dark block mb-2">Använd oss som ditt stöd och
+                                    bollplank:</strong>
+                                Vi ser din hälsoresa som ett samspel. En öppen dialog är en naturlig del av vår process
+                                -
+                                oavsett om det handlar om din vardag eller hur våra metoder kan samverka med annan vård.
+                                <span class="text-brand-sky font-bold">Vi är här för att stödja dig på vägen.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>

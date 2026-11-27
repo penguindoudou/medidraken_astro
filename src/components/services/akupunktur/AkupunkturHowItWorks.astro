@@ -1,0 +1,143 @@
+---
+// Shared akupunktur section: how acupuncture works (3 steps + complementary methods).
+import Icon from '../../Icon.astro';
+---
+    <!-- ======================================= -->
+    <!-- Sektion 2: Hur Fungerar Akupunktur?     -->
+    <!-- ======================================= -->
+    <section class="section-standard bg-brand-earth-lightest">
+        <div class="container-base max-w-5xl">
+            <div class="text-center mb-10 md:mb-14">
+                <h2 class="text-brand-earth mb-4">Hur Fungerar Akupunktur?</h2>
+                <p class="text-lg text-neutral-700 max-w-2xl mx-auto">
+                    Akupunktur är ett sätt att kommunicera med kroppens egna energisystem för
+                    självläkning och förstärkning.
+                </p>
+            </div>
+
+            <!-- Unified Container for Context & Coherence -->
+            <div class="relative">
+
+                <!-- Visual 3-Step Journey -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-6 md:mb-10 relative z-10">
+
+                    <!-- Step 1: Blockage -->
+                    <div
+                        class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-transform hover:-translate-y-1">
+                        <div
+                            class="h-16 w-16 rounded-full bg-brand-earth/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5">
+                            <Icon name="yin_yang_broken" class="h-15 w-15 text-brand-earth" />
+                        </div>
+                        <h3 class="text-lg md:text-xl font-bold text-brand-earth-dark mb-3">1. Obalans Uppstår</h3>
+                        <p class="text-neutral-600 text-sm">
+                            När energiflödet blockeras av stress, skada eller osund livsstil uppstår smärta och ohälsa.
+                        </p>
+                    </div>
+
+                    <!-- Step 2: Signal -->
+                    <div
+                        class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-md transform md:-translate-y-6 transition-transform hover:-translate-y-1 md:hover:-translate-y-7">
+                        <div
+                            class="h-16 w-16 rounded-full bg-brand-accent/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5">
+                            <Icon name="lightening" stroke-width="1.5" class="h-14 w-14 text-brand-accent-dark" />
+                        </div>
+                        <h3 class="text-lg md:text-xl font-bold text-brand-earth-dark mb-3">2. Aktivera Signalen</h3>
+                        <p class="text-neutral-700 text-sm">
+                            Genom specifika punkter kopplade till dina symtom eller hälsomål instrueras ditt
+                            energisystem att förstärkas och lösa upp blockeringar.
+                        </p>
+                    </div>
+
+                    <!-- Step 3: Flow -->
+                    <div
+                        class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-transform hover:-translate-y-1">
+                        <div
+                            class="h-16 w-16 rounded-full bg-brand-sky/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5">
+                            <Icon name="Yin_yang" class="h-12 w-12 text-brand-sky" />
+                        </div>
+                        <h3 class="text-lg md:text-xl font-bold text-brand-earth-dark mb-3">3. Återställ Balans</h3>
+                        <p class="text-neutral-600 text-sm">
+                            Kroppens naturliga läkningsförmåga tar vid. Blodcirkulationen ökar, stressen sjunker och
+                            balansen
+                            återställs.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tightly Integrated Foldable Section: Additional Methods -->
+                <div x-data="{ expanded: false }"
+                    class="max-w-4xl mx-auto rounded-2xl transition-all duration-300 relative z-20"
+                    :class="expanded ? 'bg-white shadow-md border border-brand-earth/10' : 'bg-transparent border border-transparent hover:bg-brand-accent/5 hover:shadow-sm'">
+
+                    <button @click="expanded = !expanded"
+                        class="w-full flex items-center justify-between p-4 md:p-6 text-left group focus:outline-none rounded-2xl hover:bg-brand-accent/5 focus:bg-brand-accent/5">
+                        <div class="flex items-center space-x-4 md:space-x-5 w-full">
+                            <div class="h-10 w-10 shrink-0 rounded-full flex items-center justify-center text-brand-earth-dark transition-colors"
+                                :class="expanded ? 'bg-brand-earth/5' : 'bg-white shadow-sm border border-brand-earth/10 group-hover:border-brand-earth/30 group-hover:bg-brand-earth/5'">
+                                <svg x-show="!expanded"
+                                    class="h-5 w-5 transform transition-transform group-hover:scale-110" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                                <svg x-show="expanded" x-cloak
+                                    class="h-5 w-5 transform transition-transform group-hover:scale-110" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M20 12H4" />
+                                </svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3
+                                    class="text-base md:text-lg font-bold text-neutral-800 m-0 group-hover:text-brand-earth-dark transition-colors">
+                                    Kompletterande TCM-metoder vid behov
+                                </h3>
+                                <p class="text-xs md:text-sm text-neutral-500 m-0 mt-0.5 hidden sm:block">
+                                    Ibland kompletterar vi behandlingen med öronakupunktur eller värmande moxa.
+                                </p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <div x-show="expanded" x-collapse x-cloak>
+                        <div class="p-4 md:p-6 lg:p-8 pt-0 border-t border-neutral-100 mt-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                                <!-- Kort 1: Öronakupunktur -->
+                                <div class="bg-brand-accent/10 rounded-2xl p-5 border border-neutral-100 shadow-sm">
+                                    <div class="flex items-center mb-3">
+                                        <div
+                                            class="flex items-center justify-center h-20 w-20 rounded-full bg-brand-accent/10 mr-3 shrink-0">
+                                            <Icon name="oron_akupunktur2" class="h-12 w-12 text-brand-accent-dark" />
+                                        </div>
+                                        <h4 class="text-base font-bold text-neutral-900 m-0">Ta med behandlingen hem med
+                                            öronakupunktur</h4>
+                                    </div>
+                                    <p class="text-neutral-600 text-sm leading-relaxed m-0">
+                                        Genom att fästa små medicinska kulor på punkter i örat skapas en konstant
+                                        stimulering som varar i flera dagar. Värdefullt vid stress och sömnproblem.
+                                    </p>
+                                </div>
+
+                                <!-- Kort 2: Moxa -->
+                                <div class="bg-brand-accent/10 rounded-2xl p-5 border border-neutral-100 shadow-sm">
+                                    <div class="flex items-center mb-3">
+                                        <div
+                                            class="flex items-center justify-center h-20 w-20 rounded-full bg-brand-accent/10 mr-3 shrink-0">
+                                            <Icon name="moxa" class="h-12 w-12 text-brand-accent-dark" />
+                                        </div>
+                                        <h4 class="text-base font-bold text-neutral-900 m-0">Värmande behandling</h4>
+                                    </div>
+                                    <p class="text-neutral-600 text-sm leading-relaxed m-0">
+                                        Värmebehandling med örten gråbo stimulerar specifika punkter. Tillför energi och
+                                        är
+                                        effektivt vid tillstånd präglade av kyla.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>

@@ -111,7 +111,7 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 - [x] **P0.2** Practitioners and days are flexible, so they're left out of the pages
 - [x] **P0.2a** Company services: at the 3 clinics; visits to workplaces can be arranged on request. No home visits for private customers. För-företag town pages lead with the clinic and mention on-site visits on request. They are not pages for a wider service area.
 - [x] **P0.5** Baseline saved: `plans/seo/local-seo-baseline-2026-11-27.md`
-- [ ] **P0.2b** Per town: parking, bus/train, nearby landmarks, what makes the clinic easy to find
+- [~] **P0.2b** Per town: parking, bus/train, nearby landmarks, what makes the clinic easy to find. Nyköping + Gnesta researched 2026-11-27 and in `locations.ts` (verified facts only; walking times rounded). Oxelösund done the same day (bus stop Trädgårdsgatan ~100 m, buses to/from Nyköping; clinic is ~700 m NE of centrum). Open: Oxelösund parking (nothing verifiable online)? is the Nyköping entrance step-free (stairs visible inside the door)? Are the lots by Frejahallen in Gnesta public? Note: Gnesta has no direct pendeltåg to Stockholm (line 48 runs Gnesta–Södertälje only), so the copy says "pendeltåg från Södertälje eller Mälartåg".
 - [x] **P0.3** Google Business Profile links (from owner, 2026-11-27). These differ from the `mapUrl` values in `site.ts` today:
   - Gnesta: https://share.google/UeCFn0hr0UjRQ6WS0
   - Nyköping: https://share.google/bMk8jJ8olPRi7MIwV
@@ -132,14 +132,14 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 - [x] **P0.3f** 2026-11-29: switched the primary category of the Nyköping and Gnesta profiles from Tai Chi-skola to **Massageterapeut**. Oxelösund already had it.
   - **Why:** the primary category is the strongest map-pack signal, and massage has the most local demand. Shown as "Tai Chi-skola", the Gnesta profile was missing from the "massage" pack (baseline snapshot, 2026-11-29).
   - **Check 2026-12-27 to 2027-01-10:** GBP search terms and calls per profile, plus a new Google.se snapshot compared with the baseline.
-- [ ] **P0.3b** Entrance photos: Nyköping now; Gnesta and Oxelösund as soon as you have a decent shot. They can be swapped later because the components read them from `locations.ts`. Upload the same photos to each GBP too.
+- [~] **P0.3b** Entrance photos: Nyköping done 2026-11-27 (landscape shot showing Rockbaren and Brovakten, EXIF stripped, `src/assets/images/locations/nykoping-entrance.jpg`); Gnesta and Oxelösund as soon as you have a decent shot. They can be swapped later because the components read them from `locations.ts`. Upload the same photos to each GBP too.
 - [ ] **P0.4** Any reviews or testimonials tied to a town
 
 ### Phase 1: Foundation + akupunktur pilot (worktree 1)
-- [ ] **F1** `src/data/locations.ts` (re-uses `siteConfig.addresses`, adds slug/inName/geo/offers/etc.)
-- [ ] **F2** `src/lib/location.ts` plus the `localized-pages` registry. Unit-test `localizeHref` (small node test, like `scripts/gsc/tests`)
-- [ ] **F3** `content.config.ts` `local` collection with zod schema
-- [ ] **F4** Clinic schema. `BaseLayout.astro` already defines all 3 clinics (`MedicalBusiness` with `@id` `/#nykoping`, `/#gnesta`, `/#oxelosund`), but outputs them **only on the homepage** (checked 2026-11-27). Keep the homepage as it is. Only:
+- [x] **F1** `src/data/locations.ts` (re-uses `siteConfig.addresses`, adds slug/inName/geo/offers/etc.). Town slugs/names live in `src/data/towns.ts` (no imports, safe for client scripts and node tests). Also holds the `services` catalog and `HOURS_TEXT`.
+- [x] **F2** `src/lib/location.ts` plus the registry (`src/data/localized-pages.ts` spreads `src/data/localized/<section>.ts`). Tests: `npm run test:location` (`scripts/tests/location.test.ts`, node --test with native TS)
+- [x] **F3** `content.config.ts` `local` collection with zod schema (`src/content/local/<service>/<town>.md`, hubs in `hub/<town>.md`)
+- [x] **F4** Clinic schema (done: `src/lib/location-schema.ts`; homepage output unchanged except descriptions, hasMap/sameAs → cid links, url → hubs, Nyköping image → entrance photo). `BaseLayout.astro` already defines all 3 clinics (`MedicalBusiness` with `@id` `/#nykoping`, `/#gnesta`, `/#oxelosund`), but outputs them **only on the homepage** (checked 2026-11-27). Keep the homepage as it is. Only:
   - output the matching clinic on its town pages and hub too (the Gnesta pages get the Gnesta clinic), so each town page carries its own clinic data;
   - build those 3 objects from `locations.ts` instead of three hand-copied blocks;
   - set `hasMap`/`sameAs` to the GBP links from P0.3;
@@ -149,16 +149,16 @@ The cost: the general page isn't the URL parent of its town versions. That's har
   - Use the profile pins for `geo` (after P0.3d).
   - Build each clinic's description from the town's `offers`. Oxelösund keeps Tai Chi and Qigong (advertised, starting when there's enough demand).
   - Courses: **no per-town status flag**. Use the pattern the course pages already have (`kurser/tai-chi/index.astro:421`, `helgkurser.astro:359`): when there are upcoming dates, show `CourseScheduleTable`; when there aren't, show "inga schemalagda starter just nu" plus the interest options, and always encourage people to register interest. The town pages filter `courses.json` by `location`, so a town's state follows the course sheet automatically. Add an Oxelösund row in the sheet and the Oxelösund page shows the dates, with no code change. Same for all 3 towns (owner agreed, 2026-11-27).
-- [ ] **F5** Components: LocationSwitcher, LocationPicker, LocationInfo, LocalFAQ, LocalCTA
+- [x] **F5** Components in `src/components/local/`: LocationSwitcher, LocationPicker, LocationInfo, Breadcrumbs (+ BreadcrumbList schema). LocalFAQ → reuses `SymptomFAQ` (already emits FAQPage). LocalCTA → `bookingHref({subject, sub, town})` helper instead of a component.
 - [ ] **F5b** (Phase 5, courses) Extract the existing "schedule or interest" block from the tai chi and qigong pages into one `CourseAvailability` component with a `town?` prop. It filters by town and adds `&location=<town>` to the interest and booking links (kontakt already reads it). The general pages keep showing all towns, with the "Ort" column. Optional: `Event` schema for each dated course, never for interest-only.
-- [ ] **F6** `location-preference.ts` script (set, read, rewrite links, never redirect)
-- [ ] **F7** Sitemap: confirm the prerendered `[location]` pages appear; give them priority 0.7
-- [ ] **A1** Split `akupunktur.astro` into section components (`src/components/services/akupunktur/*`). `/behandling/akupunktur/` must render **visually identical**: compare screenshots before and after
-- [ ] **A2** Add `LocationPicker` to the general page (below the hero)
-- [ ] **A2b** Minimal town hubs `src/pages/[town]/index.astro` (address, map, photo, what's offered, link to akupunktur). Needed now because they're the breadcrumb parent. They get filled out in Phase 3.
-- [ ] **A3** `src/pages/[town]/behandling/akupunktur.astro`: local hero (H1 "Akupunktur i Gnesta"), local intro naming the street/area, LocationInfo (map + entrance photo), a shortened version of the shared sections, LocalFAQ, LocalCTA, switcher, breadcrumb
-- [ ] **A4** Write the local copy for Nyköping (most depth), Gnesta and Oxelösund. Have someone fluent in Swedish review it for a natural tone
-- [ ] **A5** QA: `npm run build`; check each of the 4 pages for a unique title/description/H1, self canonical, valid JSON-LD (Rich Results Test), the switcher keeps you in your town when navigating, links from a location page stay in that town, the kontakt form preselects the town, mobile layout
+- [x] **F6** `src/scripts/location-preference.ts`, loaded from BaseLayout. Town pages set `<html data-town>`; links with `data-no-localize` are left alone; `data-set-town` stores a choice ("" = Alla orter clears it). Also adds `?location=` to /kontakt/ links. Verified in a browser 2026-11-27.
+- [x] **F7** Sitemap: the 6 town URLs appear; `astro.config.mjs` gives them priority 0.7
+- [x] **A1** Split into `src/components/services/akupunktur/*` (Hero, Conditions, HowItWorks, Practitioner, CTA, FAQ). Normalised HTML diff vs. before: identical apart from entity encoding, comments and the new script tag.
+- [x] **A2** General page: `LocationSwitcher` under the hero, `LocationPicker` cards above the CTA
+- [x] **A2b** Minimal hubs `src/pages/[town]/index.astro`: hero, switcher, offers grouped (behandlingar/kurser/företag), LocationInfo
+- [x] **A3** `src/pages/[town]/behandling/akupunktur.astro` (skips "Hur fungerar" to stay shorter; links to the general page instead)
+- [~] **A4** Local copy written (Nyköping most depth) for the 3 akupunktur pages and 3 hubs. **Owner: Swedish tone review still to do.**
+- [ ] **A5** QA (done 2026-11-27 except Rich Results Test, which needs the live URL): `npm run build`; check each of the 4 pages for a unique title/description/H1, self canonical, valid JSON-LD (Rich Results Test), the switcher keeps you in your town when navigating, links from a location page stay in that town, the kontakt form preselects the town, mobile layout
 - [ ] **A6** Deploy, run `gsc:request-index` for the 3 new URLs, add a work-log entry
 - [ ] **A7** Retro: what was awkward in the foundation? Fix it before the next section. Write a short "how to localize a page" checklist at the bottom of this file
 
@@ -194,4 +194,18 @@ One worktree each, same recipe as Phase 2. For courses, create only the towns wh
   - 2026-12-19: account live (credentials in `~/.config/secrets.env`, $5 credit). Test call `serp/google/organic/live/regular` for "akupunktur nyköping" (location_code 2752, sv) returned real results incl. `local_pack` and `ai_overview`, $0.002. Caveat for the tracker: organic `url`/`domain` came back as Google `google.com/goto?url=…` redirect links, so match our results by title or `breadcrumb`, or test whether a specific `location_name` (e.g. Nyköping) / the advanced endpoint returns plain URLs. Balance check: `GET /v3/appendix/user_data` (free).
 
 ## 8. Open questions
-None blocking. P0.2b (parking, transit, landmarks), P0.3b (profile hours) and P0.4 (reviews) can arrive during the pilot.
+None blocking. Owner inputs that improve the pages: Nyköping entrance step-free or not; Oxelösund parking; whether the lots by Frejahallen (Gnesta) are public; Gnesta/Oxelösund entrance photos; P0.3b (profile hours); P0.4 (reviews).
+
+---
+
+## 9. How to localize a page (from the akupunktur pilot)
+
+1. **Split** the general page into section components under `src/components/services/<service>/`. Sections that differ per town take props (`ctaHref`, `town?`). Diff the general page's HTML before/after (normalised whitespace): it must be unchanged.
+2. **Register** the path and towns in `src/data/localized/<section>.ts` (create the file and spread it into `localized-pages.ts` for a new section).
+3. **Write copy** in `src/content/local/<service>/<town>.md` (title, description ≤170 chars, h1, heroSubtitle, heroText, introHeading, faq, body). Only verified local facts; no practitioner names per town, no fixed days.
+4. **Town route** `src/pages/[town]/<same path>.astro`: `prerender = true`, `getStaticPaths()` from `townsFor(BASE_PATH)`, `BaseLayout location={town} extraSchema={[townServiceSchema(...)]}`. Order: hero → LocationSwitcher → Breadcrumbs (hub › page) → local intro + "Läs mer" link to the general page (`data-no-localize`) → LocationInfo → 2–3 shared sections → CTA with `town` → SymptomFAQ with the town FAQ.
+5. **General page**: add `LocationSwitcher` under the hero and `LocationPicker` near the CTA.
+6. **QA**: `npm run test:location`, build, check each town URL for unique title/description/H1, self canonical, JSON-LD (clinic + Service + BreadcrumbList + FAQPage), sitemap entry, mobile layout.
+7. **Launch**: deploy, `npm run gsc:request-index`, `npm run gsc:track -- --add "<service> <town>" --page "<url>"` on launch day, work-log entry.
+
+Retro notes (pilot): keep `src/data/towns.ts` import-free so client code and node tests can use it; the worktree needs `node_modules` (symlink from main works, but don't commit the symlink); the dev server takes ~15 s to start and a full build ~10 min because of image processing.

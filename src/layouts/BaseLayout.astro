@@ -4,17 +4,25 @@ import Footer from '../components/Footer.astro';
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { siteConfig } from '../data/site.ts';
+import { TOWN_SLUGS, locations, type TownSlug } from '../data/locations.ts';
+import { clinicSchema } from '../lib/location-schema.ts';
 
 interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Set on town pages: outputs that clinic's schema and lets the preference script remember the town. */
+  location?: TownSlug;
+  /** Extra JSON-LD objects for this page (e.g. a town Service or BreadcrumbList). */
+  extraSchema?: object[];
 }
 
-const { 
-  title, 
+const {
+  title,
   description = "Medidraken - Din väg till mindre smärta, mindre stress och mer energi med Traditionell Kinesisk Medicin.",
-  noindex = false
+  noindex = false,
+  location,
+  extraSchema = []
 } = Astro.props;
 
 const displayTitle = title 
@@ -25,57 +33,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL('/assets/images/og-social-v3.png', Astro.site);
 
 const baseDescription = "Medidraken erbjuder akupunktur, Tui Na-massage, Tai Chi och medicinsk Qigong inom traditionell kinesisk medicin (TCM) i Nyköping, Gnesta och Oxelösund. Vi erbjuder även företagsbehandlingar på plats hos er.";
-
-const openingHoursSpec = [
-  {
-    "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    "opens": "09:00",
-    "closes": "20:00"
-  }
-];
-
-// All services require booking — split into personal and corporate actions.
-const bookingAction = [
-  {
-    "@type": "ReserveAction",
-    "name": "Boka tid hos Medidraken",
-    "description": "Alla personliga tjänster sker på bokad tid — kurser, privatbehandlingar, privat träning, workshops, hälsoresor, skräddarsydda hälsodagar och övriga önskemål.",
-    "target": {
-      "@type": "EntryPoint",
-      "urlTemplate": `${siteConfig.url}/kontakt`,
-      "actionPlatform": [
-        "http://schema.org/DesktopWebPlatform",
-        "http://schema.org/MobileWebPlatform",
-        "http://schema.org/IOSPlatform",
-        "http://schema.org/AndroidPlatform"
-      ]
-    },
-    "result": {
-      "@type": "Reservation",
-      "name": "Bokad tid hos Medidraken"
-    }
-  },
-  {
-    "@type": "ReserveAction",
-    "name": "Företagsförfrågan & offert",
-    "description": "Företag kan boka TCM-behandlingar på arbetsplatsen, skräddarsydda hälsodagar och andra företagsupplevelser. Kontakta oss för offert.",
-    "target": {
-      "@type": "EntryPoint",
-      "urlTemplate": `${siteConfig.url}/for-foretag/kontakt-offert/`,
-      "actionPlatform": [
-        "http://schema.org/DesktopWebPlatform",
-        "http://schema.org/MobileWebPlatform",
-        "http://schema.org/IOSPlatform",
-        "http://schema.org/AndroidPlatform"
-      ]
-    },
-    "result": {
-      "@type": "Reservation",
-      "name": "Offertförfrågan för företag"
-    }
-  }
-];
 
 const websiteSchema = {
   "@context": "https://schema.org",
@@ -183,151 +140,20 @@ const organizationSchema = {
   ]
 };
 
-// Both contacts present on every location — Linnéa for bookings, Johannes for courses/corporate/other.
-const locationContactPoints = [
-  {
-    "@type": "ContactPoint",
-    "telephone": siteConfig.phones.linnea.clean,
-    "contactType": "customer service",
-    "name": siteConfig.phones.linnea.name,
-    "description": siteConfig.phones.linnea.role,
-    "areaServed": "SE",
-    "availableLanguage": "Swedish"
-  },
-  {
-    "@type": "ContactPoint",
-    "telephone": siteConfig.phones.johannes.clean,
-    "contactType": "reservations",
-    "name": siteConfig.phones.johannes.name,
-    "description": siteConfig.phones.johannes.role,
-    "areaServed": "SE",
-    "availableLanguage": "Swedish"
-  }
-];
+// Clinic image: the entrance photo when we have one, otherwise the social image.
+const clinicImage = (town: TownSlug) => {
+  const photo = locations[town].entrancePhoto;
+  return photo ? new URL(photo.src, Astro.site).toString() : ogImageURL.toString();
+};
 
-const localBusinessSchema = [
-  websiteSchema,
-  organizationSchema,
-  {
-    "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    "@id": `${siteConfig.url}/#nykoping`,
-    "name": `${siteConfig.alternateName} - Nyköping`,
-    "description": `Akupunktur, Tui Na-massage, Tai Chi och medicinsk Qigong i Nyköping. Medidraken erbjuder TCM-behandlingar på Östra Storgatan 2, 611 34 Nyköping. Företagsbehandlingar på plats möjliga.`,
-    "image": ogImageURL.toString(),
-    "url": siteConfig.url,
-    "telephone": siteConfig.phones.linnea.clean,
-    "contactPoint": locationContactPoints,
-    "email": siteConfig.email,
-    "priceRange": "$$",
-    "medicalSpecialty": ["Acupuncture", "Physical Medicine", "Preventive Medicine"],
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": siteConfig.addresses.nykoping.street,
-      "addressLocality": siteConfig.addresses.nykoping.city,
-      "postalCode": siteConfig.addresses.nykoping.zip,
-      "addressCountry": "SE"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 58.7539233,
-      "longitude": 17.0129832
-    },
-    "hasMap": siteConfig.addresses.nykoping.mapUrl,
-    "areaServed": [
-      { "@type": "City", "name": "Nyköping" },
-      { "@type": "City", "name": "Gnesta" },
-      { "@type": "City", "name": "Oxelösund" }
-    ],
-    "openingHoursSpecification": openingHoursSpec,
-    "potentialAction": bookingAction,
-    "parentOrganization": { "@id": `${siteConfig.url}/#organization` },
-    "sameAs": [
-      siteConfig.addresses.nykoping.mapUrl,
-      siteConfig.social.facebook
-    ]
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    "@id": `${siteConfig.url}/#gnesta`,
-    "name": `${siteConfig.alternateName} - Gnesta`,
-    "description": `Akupunktur, Tui Na-massage, Tai Chi och medicinsk Qigong i Gnesta. Medidraken erbjuder TCM-behandlingar på Dalgatan 20, 646 32 Gnesta. Företagsbehandlingar på plats möjliga.`,
-    "image": ogImageURL.toString(),
-    "url": siteConfig.url,
-    "telephone": siteConfig.phones.linnea.clean,
-    "contactPoint": locationContactPoints,
-    "email": siteConfig.email,
-    "priceRange": "$$",
-    "medicalSpecialty": ["Acupuncture", "Physical Medicine", "Preventive Medicine"],
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": siteConfig.addresses.gnesta.street,
-      "addressLocality": siteConfig.addresses.gnesta.city,
-      "postalCode": siteConfig.addresses.gnesta.zip,
-      "addressCountry": "SE"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 59.0426694,
-      "longitude": 17.3161085
-    },
-    "hasMap": siteConfig.addresses.gnesta.mapUrl,
-    "areaServed": [
-      { "@type": "City", "name": "Nyköping" },
-      { "@type": "City", "name": "Gnesta" },
-      { "@type": "City", "name": "Oxelösund" }
-    ],
-    "openingHoursSpecification": openingHoursSpec,
-    "potentialAction": bookingAction,
-    "parentOrganization": { "@id": `${siteConfig.url}/#organization` },
-    "sameAs": [
-      siteConfig.addresses.gnesta.mapUrl,
-      siteConfig.social.facebook
-    ]
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    "@id": `${siteConfig.url}/#oxelosund`,
-    "name": `${siteConfig.alternateName} - Oxelösund`,
-    "description": `Akupunktur, Tui Na-massage, Tai Chi och medicinsk Qigong i Oxelösund. Medidraken erbjuder TCM-behandlingar på Föreningsgatan 30, 613 31 Oxelösund. Företagsbehandlingar på plats möjliga.`,
-    "image": ogImageURL.toString(),
-    "url": siteConfig.url,
-    "telephone": siteConfig.phones.linnea.clean,
-    "contactPoint": locationContactPoints,
-    "email": siteConfig.email,
-    "priceRange": "$$",
-    "medicalSpecialty": ["Acupuncture", "Physical Medicine", "Preventive Medicine"],
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": siteConfig.addresses.oxelosund.street,
-      "addressLocality": siteConfig.addresses.oxelosund.city,
-      "postalCode": siteConfig.addresses.oxelosund.zip,
-      "addressCountry": "SE"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 58.6746785,
-      "longitude": 17.1114411
-    },
-    "hasMap": siteConfig.addresses.oxelosund.mapUrl,
-    "areaServed": [
-      { "@type": "City", "name": "Nyköping" },
-      { "@type": "City", "name": "Gnesta" },
-      { "@type": "City", "name": "Oxelösund" }
-    ],
-    "openingHoursSpecification": openingHoursSpec,
-    "potentialAction": bookingAction,
-    "parentOrganization": { "@id": `${siteConfig.url}/#organization` },
-    "sameAs": [
-      siteConfig.addresses.oxelosund.mapUrl,
-      siteConfig.social.facebook
-    ]
-  }
-];
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
+
+// Homepage: site, organisation and all clinics. Town pages: their own clinic plus page extras.
+const pageSchema: object[] = isHome
+  ? [websiteSchema, organizationSchema, ...TOWN_SLUGS.map((t) => clinicSchema(t, { imageUrl: clinicImage(t) }))]
+  : [...(location ? [clinicSchema(location, { imageUrl: clinicImage(location) })] : []), ...extraSchema];
 ---
-<html lang="sv">
+<html lang="sv" data-town={location}>
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" sizes="96x96" href="/assets/images/favicon-96.png" />
@@ -359,9 +185,9 @@ const localBusinessSchema = [
       <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon={`{"token": "${import.meta.env.PUBLIC_CLOUDFLARE_TOKEN}"}`}></script>
     )}
 
-    { (Astro.url.pathname === '/' || Astro.url.pathname === '/index.html') && (
-      <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
-    ) }
+    {pageSchema.length > 0 && (
+      <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+    )}
   </head>
   <body class="bg-neutral-100 text-neutral-700 font-body antialiased selection:bg-brand-accent selection:text-white">
     <Header />
@@ -369,5 +195,9 @@ const localBusinessSchema = [
     <slot />
 
     <Footer />
+
+    <script>
+      import '../scripts/location-preference.ts';
+    </script>
   </body>
 </html>
