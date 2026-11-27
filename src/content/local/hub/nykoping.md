@@ -7,5 +7,3 @@ heroText: "Akupunktur, medicinsk kinesisk massage, Tai Chi och Qigong ett par mi
 introHeading: "Det här erbjuder vi i Nyköping"
 faq: []
 ---
-
-Här samlar vi allt vi erbjuder på mottagningen i Nyköping, med adress, karta och vägbeskrivning.

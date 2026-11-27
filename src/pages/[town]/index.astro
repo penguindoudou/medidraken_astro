@@ -62,7 +62,7 @@ const groups: { title: string; note?: string; items: Service[] }[] = [
         <div class="container-base max-w-5xl">
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <h2 class="text-brand-earth mb-4">{page.introHeading}</h2>
-                <div class="text-lg text-neutral-700"><Content /></div>
+                {entry.body?.trim() && <div class="text-lg text-neutral-700"><Content /></div>}
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {groups.map((g) => (
