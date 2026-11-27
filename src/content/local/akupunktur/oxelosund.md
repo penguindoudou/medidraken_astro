@@ -1,6 +1,6 @@
 ---
 title: "Akupunktur i Oxelösund – Föreningsgatan 30"
-description: "Akupunktur i Oxelösund hos TCM-läkare Linnéa Mao på Föreningsgatan 30. Behandling mot smärta, stress och sömnbesvär. Tider alla dagar efter överenskommelse."
+description: "Akupunktur i Oxelösund hos TCM-läkare Linnéa Mao på Föreningsgatan 30. Mot smärta, stress och sömnbesvär. Egen kundparkering utanför. Tider efter överenskommelse."
 h1: "Akupunktur i Oxelösund"
 heroSubtitle: "På Föreningsgatan 30"
 heroText: "I Oxelösund tar vi emot på Föreningsgatan 30. Här får du akupunktur av Linnéa Mao, läkare i traditionell kinesisk medicin, mot smärta, stress och obalanser – utan att behöva åka in till Nyköping."
@@ -8,6 +8,8 @@ introHeading: "Akupunktur i Oxelösund"
 faq:
   - question: "Var ligger er mottagning i Oxelösund?"
     answer: "Vi finns på Föreningsgatan 30, 613 31 Oxelösund, en kort promenad nordost om centrum, nära brandstationen."
+  - question: "Kan jag parkera vid mottagningen?"
+    answer: "Ja. Vi har en egen stor parkering precis utanför, där du som kund parkerar gratis så länge ditt besök varar."
   - question: "Kan jag ta bussen till mottagningen?"
     answer: "Ja. Närmaste busshållplats är Trädgårdsgatan, cirka 100 meter bort, med bussar till och från Nyköping. Aktuella tider finns på sormlandstrafiken.se."
   - question: "Vilka tider kan jag komma?"

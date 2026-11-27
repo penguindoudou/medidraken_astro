@@ -111,7 +111,7 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 - [x] **P0.2** Practitioners and days are flexible, so they're left out of the pages
 - [x] **P0.2a** Company services: at the 3 clinics; visits to workplaces can be arranged on request. No home visits for private customers. För-företag town pages lead with the clinic and mention on-site visits on request. They are not pages for a wider service area.
 - [x] **P0.5** Baseline saved: `plans/seo/local-seo-baseline-2026-11-27.md`
-- [~] **P0.2b** Per town: parking, bus/train, nearby landmarks, what makes the clinic easy to find. Nyköping + Gnesta researched 2026-11-27 and in `locations.ts` (verified facts only; walking times rounded). Oxelösund done the same day (bus stop Trädgårdsgatan ~100 m, buses to/from Nyköping; clinic is ~700 m NE of centrum). Open: Oxelösund parking (nothing verifiable online)? is the Nyköping entrance step-free (stairs visible inside the door)? Are the lots by Frejahallen in Gnesta public? Note: Gnesta has no direct pendeltåg to Stockholm (line 48 runs Gnesta–Södertälje only), so the copy says "pendeltåg från Södertälje eller Mälartåg".
+- [x] **P0.2b** Per town: parking, bus/train, nearby landmarks, what makes the clinic easy to find. Researched 2026-11-27 and in `locations.ts` (verified facts only; walking times rounded). Owner answers 2026-11-28: Nyköping — recommend the Culturum (library) car park, usually free spots; step-free access is not mentioned at all (there are stairs; don't claim accessibility). Gnesta — park directly outside; treatments are in the clinic's own behandlingsstuga on the plot (not said on the site: that the owners live there, or that sessions sometimes happen in the main house/outdoors). Oxelösund — own large car park right outside, free for customers for the whole visit. Note: Gnesta has no direct pendeltåg to Stockholm (line 48 runs Gnesta–Södertälje only), so don't claim one.
 - [x] **P0.3** Google Business Profile links (from owner, 2026-11-27). These differ from the `mapUrl` values in `site.ts` today:
   - Gnesta: https://share.google/UeCFn0hr0UjRQ6WS0
   - Nyköping: https://share.google/bMk8jJ8olPRi7MIwV
@@ -194,7 +194,7 @@ One worktree each, same recipe as Phase 2. For courses, create only the towns wh
   - 2026-12-19: account live (credentials in `~/.config/secrets.env`, $5 credit). Test call `serp/google/organic/live/regular` for "akupunktur nyköping" (location_code 2752, sv) returned real results incl. `local_pack` and `ai_overview`, $0.002. Caveat for the tracker: organic `url`/`domain` came back as Google `google.com/goto?url=…` redirect links, so match our results by title or `breadcrumb`, or test whether a specific `location_name` (e.g. Nyköping) / the advanced endpoint returns plain URLs. Balance check: `GET /v3/appendix/user_data` (free).
 
 ## 8. Open questions
-None blocking. Owner inputs that improve the pages: Nyköping entrance step-free or not; Oxelösund parking; whether the lots by Frejahallen (Gnesta) are public; Gnesta/Oxelösund entrance photos; P0.3b (profile hours); P0.4 (reviews).
+None blocking. Owner inputs that improve the pages: Gnesta/Oxelösund entrance photos (Gnesta: the behandlingsstuga); P0.3b (profile hours); P0.4 (reviews).
 
 ---
 
