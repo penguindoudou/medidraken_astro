@@ -11,7 +11,7 @@ faq:
   - question: "Kan jag parkera nära mottagningen?"
     answer: "Ja. Vårt tips är parkeringen vid Culturum (biblioteket), där det brukar finnas lediga platser och det är nära till mottagningen. Parkeringen är avgiftsbelagd, precis som gatuparkeringen i centrum. Du betalar med kort eller app, till exempel Parkster eller EasyPark, och tider och avgifter står på skyltarna."
   - question: "Vilka tider kan jag komma?"
-    answer: "Vi tar emot alla dagar i veckan, alltid efter överenskommelse. Hör av dig så hittar vi tillsammans en tid som passar dig."
+    answer: "Vi erbjuder vanligtvis tider alla dagar i veckan mellan kl. 09:00 och 20:00, alltid efter överenskommelse. Vi är flexibla, så hör av dig så hittar vi tillsammans en tid som passar dig."
   - question: "Kan jag använda friskvårdsbidrag för akupunktur?"
     answer: "Ja, alla våra behandlingar är godkända för friskvårdsbidrag."
 ---
