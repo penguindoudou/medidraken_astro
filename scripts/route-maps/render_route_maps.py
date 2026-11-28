@@ -9,8 +9,8 @@ Data: route geometry from the public OSRM foot router (routing.openstreetmap.de)
 tile.openstreetmap.org. Both are © OpenStreetMap contributors (ODbL), so the page must show
 "© OpenStreetMap-bidragsgivare" next to the image (LocationInfo does, in the figcaption).
 
-Run (needs Pillow; one-off, only when a route or the clinic moves):
-    python3 scripts/route-maps/render_route_maps.py
+Run (needs Pillow; one-off, only when a route or the clinic moves; pass route ids to render only those):
+    python3 scripts/route-maps/render_route_maps.py [route-id ...]
 Writes src/assets/images/locations/routes/<id>.png. Tiles are cached in .cache/tiles/.
 """
 from __future__ import annotations
@@ -53,6 +53,29 @@ ROUTES = [
         'to_label': 'Medidraken',
         'points': [(17.0016999, 58.74931), CLINIC_NYK],
     },
+    # Nearby stops (Sörmlandstrafiken stop list, checked 2026-11-28; platform positions from OSM nodes).
+    # Östra Kvarngatan is still in OSM but is not a stop any more, so it is left out on purpose.
+    {
+        'id': 'nykoping-stadshuset',
+        'from_label': 'Hållplats Stadshuset',
+        'to_label': 'Medidraken',
+        'zoom': 17,
+        'points': [(17.0099151, 58.7520980), CLINIC_NYK],
+    },
+    {
+        'id': 'nykoping-gripsholmsparken',
+        'from_label': 'Hållplats Gripsholmsparken',
+        'to_label': 'Medidraken',
+        'zoom': 17,
+        'points': [(17.0185974, 58.7554365), CLINIC_NYK],
+    },
+    {
+        'id': 'nykoping-stockholmsvagen',
+        'from_label': 'Hållplats Stockholmsvägen',
+        'to_label': 'Medidraken',
+        # too tall for zoom 17 at 1000x600
+        'points': [(17.0153456, 58.7568303), CLINIC_NYK],
+    },
 ]
 
 
@@ -86,12 +109,12 @@ def tile(z: int, x: int, y: int) -> Image.Image:
     return Image.open(path).convert('RGB')
 
 
-def base_map(cx: float, cy: float) -> Image.Image:
+def base_map(cx: float, cy: float, z: int) -> Image.Image:
     left, top = cx - WIDTH / 2, cy - HEIGHT / 2
     img = Image.new('RGB', (WIDTH, HEIGHT))
     for tx in range(int(left // 256), int((left + WIDTH) // 256) + 1):
         for ty in range(int(top // 256), int((top + HEIGHT) // 256) + 1):
-            img.paste(tile(ZOOM, tx, ty), (int(tx * 256 - left), int(ty * 256 - top)))
+            img.paste(tile(z, tx, ty), (int(tx * 256 - left), int(ty * 256 - top)))
     # Calm the busy OSM palette so the route stands out, with a warm brand tint.
     img = ImageEnhance.Color(img).enhance(0.35)
     img = Image.blend(img, Image.new('RGB', img.size, WARM), 0.22)
@@ -113,13 +136,14 @@ def label(draw: ImageDraw.ImageDraw, xy, text: str, font, anchor_below: bool, da
 
 
 def render(cfg) -> None:
+    z = cfg.get('zoom', ZOOM)  # short routes from a nearby stop use a closer zoom
     coords, dist, dur = osrm_route(cfg['points'])
-    pts = [world_px(lon, lat) for lon, lat in coords]
+    pts = [world_px(lon, lat, z) for lon, lat in coords]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     if max(xs) - min(xs) > WIDTH - 160 or max(ys) - min(ys) > HEIGHT - 160:
-        raise SystemExit(f"{cfg['id']}: route does not fit {WIDTH}x{HEIGHT} at zoom {ZOOM}")
+        raise SystemExit(f"{cfg['id']}: route does not fit {WIDTH}x{HEIGHT} at zoom {z}")
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    img = base_map(cx, cy).convert('RGBA')
+    img = base_map(cx, cy, z).convert('RGBA')
 
     ov = Image.new('RGBA', (WIDTH * SS, HEIGHT * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
@@ -155,5 +179,8 @@ def render(cfg) -> None:
 
 
 if __name__ == '__main__':
+    import sys
+    only = set(sys.argv[1:])  # optional: route ids to render, e.g. nykoping-stadshuset
     for cfg in ROUTES:
-        render(cfg)
+        if not only or cfg['id'] in only:
+            render(cfg)

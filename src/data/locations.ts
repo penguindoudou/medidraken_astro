@@ -6,6 +6,13 @@ import { TOWN_SLUGS, TOWN_NAMES, type TownSlug } from './towns.ts';
 import nykopingEntrance from '../assets/images/locations/nykoping-entrance.jpg';
 import nykopingRouteStation from '../assets/images/locations/routes/nykoping-centralstation.png';
 import nykopingRouteBus from '../assets/images/locations/routes/nykoping-busstation.png';
+import nykopingRouteStadshuset from '../assets/images/locations/routes/nykoping-stadshuset.png';
+import nykopingRouteGripsholmsparken from '../assets/images/locations/routes/nykoping-gripsholmsparken.png';
+import nykopingRouteStockholmsvagen from '../assets/images/locations/routes/nykoping-stockholmsvagen.png';
+
+/** Google Maps walking directions from a point (e.g. a bus stop) to the Nyköping clinic. */
+const walkToNykoping = (lat: number, lng: number) =>
+  `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${encodeURIComponent('Medidraken Hälsans Mottagning, Östra Storgatan 2, 611 34 Nyköping')}&travelmode=walking`;
 
 export { TOWN_SLUGS, TOWN_NAMES, type TownSlug };
 
@@ -66,6 +73,8 @@ export interface WalkingRoute {
   minutes: number;
   /** "1,4 km" */
   distance: string;
+  /** Who gets off here, e.g. "Regionbussar, t.ex. från Oxelösund". No line numbers: they change. */
+  servedBy?: string;
   /** Short turn-by-turn steps, matching the drawn route. */
   steps: string[];
   map: ImageMetadata;
@@ -139,34 +148,66 @@ export const locations: Record<TownSlug, Location> = {
       'Vårt tips: parkera vid Culturum (biblioteket). Där brukar det finnas lediga platser, och det är nära till mottagningen.',
       'Både Culturum och gatuparkeringen i centrum är avgiftsbelagda. Betala med kort eller app (t.ex. Parkster eller EasyPark). Tider och avgifter står på skyltarna.',
     ],
+    // Stops checked 2026-11-28 against Sörmlandstrafiken's planner (stop list + sample trips). "Östra Kvarngatan" and
+    // "Källbrinken" are still in OpenStreetMap but are NOT stops any more: don't name them.
     transit: [
-      'Närmaste busshållplatser är Östra Kvarngatan och Stadshuset, några minuters promenad bort.',
+      'Närmast ligger hållplatserna Stadshuset, Gripsholmsparken och Stockholmsvägen, cirka 5 minuters promenad bort. Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.',
     ],
     landmarks: ['Ett par minuters promenad från Stora torget och Sankt Nicolai kyrka.'],
     // Owner 2026-11-28: times and routes as Google Maps walking directions show them (19 min / 1,4 km and 13 min / 950 m).
     // Steps follow Google's directions for these routes and the streets drawn in the map images (scripts/route-maps/).
     // The station link ends in !5i1 so Google opens the Brunnsgatan alternative, not its riverside default.
+    // Nearby stops: distances from the OSRM foot router (scripts/route-maps/), rounded; lines from Sörmlandstrafiken
+    // sample trips 2026-11-28 (Stadshuset: city line 3; Gripsholmsparken: city line 1 + regional 525/554/759;
+    // Stockholmsvägen: city 1, 2 + regional 510/525/554/656/710/759). Ordered nearest first.
     walkingRoutes: [
       {
-        from: 'Från Nyköpings centralstation',
-        minutes: 19,
-        distance: '1,4 km',
+        from: 'Från hållplats Stadshuset',
+        minutes: 5,
+        distance: '360 m',
+        servedBy: 'Stadsbuss från busstationen',
         steps: [
-          'Gå österut längs Södra Bangårdsgatan.',
-          'Sväng höger in på Brunnsgatan och följ den ner till gågatan Västra Storgatan.',
-          'Sväng vänster och följ Västra Storgatan hela vägen över Stadsbron.',
+          'Gå till hörnet vid Hospitalsgatan och följ den norrut förbi Stora torget.',
+          'Sväng höger in på gågatan Västra Storgatan och gå över Stadsbron.',
           'Mottagningen ligger direkt efter bron, på höger sida: Östra Storgatan 2.',
         ],
-        map: nykopingRouteStation,
+        map: nykopingRouteStadshuset,
         mapAlt:
-          'Karta över gångvägen från Nyköpings centralstation via Södra Bangårdsgatan, Brunnsgatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
-        directionsUrl:
-          'https://www.google.com/maps/dir/Nyk%C3%B6ping+Centralstation,+611+30+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7545019,16.9988921,16z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d0dabd0480f:0x205d60b51cafe83f!2m2!1d16.9953599!2d58.75597!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2!5i1?hl=sv',
+          'Karta över gångvägen från hållplats Stadshuset via Hospitalsgatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
+        directionsUrl: walkToNykoping(58.752098, 17.0099151),
+      },
+      {
+        from: 'Från hållplats Gripsholmsparken',
+        minutes: 5,
+        distance: '370 m',
+        servedBy: 'Stadsbuss från centralstationen och regionbussar, t.ex. från Gnesta',
+        steps: [
+          'Gå västerut längs Östra Storgatan, mot ån.',
+          'Mottagningen ligger på vänster sida, precis före Stadsbron: Östra Storgatan 2.',
+        ],
+        map: nykopingRouteGripsholmsparken,
+        mapAlt: 'Karta över gångvägen från hållplats Gripsholmsparken rakt västerut längs Östra Storgatan till Medidraken på Östra Storgatan 2',
+        directionsUrl: walkToNykoping(58.7554365, 17.0185974),
+      },
+      {
+        from: 'Från hållplats Stockholmsvägen',
+        minutes: 6,
+        distance: '480 m',
+        servedBy: 'Stadsbussar och regionbussar, t.ex. från Gnesta och Trosa',
+        steps: [
+          'Gå söderut längs Skjutsaregatan.',
+          'Sväng höger in på Östra Storgatan.',
+          'Mottagningen ligger på vänster sida, precis före Stadsbron: Östra Storgatan 2.',
+        ],
+        map: nykopingRouteStockholmsvagen,
+        mapAlt: 'Karta över gångvägen från hållplats Stockholmsvägen via Skjutsaregatan och Östra Storgatan till Medidraken på Östra Storgatan 2',
+        directionsUrl: walkToNykoping(58.7568303, 17.0153456),
       },
       {
         from: 'Från Nyköpings busstation',
         minutes: 13,
         distance: '950 m',
+        servedBy: 'Regionbussar, t.ex. från Oxelösund',
         steps: [
           'Gå norrut längs Teatergatan till Västra Kvarngatan.',
           'Sväng höger och sedan direkt vänster in på Fruängsgatan.',
@@ -178,6 +219,23 @@ export const locations: Record<TownSlug, Location> = {
           'Karta över gångvägen från Nyköpings busstation via Teatergatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
         directionsUrl:
           'https://www.google.com/maps/dir/Nyk%C3%B6ping+busstation,+611+31+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7516443,17.0021917,16z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d6c5326e181:0xde812d3d3651f3a9!2m2!1d17.0016999!2d58.74931!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
+      },
+      {
+        from: 'Från Nyköpings centralstation',
+        minutes: 19,
+        distance: '1,4 km',
+        servedBy: 'Tåg. Du kan också ta stadsbussen vidare till Gripsholmsparken.',
+        steps: [
+          'Gå österut längs Södra Bangårdsgatan.',
+          'Sväng höger in på Brunnsgatan och följ den ner till gågatan Västra Storgatan.',
+          'Sväng vänster och följ Västra Storgatan hela vägen över Stadsbron.',
+          'Mottagningen ligger direkt efter bron, på höger sida: Östra Storgatan 2.',
+        ],
+        map: nykopingRouteStation,
+        mapAlt:
+          'Karta över gångvägen från Nyköpings centralstation via Södra Bangårdsgatan, Brunnsgatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
+        directionsUrl:
+          'https://www.google.com/maps/dir/Nyk%C3%B6ping+Centralstation,+611+30+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7545019,16.9988921,16z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d0dabd0480f:0x205d60b51cafe83f!2m2!1d16.9953599!2d58.75597!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2!5i1?hl=sv',
       },
     ],
     offers: allServices,
@@ -218,7 +276,7 @@ export const locations: Record<TownSlug, Location> = {
     // (could not be confirmed on sormlandstrafiken.se and would go stale). Parking from owner 2026-11-27.
     parking: ['Vi har en egen stor parkering precis utanför. Som kund parkerar du där gratis så länge ditt besök varar.'],
     transit: [
-      'Närmaste busshållplats är Trädgårdsgatan, cirka 100 meter bort, med bussar till och från Nyköping. Aktuella tider finns på sormlandstrafiken.se.',
+      'Närmaste busshållplats är Trädgårdsgatan, cirka 100 meter bort, med bussar till och från Nyköping.',
       'Hållplatsen Esplanaden ligger cirka 250 meter bort.',
     ],
     landmarks: ['En kort promenad nordost om Oxelösunds centrum, nära brandstationen.'],
