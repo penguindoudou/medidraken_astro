@@ -4,6 +4,8 @@ import type { ImageMetadata } from 'astro';
 import { siteConfig } from './site.ts';
 import { TOWN_SLUGS, TOWN_NAMES, type TownSlug } from './towns.ts';
 import nykopingEntrance from '../assets/images/locations/nykoping-entrance.jpg';
+import nykopingRouteStation from '../assets/images/locations/routes/nykoping-centralstation.png';
+import nykopingRouteBus from '../assets/images/locations/routes/nykoping-busstation.png';
 
 export { TOWN_SLUGS, TOWN_NAMES, type TownSlug };
 
@@ -56,6 +58,22 @@ export const services: Record<ServiceKey, Service> = {
  */
 export const HOURS_TEXT = 'Vanligtvis alla dagar mellan kl. 09:00 och 20:00, men vi är flexibla och hittar en tid som passar dig.';
 
+/** A walking route shown as a fold-out under "Hitta till mottagningen". Map image: scripts/route-maps/. */
+export interface WalkingRoute {
+  /** "Från Nyköpings centralstation" */
+  from: string;
+  /** Walking time as Google Maps states it (owner checked). */
+  minutes: number;
+  /** "1,4 km" */
+  distance: string;
+  /** Short turn-by-turn steps, matching the drawn route. */
+  steps: string[];
+  map: ImageMetadata;
+  mapAlt: string;
+  /** Google Maps walking directions, opens the app on a phone. */
+  directionsUrl: string;
+}
+
 export interface Location {
   slug: TownSlug;
   name: string;
@@ -80,6 +98,7 @@ export interface Location {
   parking: string[];
   transit: string[];
   landmarks: string[];
+  walkingRoutes?: WalkingRoute[];
   offers: ServiceKey[];
 }
 
@@ -122,9 +141,43 @@ export const locations: Record<TownSlug, Location> = {
     ],
     transit: [
       'Närmaste busshållplatser är Östra Kvarngatan och Stadshuset, några minuters promenad bort.',
-      'Från Nyköpings centralstation tar promenaden drygt 10 minuter.',
     ],
     landmarks: ['Ett par minuters promenad från Stora torget och Sankt Nicolai kyrka.'],
+    // Owner 2026-11-28: times and routes as Google Maps walking directions show them (19 min / 1,4 km and 13 min / 950 m).
+    // Steps follow the streets drawn in the map images (OSRM foot route, see scripts/route-maps/).
+    walkingRoutes: [
+      {
+        from: 'Från Nyköpings centralstation',
+        minutes: 19,
+        distance: '1,4 km',
+        steps: [
+          'Gå österut längs Södra Bangårdsgatan.',
+          'Sväng höger in på Brunnsgatan och följ den ner till gågatan Västra Storgatan.',
+          'Sväng vänster och gå Västra Storgatan hela vägen över Stadsbron.',
+          'Direkt efter bron är du framme på Östra Storgatan 2.',
+        ],
+        map: nykopingRouteStation,
+        mapAlt:
+          'Karta över gångvägen från Nyköpings centralstation via Södra Bangårdsgatan, Brunnsgatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
+        directionsUrl:
+          'https://www.google.com/maps/dir/Nyk%C3%B6ping+Centralstation,+611+30+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7545019,16.9988921,16z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d0dabd0480f:0x205d60b51cafe83f!2m2!1d16.9953599!2d58.75597!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
+      },
+      {
+        from: 'Från Nyköpings busstation',
+        minutes: 13,
+        distance: '950 m',
+        steps: [
+          'Gå norrut längs Teatergatan mot gågatan Västra Storgatan.',
+          'Sväng höger och gå Västra Storgatan hela vägen över Stadsbron.',
+          'Direkt efter bron är du framme på Östra Storgatan 2.',
+        ],
+        map: nykopingRouteBus,
+        mapAlt:
+          'Karta över gångvägen från Nyköpings busstation via Teatergatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
+        directionsUrl:
+          'https://www.google.com/maps/dir/Nyk%C3%B6ping+busstation,+611+31+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7516443,17.0021917,16z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d6c5326e181:0xde812d3d3651f3a9!2m2!1d17.0016999!2d58.74931!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
+      },
+    ],
     offers: allServices,
   },
   gnesta: {
