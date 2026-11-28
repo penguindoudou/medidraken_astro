@@ -153,7 +153,7 @@ export const locations: Record<TownSlug, Location> = {
         distance: '1,4 km',
         steps: [
           'Gå österut längs Södra Bangårdsgatan.',
-          'Sväng höger in på Brunnsgatan och fortsätt rakt fram genom rondellen, ner till gågatan Västra Storgatan.',
+          'Sväng höger in på Brunnsgatan och följ den ner till gågatan Västra Storgatan.',
           'Sväng vänster och följ Västra Storgatan hela vägen över Stadsbron.',
           'Mottagningen ligger direkt efter bron, på höger sida: Östra Storgatan 2.',
         ],
