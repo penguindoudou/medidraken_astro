@@ -144,7 +144,8 @@ export const locations: Record<TownSlug, Location> = {
     ],
     landmarks: ['Ett par minuters promenad från Stora torget och Sankt Nicolai kyrka.'],
     // Owner 2026-11-28: times and routes as Google Maps walking directions show them (19 min / 1,4 km and 13 min / 950 m).
-    // Steps follow the streets drawn in the map images (OSRM foot route, see scripts/route-maps/).
+    // Steps follow Google's directions for these routes and the streets drawn in the map images (scripts/route-maps/).
+    // The station link ends in !5i1 so Google opens the Brunnsgatan alternative, not its riverside default.
     walkingRoutes: [
       {
         from: 'Från Nyköpings centralstation',
@@ -152,24 +153,25 @@ export const locations: Record<TownSlug, Location> = {
         distance: '1,4 km',
         steps: [
           'Gå österut längs Södra Bangårdsgatan.',
-          'Sväng höger in på Brunnsgatan och följ den ner till gågatan Västra Storgatan.',
-          'Sväng vänster och gå Västra Storgatan hela vägen över Stadsbron.',
-          'Direkt efter bron är du framme på Östra Storgatan 2.',
+          'Sväng höger in på Brunnsgatan och fortsätt rakt fram genom rondellen, ner till gågatan Västra Storgatan.',
+          'Sväng vänster och följ Västra Storgatan hela vägen över Stadsbron.',
+          'Mottagningen ligger direkt efter bron, på höger sida: Östra Storgatan 2.',
         ],
         map: nykopingRouteStation,
         mapAlt:
           'Karta över gångvägen från Nyköpings centralstation via Södra Bangårdsgatan, Brunnsgatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
         directionsUrl:
-          'https://www.google.com/maps/dir/Nyk%C3%B6ping+Centralstation,+611+30+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7545019,16.9988921,16z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d0dabd0480f:0x205d60b51cafe83f!2m2!1d16.9953599!2d58.75597!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
+          'https://www.google.com/maps/dir/Nyk%C3%B6ping+Centralstation,+611+30+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7545019,16.9988921,16z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d0dabd0480f:0x205d60b51cafe83f!2m2!1d16.9953599!2d58.75597!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2!5i1?hl=sv',
       },
       {
         from: 'Från Nyköpings busstation',
         minutes: 13,
         distance: '950 m',
         steps: [
-          'Gå norrut längs Teatergatan mot gågatan Västra Storgatan.',
-          'Sväng höger och gå Västra Storgatan hela vägen över Stadsbron.',
-          'Direkt efter bron är du framme på Östra Storgatan 2.',
+          'Gå norrut längs Teatergatan till Västra Kvarngatan.',
+          'Sväng höger och sedan direkt vänster in på Fruängsgatan.',
+          'Sväng höger in på gågatan Västra Storgatan och följ den hela vägen över Stadsbron.',
+          'Mottagningen ligger direkt efter bron, på höger sida: Östra Storgatan 2.',
         ],
         map: nykopingRouteBus,
         mapAlt:
