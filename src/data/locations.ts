@@ -9,11 +9,6 @@ import nykopingRouteBus from '../assets/images/locations/routes/nykoping-busstat
 import nykopingRouteStadshuset from '../assets/images/locations/routes/nykoping-stadshuset.png';
 import nykopingRouteGripsholmsparken from '../assets/images/locations/routes/nykoping-gripsholmsparken.png';
 import nykopingRouteStockholmsvagen from '../assets/images/locations/routes/nykoping-stockholmsvagen.png';
-
-/** Google Maps walking directions from a point (e.g. a bus stop) to the Nyköping clinic. */
-const walkToNykoping = (lat: number, lng: number) =>
-  `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${encodeURIComponent('Medidraken Hälsans Mottagning, Östra Storgatan 2, 611 34 Nyköping')}&travelmode=walking`;
-
 export { TOWN_SLUGS, TOWN_NAMES, type TownSlug };
 
 export type ServiceKey =
@@ -157,7 +152,8 @@ export const locations: Record<TownSlug, Location> = {
     // Owner 2026-11-28: times and routes as Google Maps walking directions show them (19 min / 1,4 km and 13 min / 950 m).
     // Steps follow Google's directions for these routes and the streets drawn in the map images (scripts/route-maps/).
     // The station link ends in !5i1 so Google opens the Brunnsgatan alternative, not its riverside default.
-    // Nearby stops: distances from the OSRM foot router (scripts/route-maps/), rounded; lines from Sörmlandstrafiken
+    // Nearby stops: distances from the OSRM foot router (scripts/route-maps/), rounded, times confirmed by the owner in
+    // Google Maps 2026-11-28 (links are the owner's, tracking params swapped for ?hl=sv); lines from Sörmlandstrafiken
     // sample trips 2026-11-28 (Stadshuset: city line 3; Gripsholmsparken: city line 1 + regional 525/554/759;
     // Stockholmsvägen: city 1, 2 + regional 510/525/554/656/710/759). Ordered nearest first.
     walkingRoutes: [
@@ -174,7 +170,8 @@ export const locations: Record<TownSlug, Location> = {
         map: nykopingRouteStadshuset,
         mapAlt:
           'Karta över gångvägen från hållplats Stadshuset via Hospitalsgatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
-        directionsUrl: walkToNykoping(58.752098, 17.0099151),
+        directionsUrl:
+          'https://www.google.com/maps/dir/Stadshuset,+611+32+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7530219,17.0086347,17z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d71e97049f3:0x67ac01c06e7451ed!2m2!1d17.0097089!2d58.75209!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
       },
       {
         from: 'Från hållplats Gripsholmsparken',
@@ -187,7 +184,8 @@ export const locations: Record<TownSlug, Location> = {
         ],
         map: nykopingRouteGripsholmsparken,
         mapAlt: 'Karta över gångvägen från hållplats Gripsholmsparken rakt västerut längs Östra Storgatan till Medidraken på Östra Storgatan 2',
-        directionsUrl: walkToNykoping(58.7554365, 17.0185974),
+        directionsUrl:
+          'https://www.google.com/maps/dir/Gripsholmsparken,+611+34+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7546952,17.0132977,17z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d70adbf2a7b:0xe22f9c3095ff6990!2m2!1d17.0188101!2d58.75544!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
       },
       {
         from: 'Från hållplats Stockholmsvägen',
@@ -201,7 +199,8 @@ export const locations: Record<TownSlug, Location> = {
         ],
         map: nykopingRouteStockholmsvagen,
         mapAlt: 'Karta över gångvägen från hållplats Stockholmsvägen via Skjutsaregatan och Östra Storgatan till Medidraken på Östra Storgatan 2',
-        directionsUrl: walkToNykoping(58.7568303, 17.0153456),
+        directionsUrl:
+          'https://www.google.com/maps/dir/Stockholmsv%C3%A4gen,+611+33+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7554074,17.0113586,17z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d76d75be0dd:0x6af1e4dad8cd6014!2m2!1d17.0153!2d58.756886!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
       },
       {
         from: 'Från Nyköpings busstation',
