@@ -146,21 +146,21 @@ export const locations: Record<TownSlug, Location> = {
     // Stops checked 2026-11-28 against Sörmlandstrafiken's planner (stop list + sample trips). "Östra Kvarngatan" and
     // "Källbrinken" are still in OpenStreetMap but are NOT stops any more: don't name them.
     transit: [
-      'Närmast ligger hållplatserna Stadshuset, Gripsholmsparken och Stockholmsvägen, cirka 5 minuters promenad bort. Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.',
+      'Närmast ligger hållplatserna Stadshuset, Gripsholmsparken och Stockholmsvägen, 5–7 minuters promenad bort. Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.',
     ],
     landmarks: ['Ett par minuters promenad från Stora torget och Sankt Nicolai kyrka.'],
     // Owner 2026-11-28: times and routes as Google Maps walking directions show them (19 min / 1,4 km and 13 min / 950 m).
     // Steps follow Google's directions for these routes and the streets drawn in the map images (scripts/route-maps/).
     // The station link ends in !5i1 so Google opens the Brunnsgatan alternative, not its riverside default.
-    // Nearby stops: distances from the OSRM foot router (scripts/route-maps/), rounded, times confirmed by the owner in
-    // Google Maps 2026-11-28 (links are the owner's, tracking params swapped for ?hl=sv); lines from Sörmlandstrafiken
+    // Nearby stops: times and distances as Google Maps walking directions show them (owner checked 2026-11-28; links are
+    // the owner's, tracking params swapped for ?hl=sv); lines from Sörmlandstrafiken
     // sample trips 2026-11-28 (Stadshuset: city line 3; Gripsholmsparken: city line 1 + regional 525/554/759;
     // Stockholmsvägen: city 1, 2 + regional 510/525/554/656/710/759). Ordered nearest first.
     walkingRoutes: [
       {
         from: 'Från hållplats Stadshuset',
         minutes: 5,
-        distance: '360 m',
+        distance: '350 m',
         servedBy: 'Stadsbuss från busstationen',
         steps: [
           'Gå till hörnet vid Hospitalsgatan och följ den norrut förbi Stora torget.',
@@ -176,7 +176,7 @@ export const locations: Record<TownSlug, Location> = {
       {
         from: 'Från hållplats Gripsholmsparken',
         minutes: 5,
-        distance: '370 m',
+        distance: '400 m',
         servedBy: 'Stadsbuss från centralstationen och regionbussar, t.ex. från Gnesta',
         steps: [
           'Gå västerut längs Östra Storgatan, mot ån.',
@@ -189,8 +189,8 @@ export const locations: Record<TownSlug, Location> = {
       },
       {
         from: 'Från hållplats Stockholmsvägen',
-        minutes: 6,
-        distance: '480 m',
+        minutes: 7,
+        distance: '500 m',
         servedBy: 'Stadsbussar och regionbussar, t.ex. från Gnesta och Trosa',
         steps: [
           'Gå söderut längs Skjutsaregatan.',
