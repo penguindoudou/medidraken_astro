@@ -6,6 +6,7 @@
     "dev": "node scripts/fetch-courses.js && astro dev",
     "build": "rm -rf dist && node scripts/fetch-courses.js && astro build",
     "preview": "astro preview",
+    "preview:fresh": "npm run build && astro preview --force",
     "astro": "astro",
     "gsc:audit": "node scripts/gsc/audit-canonicalization.js",
     "gsc:audit:verify": "node scripts/gsc/audit-canonicalization.js --verify",
