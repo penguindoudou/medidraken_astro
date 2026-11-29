@@ -17,6 +17,16 @@ Wait until that date before treating any GSC signal for that page as actionable.
 ---
 
 <!-- WORK-LOG-START -->
+## 2026-11-16
+<!-- hash:0916244e55f43aca81716ee5e14c841b8b27f837 -->
+- `src/pages/symtom/nacke-axlar-skuldror/nacksparr-stel-nacke.astro` — fix(nacksparr): update hero CTA button text to Behandla Nacke | measure after: 2026-12-13
+## 2026-08-04
+<!-- hash:eeba2277030206853329d20bba2d60641ddd2d0b -->
+- [seo: fix tai chi nyköping cannibalization] | measure after: 2026-08-19
+  - `src/pages/for-foretag/halsa-pa-arbetsplatsen.astro`
+  - `src/pages/kurser/index.astro`
+  - `src/pages/kurser/tai-chi/index.astro`
+  - `src/pages/upplevelser/workshops-gruppaktiviteter.astro`
 ## 2026-07-31
 <!-- hash:5c52314a150421cd153550ba8cde072d5d68b93c -->
 - `src/pages/artiklar.astro` — artiklar: update intro and CTA copy to match service naming | measure after: 2026-08-14
