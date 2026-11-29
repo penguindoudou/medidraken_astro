@@ -1,6 +1,10 @@
 ---
 import { footerMenu } from '../data/menu.ts';
 import { siteConfig } from '../data/site.ts';
+import { getPublishedArticles } from '../data/articles.ts';
+
+// Hide "Artiklar" until at least one article is published.
+const hasArticles = (await getPublishedArticles()).length > 0;const footerItems = footerMenu.items.filter((item) => hasArticles || item.link !== '/artiklar/');
 
 const currentYear = new Date().getFullYear();
 
@@ -113,7 +117,7 @@ const activeSocialLinks = allPlatforms
                 <h3 class="footer-heading mb-6">LÄNKAR</h3>
                 <nav class="footer-navigation">
                     <ul class="footer-link-list space-y-3">
-                        {footerMenu.items.map((item) => (
+                        {footerItems.map((item) => (
                             <li>
                                 <a href={item.link} class="footer-link text-lg hover:text-white transition-colors">{item.title}</a>
                             </li>

@@ -1,5 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getPublishedArticles } from '../../data/articles.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { siteConfig } from '../../data/site.ts';
 
@@ -7,10 +8,7 @@ export const prerender = true;
 
 export async function getStaticPaths() {
 
-  // Same rule as artiklar.astro: drafts show in dev, never in the production build.
-  const articles = await getCollection('artiklar', ({ data }) =>
-    import.meta.env.PROD ? !data.draft : true
-  );
+  const articles = await getPublishedArticles();
   return articles.map((article) => ({
     params: { slug: article.id },
     props: { article },
