@@ -29,3 +29,6 @@ legacy_wp_site/
 
 # GSC run artifacts (audit + cleanup reports)
 plans/gsc-data/
+
+# Claude Code worktrees (temporary checkouts of other branches)
+.claude/worktrees/

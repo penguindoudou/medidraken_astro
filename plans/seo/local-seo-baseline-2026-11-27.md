@@ -50,5 +50,19 @@ These are the queries the town pages are built for. Zero is the baseline.
 - **Gnesta and Oxelösund already rank top 3 from the homepage**, because there's almost no competition. Town pages should keep that and add clicks.
 - **We don't show up at all for "ont i nacken nyköping"**, so symptom pages need the Nyköping-first rewrite (plan Phase 2b).
 
+## Google.se snapshot, 2026-11-29
+
+These were read live in the owner's Chrome. **Google placed the browser in Gnesta**, so map packs reflect a Gnesta searcher, and a Nyköping searcher may see a different pack. Method: `.claude/skills/local-research/SKILL.md`.
+
+**"massage nyköping"** (`hl=sv&gl=se`; the same with `pws=0`)
+- Map pack: LUX Massage 4.7 (14), Kroppsverkstan 5.0 (35, category *Kiropraktor*), Nyköpings Massage 4.4 (10).
+- Organic top 10: bokadirekt.se/massage/nykoping · solhojden.net · nypan.se · limbra.se · bokadirekt/nykopings-massage · deerone.se · namastedintid.se · bokadirekt (page 7) · timecenter.se/spa · nykopingsguiden.se.
+- The page also had 4 ads at the top, 2 at the bottom, and an AI overview.
+- **Medidraken is in neither the pack nor the top 10.** This matches GSC (homepage at an average position of 43). The fix is planned in local-seo-plan B1 and P0.3f.
+
+**"massage"** (no town, `pws=0`, Gnesta location)
+- Map pack: all Gnesta businesses (Gnesta Thai Massage, Mighty Flow, Gnesta Hälsa).
+- *Medidraken Hälsans Mottagning* appears only under "Relaterade webbplatser", with category **Tai Chi-skola**, and not in the massage pack. That's a sign the Gnesta profile's primary category keeps it out of massage results (plan P0.3f).
+
 ## When to track
 Add each query with `npm run gsc:track -- --add "<query>" --page "<new url>"` **on the day its page goes live** (plan step A6). Its 28-day measurement window counts from that date, not from today.

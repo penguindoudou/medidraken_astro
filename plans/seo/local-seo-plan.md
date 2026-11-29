@@ -129,6 +129,9 @@ The cost: the general page isn't the URL parent of its town versions. That's har
   The CID is the second hex value in each place URL (`…:0xef23734e79c3478` etc.), converted to decimal.
 - [x] **P0.3d** Done 2026-11-27: the schema `geo` now uses the profile pins. The owner also refined the pins in the profiles; once Google shows the new positions, re-copy them if they moved noticeably. Original note: **the site's coordinates were 700–970 m from the profile pins** (Nyköping 713 m, Gnesta 967 m, Oxelösund 924 m). The schema `geo` in BaseLayout was copied from the map embeds' camera position, not from the clinic. Open each profile in Maps and check that the pin sits on the entrance. If it does, F4 uses the profile pins. If it doesn't, move the pin in the profile first.
 - [x] **P0.3e** Done 2026-11-27: `site.ts` `embedUrl` and `mapUrl` now point to the 3 business profiles (Nyköping embed zoomed in to street level). Original note: the map embeds in `site.ts` (`embedUrl`) show the **street address**, not the business profile: their place IDs differ from the profiles'. So the map on the site shows a bare address with no name, reviews or photos. Owner: in Google Maps, open each profile → Dela → Bädda in en karta → copy the `src="…"` URL. F1 swaps those in.
+- [x] **P0.3f** 2026-11-29: switched the primary category of the Nyköping and Gnesta profiles from Tai Chi-skola to **Massageterapeut**. Oxelösund already had it.
+  - **Why:** the primary category is the strongest map-pack signal, and massage has the most local demand. Shown as "Tai Chi-skola", the Gnesta profile was missing from the "massage" pack (baseline snapshot, 2026-11-29).
+  - **Check 2026-12-27 to 2027-01-10:** GBP search terms and calls per profile, plus a new Google.se snapshot compared with the baseline.
 - [ ] **P0.3b** Entrance photos: Nyköping now; Gnesta and Oxelösund as soon as you have a decent shot. They can be swapped later because the components read them from `locations.ts`. Upload the same photos to each GBP too.
 - [ ] **P0.4** Any reviews or testimonials tied to a town
 
@@ -186,5 +189,8 @@ One worktree each, same recipe as Phase 2. For courses, create only the towns wh
 
 ---
 
-## 7. Open questions
+## 7. Backlog (later, when the owner is ready)
+- [ ] **DataForSEO rank tracking.** Today we can't see what a searcher **in Nyköping** sees: the owner's Chrome is placed in Gnesta, and headless tools get a captcha. DataForSEO works pay-as-you-go (no subscription, $50 minimum deposit, about $0.0006 per organic results page; Maps and Local Finder are billed separately, so check current prices). Its `location_name` gives a true Nyköping, Gnesta or Oxelösund view. Plan: a small `scripts/serp/` tracker for the queries in `plans/gsc-tracked.json`, recording organic top 10 plus the map pack per town, stored next to the GSC data. Pricing and test notes: `plans/tooling/web-research-review.md` and `web-research-tests.md`.
+
+## 8. Open questions
 None blocking. P0.2b (parking, transit, landmarks), P0.3b (profile hours) and P0.4 (reviews) can arrive during the pilot.
