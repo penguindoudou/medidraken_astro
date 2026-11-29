@@ -15,6 +15,8 @@ Good thresholds: LCP < 2.5 s, CLS < 0.1, TBT < 200 ms, FCP < 1.8 s.
 | 2026-11-29 | `/` | CF preview | **89** | **3.5 s** | 1.4 s | 143 ms | 0 | **766 KiB** | Image fix (commit `perf: fix mobile LCP and image weight`) |
 | 2026-11-29 | `/kurser/medicinsk-qigong/` | Live | 73 | 8.2 s | 2.3 s | 33 ms | 0 | 1,036 KiB | Baseline before the image fix |
 | 2026-11-29 | `/kurser/medicinsk-qigong/` | CF preview | **95** | **2.7 s** | 1.4 s | 50 ms | 0 | **47 KiB** | Image fix |
+| 2026-11-29 | `/` | Live | **89** | **3.5 s** | 1.4 s | 144 ms | 0 | **765 KiB** | Image fix deployed (matches CF preview) |
+| 2026-11-29 | `/kurser/medicinsk-qigong/` | Live | **94** | **2.7 s** | 1.4 s | 127 ms | 0 | **47 KiB** | Image fix deployed |
 
 ## What to know when adding or changing images
 
@@ -23,6 +25,7 @@ Good thresholds: LCP < 2.5 s, CLS < 0.1, TBT < 200 ms, FCP < 1.8 s.
 - **Images in `public/` are served untransformed**, even inside `<Image>`. Import them from `src/assets` to get them resized.
 - **Fonts are self-hosted through the Astro Fonts API** (`fonts` in `astro.config.mjs`, `<Font>` in `BaseLayout.astro`). Don't add Google Fonts links: they block rendering.
 
-## To do
+## Next
 
-- After deploying, measure both pages on Live and add rows.
+- Home LCP is still 3.5 s (good is under 2.5 s). The hero image is preloaded and downloads in about 0.5 s, so look at what's left: a smaller mobile hero (it's 2048 px wide, ~190 KB), and the gap between first paint (1.4 s) and LCP.
+- Real-visitor data (CrUX via PageSpeed Insights) needs a `PSI_API_KEY`, and the field numbers lag about 28 days.
