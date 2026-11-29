@@ -7,7 +7,10 @@ export const prerender = true;
 
 export async function getStaticPaths() {
 
-  const articles = await getCollection('artiklar');
+  // Same rule as artiklar.astro: drafts show in dev, never in the production build.
+  const articles = await getCollection('artiklar', ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true
+  );
   return articles.map((article) => ({
     params: { slug: article.id },
     props: { article },
