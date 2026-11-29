@@ -5,8 +5,10 @@ import Icon from '../../components/Icon.astro';
 
 // Images
 import tuina_acupuncture2Image from '../../assets/images/tuina_girl_wide2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import acupunctureImage from '../../assets/images/aku_doll6.png';
 import tuina_manImage from '../../assets/images/tuina_man.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import johannes_mao_profileImage from '../../assets/images/johannes_mao_profile.jpg';
 import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg';
 
@@ -54,7 +56,7 @@ const faqSchema = {
     <section class="hero-section">
         <div class="hero-background">
             <!-- Bildförslag: En lugn bild som visar en konsultation -->
-            <Image src={tuina_acupuncture2Image} alt="Traditionell Kinesisk Medicin konsultation"
+            <Image quality={95} priority src={tuina_acupuncture2Image} alt="Traditionell Kinesisk Medicin konsultation"
                 class="hero-bg-image opacity-80" />
         </div>
         <div class="hero-content text-center">
@@ -249,7 +251,7 @@ const faqSchema = {
                 <!-- Kort 1: Akupunktur -->
                 <div class="service-card h-full bg-brand-accent/10 border border-brand-accent/20">
                     <div class="relative overflow-hidden group">
-                        <Image src={acupunctureImage} alt="Akupunkturbehandling"
+                        <Image quality={80} src={acupunctureImage} alt="Akupunkturbehandling"
                             class="card-image transition-transform duration-500 group-hover:scale-105" />
                         <div
                             class="absolute inset-0 bg-brand-earth/10 group-hover:bg-transparent transition-colors duration-300">
@@ -276,7 +278,7 @@ const faqSchema = {
                 <!-- Kort 2: Medicinsk Kinesisk Massage -->
                 <div class="service-card h-full bg-brand-accent/10 border border-brand-accent/20">
                     <div class="relative overflow-hidden group">
-                        <Image src={tuina_manImage} alt="Medicinsk Kinesisk Massage"
+                        <Image quality={95} src={tuina_manImage} alt="Medicinsk Kinesisk Massage"
                             class="card-image transition-transform duration-500 group-hover:scale-105" />
                         <div
                             class="absolute inset-0 bg-brand-earth/10 group-hover:bg-transparent transition-colors duration-300">
@@ -323,7 +325,7 @@ const faqSchema = {
                 <article
                     class="team-card flex-row items-start bg-brand-accent/5 border border-brand-accent/20 text-left overflow-hidden">
                     <div class="relative w-36 md:w-48 shrink-0 aspect-[4/5] overflow-hidden">
-                        <Image src={linnea_mao_profileImage} alt="Linnéa Mao"
+                        <Image quality={80} src={linnea_mao_profileImage} alt="Linnéa Mao"
                             class="absolute inset-0 h-full w-full object-cover object-top" />
                     </div>
                     <div class="team-content justify-center py-4 pl-5">
@@ -341,7 +343,7 @@ const faqSchema = {
                 <article
                     class="team-card flex-row items-start bg-brand-accent/5 border border-brand-accent/20 text-left overflow-hidden">
                     <div class="relative w-36 md:w-48 shrink-0 aspect-[4/5] overflow-hidden">
-                        <Image src={johannes_mao_profileImage} alt="Johannes Mao"
+                        <Image quality={80} src={johannes_mao_profileImage} alt="Johannes Mao"
                             class="absolute inset-0 h-full w-full object-cover object-top" />
                     </div>
                     <div class="team-content justify-center py-4 pl-5">

@@ -7,6 +7,7 @@ import heroImage from '../../assets/images/taichi_in_a_circle_instructor_johanne
 import card1Image from '../../assets/images/taichi_in_a_circle_several_students_parting_the_wild horses_mane_on_green_grass_sunny_weather.jpg';
 import card2Image from '../../assets/images/taichi_johannes_teaching_circle.jpg';
 import tuinaImage from '../../assets/images/tuina_head_woman.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 ---
 
 <BaseLayout title="Samarbete för Gym, Spa & Hälsoföretag i Nyköping | Medidraken" description="Vi samarbetar med gym, spa och hälsoföretag i Nyköping. Utöka ert utbud med våra kurser i Qigong, Tai Chi och specialiserade behandlingar.">
@@ -15,7 +16,7 @@ import tuinaImage from '../../assets/images/tuina_head_woman.png';
     <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image src={heroImage} alt="Utöka Ert Erbjudande med Vår Expertis" class="hero-bg-image" />
+            <Image quality={80} priority src={heroImage} alt="Utöka Ert Erbjudande med Vår Expertis" class="hero-bg-image" />
         </div>
 
         <div class="hero-content">
@@ -50,7 +51,7 @@ import tuinaImage from '../../assets/images/tuina_head_woman.png';
                 <!-- Undersektion 1: Kurser & Workshops -->
                 <div class="bg-brand-accent/10 rounded-2xl shadow-lg border border-brand-accent/5 flex flex-col group hover:shadow-xl transition-all duration-300">
                     <div class="h-56 overflow-hidden relative rounded-t-2xl">
-                        <Image src={card1Image} alt="Exklusiva Kurser & Workshops" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                        <Image quality={80} src={card1Image} alt="Exklusiva Kurser & Workshops" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                         <div class="absolute inset-0 bg-brand-earth-dark/10 group-hover:bg-brand-earth-dark/0 transition-colors duration-500"></div>
                     </div>
                     
@@ -84,7 +85,7 @@ import tuinaImage from '../../assets/images/tuina_head_woman.png';
                 <!-- Undersektion 2: TCM-Behandlingar & Massage -->
                 <div class="bg-brand-accent/10 rounded-2xl shadow-lg border border-brand-accent/5 flex flex-col group hover:shadow-xl transition-all duration-300">
                     <div class="h-56 overflow-hidden relative rounded-t-2xl">
-                        <Image src={tuinaImage} alt="TCM-Behandlingar & Massage" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                        <Image quality={95} src={tuinaImage} alt="TCM-Behandlingar & Massage" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                         <div class="absolute inset-0 bg-brand-earth-dark/10 group-hover:bg-brand-earth-dark/0 transition-colors duration-500"></div>
                     </div>
                     
@@ -117,7 +118,7 @@ import tuinaImage from '../../assets/images/tuina_head_woman.png';
                 <!-- Undersektion 3: Instruktörsutbildning -->
                 <div class="bg-brand-accent/10 rounded-2xl shadow-lg border border-brand-accent/5 flex flex-col group hover:shadow-xl transition-all duration-300">
                     <div class="h-56 overflow-hidden relative rounded-t-2xl">
-                        <Image src={card2Image} alt="Instruktörsutbildning" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                        <Image quality={80} src={card2Image} alt="Instruktörsutbildning" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                         <div class="absolute inset-0 bg-brand-earth-dark/10 group-hover:bg-brand-earth-dark/0 transition-colors duration-500"></div>
                     </div>
                     

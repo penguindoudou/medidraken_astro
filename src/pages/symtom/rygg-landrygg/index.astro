@@ -5,7 +5,9 @@ import Icon from '../../../components/Icon.astro';
 
 // Images
 import heroImage from '../../../assets/images/ryggvark_hero5.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import tuinaManImage from '../../../assets/images/tuina_man2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import qigongTrainingImage from '../../../assets/images/qigong_johannes_instructing_group.jpg';
 ---
 
@@ -16,7 +18,7 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
     <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image src={heroImage} alt="Traditionell Kinesisk Medicin för ryggbesvär" class="hero-bg-image opacity-80" />
+            <Image quality={95} priority src={heroImage} alt="Traditionell Kinesisk Medicin för ryggbesvär" class="hero-bg-image opacity-80" />
         </div>
         <div class="hero-content text-center">
             <h1 class="hero-title text-brand-earth-lighter max-w-4xl mx-auto">Få hjälp med din Ryggvärk</h1>
@@ -120,7 +122,7 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                 <!-- Kort 1: Behandling -->
                 <div class="service-card h-full bg-brand-accent/5 border border-brand-accent/20">
                     <div class="relative overflow-hidden group">
-                        <Image src={tuinaManImage} alt="Massageterapi för rygg och ländrygg"
+                        <Image quality={95} src={tuinaManImage} alt="Massageterapi för rygg och ländrygg"
                             class="card-image transition-transform duration-500 group-hover:scale-105" />
                         <div class="absolute inset-0 bg-brand-earth/10 group-hover:bg-transparent transition-colors duration-300"></div>
                     </div>
@@ -150,7 +152,7 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                 <!-- Kort 2: Träning -->
                 <div class="service-card h-full bg-brand-sky/5 border border-brand-sky/20">
                     <div class="relative overflow-hidden group">
-                        <Image src={qigongTrainingImage} alt="Medicinsk Qigong träning"
+                        <Image quality={80} src={qigongTrainingImage} alt="Medicinsk Qigong träning"
                             class="card-image transition-transform duration-500 group-hover:scale-105" />
                         <div class="absolute inset-0 bg-brand-earth/10 group-hover:bg-transparent transition-colors duration-300"></div>
                     </div>

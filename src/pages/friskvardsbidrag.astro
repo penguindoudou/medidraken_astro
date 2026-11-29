@@ -4,7 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 
 // Placeholder bild, byt ut vid tillfälle
-import heroImage from '../assets/images/taichi_hero6.png'; 
+import heroImage from '../assets/images/taichi_hero6.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29). 
 import { siteConfig } from '../data/site.ts';
 
 const faqSchema = {
@@ -37,7 +38,7 @@ const faqSchema = {
     <!-- Sektion 1: Toppsektion (Hero) -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image 
+            <Image quality={95} priority 
                 src={heroImage} 
                 alt="Friskvårdsbidrag för hälsan" 
                 class="hero-bg-image" 

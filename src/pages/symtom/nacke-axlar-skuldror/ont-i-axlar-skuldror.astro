@@ -7,7 +7,9 @@ import SymptomFAQ from '../../../components/symptom/SymptomFAQ.astro';
 
 // Images
 import heroImage from '../../../assets/images/nackOCHaxelvark2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import tuinaManImage from '../../../assets/images/tuina_man2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import acupunctureImage from '../../../assets/images/aku_doll6.png';
 
 const methods = [
@@ -15,6 +17,7 @@ const methods = [
         title: 'Medicinsk Kinesisk Massage (TuiNa)',
         desc: 'Medicinsk Kinesisk Massage mjukar varsamt upp stela muskler och löser upp djupa spänningar i axlar och skuldror. Detta ökar energi- och blodcirkulationen, vilket ger goda förutsättningar för minskad smärta och en friare rörlighet.',
         image: tuinaManImage,
+        quality: 95,
         alt: 'Medicinsk Kinesisk Massage (TuiNa) för värk i axlar och skuldror',
         url: '/behandling/medicinsk-kinesisk-massage/',
         linkText: '→ Läs mer om Medicinsk Kinesisk Massage (TuiNa)',
@@ -50,6 +53,7 @@ const faqs = [
         title="Värk i Axlar & Skuldror"
         subtitle="Minska Smärta & Förbättra Rörlighet"
         image={heroImage}
+        quality={95}
         imageAlt="Behandling vid värk i axlar och skuldror"
         buttonText="Behandla Axlar"
         buttonLink="/kontakt?subject=ont-i-axlar-skuldror"

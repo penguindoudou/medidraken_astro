@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { siteConfig } from '../data/site.ts';
 
@@ -329,9 +330,10 @@ const localBusinessSchema = [
 <html lang="sv">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="/assets/images/medidraken-logo_white_background.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/images/favicon-96.png" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
     
     <!-- SEO Basics -->
     <title>{displayTitle}</title>
@@ -354,10 +356,9 @@ const localBusinessSchema = [
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={ogImageURL} />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Fonts (self-hosted via the Astro Fonts API, see astro.config.mjs). Only the upright latin files are preloaded. -->
+    <Font cssVariable="--font-inter" preload={[{ style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-lora" preload={[{ style: 'normal', subset: 'latin' }]} />
     <!-- Cloudflare Web Analytics -->
     {import.meta.env.PUBLIC_CLOUDFLARE_TOKEN && (
       <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon={`{"token": "${import.meta.env.PUBLIC_CLOUDFLARE_TOKEN}"}`}></script>

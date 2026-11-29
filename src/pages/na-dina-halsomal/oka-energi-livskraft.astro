@@ -7,7 +7,9 @@ import SymptomFAQ from '../../components/symptom/SymptomFAQ.astro';
 
 // Images
 import heroImage from '../../assets/images/hero_symptoms4.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import treatmentImage from '../../assets/images/tuina_girl_wide2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import qigongImage from '../../assets/images/qigong_johannes_instructing_group_all_facing_camera_on_green_grass_in_front_of_lake_murky_weather_white_sky_almost_white_looking_lake.jpg';
 import taichiImage from '../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 
@@ -16,6 +18,7 @@ const methods = [
         title: 'Medicinsk Kinesisk Massage & Akupunktur',
         desc: 'Energigivande behandlingar som löser upp muskelspänningar och blockeringar, förbättrar cirkulationen och hjälper kroppen att ladda batterierna på djupet.',
         image: treatmentImage,
+        quality: 95,
         alt: 'Behandling med Akupunktur och TuiNa för ökad energi',
         url: '/behandling/',
         linkText: '→ Läs mer om våra behandlingar',
@@ -70,6 +73,7 @@ const faqs = [
         title="Öka Energi & Livskraft"
         subtitle="Bygg Upp Din Inre Styrka och Uthållighet"
         image={heroImage}
+        quality={95}
         imageAlt="Person med stark livskraft"
         buttonText="Boka Tid för Ny Energi"
         buttonLink="/kontakt?subject=oka-energi-livskraft"

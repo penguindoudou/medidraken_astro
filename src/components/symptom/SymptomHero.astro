@@ -5,16 +5,18 @@ interface Props {
     title: string;
     subtitle: string;
     image: ImageMetadata;
+    /** Image quality, default 80. Raise it for images that visibly lose detail at 80. */
+    quality?: number;
     imageAlt: string;
     buttonText: string;
     buttonLink: string;
 }
 
-const { title, subtitle, image, imageAlt, buttonText, buttonLink } = Astro.props;
+const { title, subtitle, image, quality = 80, imageAlt, buttonText, buttonLink } = Astro.props;
 ---
 <section class="hero-section">
     <div class="hero-background">
-        <Image src={image} alt={imageAlt} class="hero-bg-image opacity-80" />
+        <Image quality={quality} priority src={image} alt={imageAlt} class="hero-bg-image opacity-80" />
     </div>
     <div class="hero-content text-center">
         <h1 class="hero-title text-brand-earth-lighter max-w-4xl mx-auto">

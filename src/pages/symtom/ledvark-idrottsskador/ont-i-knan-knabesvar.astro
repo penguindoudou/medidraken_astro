@@ -7,8 +7,10 @@ import SymptomFAQ from '../../../components/symptom/SymptomFAQ.astro';
 
 // Images
 import heroImage from '../../../assets/images/kneepain_hero5.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import acupunctureImage from '../../../assets/images/aku_doll6.png';
 import tuinaManImage from '../../../assets/images/tuina_girl_wide2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import taichiImage from '../../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 
 const methods = [
@@ -16,6 +18,7 @@ const methods = [
         title: 'Medicinsk Kinesisk Massage (TuiNa)',
         desc: 'Medicinsk Kinesisk Massage används för att lösa upp spänningar i muskelgrupperna runt knät, låren och vaderna som nästan alltid är involverade i knäbesvär.',
         image: tuinaManImage,
+        quality: 95,
         alt: 'Medicinsk Kinesisk Massage (TuiNa) mjukar upp muskelspänningar och stimulerar cirkulationen runt knät',
         url: '/behandling/medicinsk-kinesisk-massage/',
         linkText: '→ Läs mer om Medicinsk Kinesisk Massage (TuiNa)',
@@ -68,6 +71,7 @@ const faqs = [
         title="Ont i Knän & Knäbesvär"
         subtitle="Minska Smärta & Förbättra Funktion"
         image={heroImage}
+        quality={95}
         imageAlt="Behandling vid knäbesvär"
         buttonText="Behandla Knäbesvär"
         buttonLink="/kontakt?subject=ont-i-knan-knabesvar"

@@ -268,7 +268,7 @@ if (Astro.request.method === "POST") {
     <!-- Sektion 1: Hero – Kontakta Oss -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image src={heroImage} alt="Tai Chi kurs för harmoni och hälsa" class="hero-bg-image opacity-70" />
+            <Image quality={80} priority src={heroImage} alt="Tai Chi kurs för harmoni och hälsa" class="hero-bg-image opacity-70" />
         </div>
         <div class="hero-content text-center">
             <div class="hero-text bg-brand-earth-dark/80 p-4 md:p-6 rounded-lg backdrop-blur-sm border border-white/10 md:max-w-5xl mx-auto">
@@ -1390,7 +1390,7 @@ if (Astro.request.method === "POST") {
                         <article
                             class="team-card h-auto flex flex-row bg-white border border-brand-accent/20 text-left overflow-hidden items-start">
                             <div class="relative w-24 md:w-32 shrink-0 aspect-[3/4] overflow-hidden">
-                                <Image src={johannesImage} alt="Johannes Mao"
+                                <Image quality={80} src={johannesImage} alt="Johannes Mao"
                                     class="absolute inset-0 h-full w-full object-cover object-top" />
                             </div>
                             <div
@@ -1428,7 +1428,7 @@ if (Astro.request.method === "POST") {
                         <article
                             class="team-card h-auto flex flex-row bg-white border border-brand-accent/20 text-left overflow-hidden items-start">
                             <div class="relative w-24 md:w-32 shrink-0 aspect-[3/4] overflow-hidden">
-                                <Image src={linneaImage} alt="Linnéa Mao"
+                                <Image quality={80} src={linneaImage} alt="Linnéa Mao"
                                     class="absolute inset-0 h-full w-full object-cover object-top" />
                             </div>
                             <div

@@ -149,7 +149,7 @@ if (Astro.request.method === "POST") {
     <!-- Sektion 1: Hero -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image src={heroImage} alt="Begär Offert för Företagsfriskvård" class="hero-bg-image opacity-80" />
+            <Image quality={80} priority src={heroImage} alt="Begär Offert för Företagsfriskvård" class="hero-bg-image opacity-80" />
         </div>
         <div class="hero-content text-center">
             <div class="hero-text bg-brand-earth-dark/80 p-4 md:p-6 rounded-lg backdrop-blur-sm border border-white/10 md:max-w-5xl mx-auto">

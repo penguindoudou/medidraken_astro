@@ -7,14 +7,17 @@ import SymptomFAQ from '../../../components/symptom/SymptomFAQ.astro';
 
 // Images
 import heroImage from '../../../assets/images/armbagssmarta_hero3.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import acupunctureImage from '../../../assets/images/aku_doll6.png';
 import tuinaManImage from '../../../assets/images/tuina_girl_wide2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 
 const methods = [
     {
         title: 'Medicinsk Kinesisk Massage (TuiNa)',
         desc: 'Medicinsk Kinesisk Massage används för att lösa upp spänningar i underarmar, handleder och överarmar som är starkt bidragande till musarm och tennisarmbåge.',
         image: tuinaManImage,
+        quality: 95,
         alt: 'Medicinsk Kinesisk Massage (TuiNa) mjukar upp muskelspänningar i underarmarna',
         url: '/behandling/medicinsk-kinesisk-massage/',
         linkText: '→ Läs mer om Medicinsk Kinesisk Massage (TuiNa)',
@@ -63,6 +66,7 @@ const faqs = [
             title="Tennisarmbåge, Musarm & Värk i Handleder"
             subtitle="Minska Smärta & Förbättra Funktion"
             image={heroImage}
+            quality={95}
             imageAlt="Behandling av tennisarmbåge och handledsvärk"
             buttonText="Behandla Armbåge & Handled"
             buttonLink="/kontakt?subject=tennisarmbage-musarm"

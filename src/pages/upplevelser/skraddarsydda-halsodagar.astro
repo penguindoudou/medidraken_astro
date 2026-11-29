@@ -6,6 +6,7 @@ import Icon from '../../components/Icon.astro';
 import heroImage from '../../assets/images/tai_chi_2_men_practicing_tai_chi_in_black_clothing_on_green_grass_and_and_trees_in_background.jpg';
 import trainingImage from '../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 import treatmentImage from '../../assets/images/tuina_girl_wide2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import insightImage from '../../assets/images/qigong_johannes_instructing_group.jpg';
 import relaxImage from '../../assets/images/travels_yangshuo_view_from_hotel_room_window_wooden_frames_river_with_mountains_murky_weather.jpg';
 ---
@@ -15,7 +16,7 @@ import relaxImage from '../../assets/images/travels_yangshuo_view_from_hotel_roo
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image src={heroImage} alt="Skräddarsydda Hälsodagar" class="hero-bg-image opacity-80" />
+            <Image quality={80} priority src={heroImage} alt="Skräddarsydda Hälsodagar" class="hero-bg-image opacity-80" />
         </div>
 
         <div class="hero-content">
@@ -48,7 +49,7 @@ import relaxImage from '../../assets/images/travels_yangshuo_view_from_hotel_roo
 
                 <!-- Point 1 -->
                 <div class="service-card bg-brand-accent/20">
-                    <Image src={trainingImage} alt="Lugn & Stärkande Träning" class="h-32 md:h-40 w-full object-cover object-[center_30%]" />
+                    <Image quality={80} src={trainingImage} alt="Lugn & Stärkande Träning" class="h-32 md:h-40 w-full object-cover object-[center_30%]" />
                     <div class="p-4 flex-grow flex flex-col">
                         <h3 class="text-xl font-bold">Lugn & Stärkande Träning</h3>
                         <p class="mt-1 text-base text-neutral-700 flex-grow leading-relaxed">Ett vägledande pass i Medicinsk Qigong eller Tai Chi.</p>
@@ -60,7 +61,7 @@ import relaxImage from '../../assets/images/travels_yangshuo_view_from_hotel_roo
 
                 <!-- Point 2 -->
                 <div class="service-card bg-brand-accent/20">
-                    <Image src={treatmentImage} alt="Återhämtande Behandlingar" class="h-32 md:h-40 w-full object-cover object-[center_25%]" />
+                    <Image quality={95} src={treatmentImage} alt="Återhämtande Behandlingar" class="h-32 md:h-40 w-full object-cover object-[center_25%]" />
                     <div class="p-4 flex-grow flex flex-col">
                         <h3 class="text-xl font-bold">Återhämtande Behandlingar</h3>
                         <p class="mt-1 text-base text-neutral-700 flex-grow leading-relaxed">Individuellt anpassade behandlingar som Medicinsk Kinesisk Massage (TuiNa) eller Akupunktur.</p>
@@ -72,7 +73,7 @@ import relaxImage from '../../assets/images/travels_yangshuo_view_from_hotel_roo
 
                 <!-- Point 3 -->
                 <div class="service-card bg-brand-accent/20">
-                    <Image src={insightImage} alt="Inspirerande Insikter" class="h-32 md:h-40 w-full object-cover object-[center_65%]" />
+                    <Image quality={80} src={insightImage} alt="Inspirerande Insikter" class="h-32 md:h-40 w-full object-cover object-[center_65%]" />
                     <div class="p-4 flex-grow flex flex-col">
                         <h3 class="text-xl font-bold">Inspirerande Insikter</h3>
                         <p class="mt-1 text-base text-neutral-700 flex-grow leading-relaxed">En kortare föreläsning om Medidrakens syn på hälsa, stresshantering eller konsten att bygga inre motståndskraft, med grund i TCM:s tidlösa principer.</p>
@@ -81,7 +82,7 @@ import relaxImage from '../../assets/images/travels_yangshuo_view_from_hotel_roo
 
                 <!-- Point 4 -->
                 <div class="service-card bg-brand-accent/20">
-                    <Image src={relaxImage} alt="Avslappning & Närvaro" class="h-32 md:h-40 w-full object-cover" />
+                    <Image quality={80} src={relaxImage} alt="Avslappning & Närvaro" class="h-32 md:h-40 w-full object-cover" />
                     <div class="p-4 flex-grow flex flex-col">
                         <h3 class="text-xl font-bold">Avslappning & Närvaro</h3>
                         <p class="mt-1 text-base text-neutral-700 flex-grow leading-relaxed">Tid för reflektion, te och gemenskap i en lugn miljö.</p>

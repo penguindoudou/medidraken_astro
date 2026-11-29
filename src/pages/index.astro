@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 
@@ -10,14 +10,29 @@ import qigongImage from
 '../assets/images/qigong_johannes_instructing_group_all_facing_camera_on_green_grass_in_front_of_lake_murky_weather_white_sky_almost_white_looking_lake.jpg';
 import taichiImage from '../assets/images/Tai-Chi kurs 2.jpg';
 import acuImage from '../assets/images/tuina_girl_wide2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import corpImage from
 '../assets/images/festive_cermony_holding_red_cloth_just_cutt_by_people_in_suits_line_of_dressed_up_taichi_practioners_but_not_doing_any_taichi_or_qigong_here.jpg';
+
+// The hero is the LCP element. It is rendered from one getImage() result so the <link rel="preload">
+// in <head> and the <img> request the exact same URL. It stays at the full 2048px source width on
+// every viewport: object-cover in the tall mobile hero (~375x640) scales it to ~1570 CSS px wide.
+const hero = await getImage({ src: heroImage, quality: 80, priority: true });
+
+// Service cards: h-56 object-cover, one column on mobile, two columns from md, max ~600px wide.
+// Deliberately ~2-3x the display width: Cloudflare's resize is softer than the browser downscaling a
+// large source, and smaller variants looked visibly softer in a side-by-side check (2026-11-29).
+// sizes is set so desktop (>=1024px) gets 1600px and phones get 1280px (640px x 2 DPR).
+// 1600px q80 is ~250 KB vs 3.4 MB for the old full-size image.
+const cardWidths = [1280, 1600];
+const cardSizes = '(min-width: 1024px) 1600px, 640px';
 ---
 <BaseLayout title="Startsida" description="Akupunktur, Medicinsk Kinesisk Massage, Medicinsk Qigong och Tai Chi i Nyköping, Gnesta och Oxelösund. Medidraken – för din hälsa och vitalitet.">
+    <link slot="head" rel="preload" as="image" href={hero.src} fetchpriority="high" />
     <!-- Sektion 1: Hero – Vi Börjar med Dig -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image src={heroImage} alt="Harmoni och balans med Tai Chi i ett vackert naturlandskap."
+            <img src={hero.src} {...hero.attributes} alt="Harmoni och balans med Tai Chi i ett vackert naturlandskap."
                 class="hero-bg-image opacity-80" />
         </div>
         <div class="hero-content">
@@ -113,7 +128,7 @@ import corpImage from
 
                 <!-- Kort 1: Medicinsk Qigong -->
                 <div class="service-card bg-brand-accent/20">
-                    <Image src={qigongImage} alt="Grupp som utövar Medicinsk Qigong i naturen" class="card-image" />
+                    <Image quality={80} widths={cardWidths} sizes={cardSizes} src={qigongImage} alt="Grupp som utövar Medicinsk Qigong i naturen" class="card-image" />
                     <div class="card-content">
                         <h3 class="card-title">Medicinsk Qigong</h3>
                         <p class="card-text">En varsam men kraftfull metod för att minska stress, återfå energi och
@@ -127,7 +142,7 @@ import corpImage from
 
                 <!-- Kort 2: Tai Chi -->
                 <div class="service-card bg-brand-accent/20">
-                    <Image src={taichiImage} alt="Grupp som utövar Tai Chi för balans och styrka" class="card-image" />
+                    <Image quality={80} widths={cardWidths} sizes={cardSizes} src={taichiImage} alt="Grupp som utövar Tai Chi för balans och styrka" class="card-image" />
                     <div class="card-content">
                         <h3 class="card-title">Tai Chi</h3>
                         <p class="card-text">Hitta inre styrka, balans och ett djupt mentalt lugn genom en tidlös metod
@@ -141,7 +156,7 @@ import corpImage from
 
                 <!-- Kort 3: Behandlingar -->
                 <div class="service-card bg-brand-accent/20">
-                    <Image src={acuImage} alt="Närbild på akupunkturbehandling" class="card-image" />
+                    <Image quality={95} widths={cardWidths} sizes={cardSizes} src={acuImage} alt="Närbild på akupunkturbehandling" class="card-image" />
                     <div class="card-content">
                         <h3 class="card-title">Medicinsk Kinesisk Massage (TuiNa) & Akupunktur</h3>
                         <p class="card-text">Få hjälp med specifika besvär som smärta, stress och sömnproblem genom våra
@@ -154,7 +169,7 @@ import corpImage from
 
                 <!-- Kort 4: Företag & Grupper -->
                 <div class="service-card bg-brand-accent/20">
-                    <Image src={corpImage} alt="Företagsevent med fokus på hälsa" class="card-image" />
+                    <Image quality={80} widths={cardWidths} sizes={cardSizes} src={corpImage} alt="Företagsevent med fokus på hälsa" class="card-image" />
                     <div class="card-content">
                         <h3 class="card-title">Hälsa & Aktiviteter för Grupper och Företag</h3>
                         <p class="card-text">Skräddarsydda workshops och friskvårdslösningar som bygger välmående och

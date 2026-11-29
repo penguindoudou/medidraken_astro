@@ -7,8 +7,10 @@ import SymptomFAQ from '../../components/symptom/SymptomFAQ.astro';
 
 // Images
 import heroImage from '../../assets/images/hero_symptoms4.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import acupunctureImage from '../../assets/images/aku_doll6.png';
 import tuinaManImage from '../../assets/images/tuina_girl_wide2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import taichiImage from '../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 
 const methods = [
@@ -16,6 +18,7 @@ const methods = [
         title: 'Medicinsk Kinesisk Massage (TuiNa)',
         desc: 'Medicinsk Kinesisk Massage hjälper till att lösa upp djupa fysiska spänningar och sänka stressnivåerna, vilket ger kroppen möjlighet till välbehövlig vila och återhämtning.',
         image: tuinaManImage,
+        quality: 95,
         alt: 'Medicinsk Kinesisk Massage (TuiNa) för avslappning och minskad stress',
         url: '/behandling/medicinsk-kinesisk-massage/',
         linkText: '→ Läs mer om Medicinsk Kinesisk Massage (TuiNa)',
@@ -72,6 +75,7 @@ const faqs = [
         title="Stöd för Återhämtning vid Stress & Trötthet"
         subtitle="Öka Din Naturliga Energi & Livskraft"
         image={heroImage}
+        quality={95}
         imageAlt="Behandling vid stress och trötthet"
         buttonText="Få Stöd till Återhämtning"
         buttonLink="/kontakt?subject=utbrandhet-trotthet"

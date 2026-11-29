@@ -7,7 +7,9 @@ import SymptomFAQ from '../../../components/symptom/SymptomFAQ.astro';
 
 // Images
 import heroImage from '../../../assets/images/ischias_hero4.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import tuinaManImage from '../../../assets/images/tuina_man2.png';
+// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import acupunctureImage from '../../../assets/images/aku_doll6.png';
 
 const methods = [
@@ -15,6 +17,7 @@ const methods = [
         title: 'Medicinsk Kinesisk Massage (TuiNa)',
         desc: 'Medicinsk Kinesisk Massage är mycket effektivt för att mjuka upp de djupt liggande muskelspänningar i säte och ländrygg som ofta är den fysiska orsaken till att ischiasnerven hamnar i kläm. Detta ger kroppen goda förutsättningar för minskad smärta samt förbättrad rörlighet och funktion.',
         image: tuinaManImage,
+        quality: 95,
         alt: 'Medicinsk Kinesisk Massage (TuiNa) för att lösa upp tryck från spända muskler',
         url: '/behandling/medicinsk-kinesisk-massage/',
         linkText: '→ Läs mer om Medicinsk Kinesisk Massage (TuiNa)',
@@ -55,6 +58,7 @@ const faqs = [
             title="Ischiasbesvär & Utstrålande Smärta"
             subtitle="Minska Smärta & Förbättra Rörligheten"
             image={heroImage}
+            quality={95}
             imageAlt="Ischias och utstrålande smärta behandling"
             buttonText="Få Hjälp Med Ischiasbesvär"
             buttonLink="/kontakt?subject=ischias"

@@ -5,6 +5,8 @@ export interface Method {
     title: string;
     desc: string;
     image: ImageMetadata;
+    /** Image quality, default 80. Raise it for images that visibly lose detail at 80. */
+    quality?: number;
     alt: string;
     url: string;
     linkText: string;
@@ -50,7 +52,7 @@ const themeStyles = {
                 return (
                     <div class={`service-card h-full border ${styles.cardBg}`}>
                         <div class="relative overflow-hidden group">
-                            <Image src={method.image} alt={method.alt} class="card-image transition-transform duration-500 group-hover:scale-105" />
+                            <Image quality={method.quality ?? 80} src={method.image} alt={method.alt} class="card-image transition-transform duration-500 group-hover:scale-105" />
                             <div class="absolute inset-0 bg-brand-earth/10 group-hover:bg-transparent transition-colors duration-300"></div>
                         </div>
                         <div class="card-content flex flex-col flex-grow">

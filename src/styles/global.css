@@ -24,8 +24,8 @@
   --color-neutral-100: #F7F5F2;
   --color-neutral-50: #FFFFFF;
 
-  --font-heading: "Lora", serif;
-  --font-body: "Inter", sans-serif;
+  --font-heading: var(--font-lora);
+  --font-body: var(--font-inter);
 
   --text-base-sm: 0.9375rem;
 

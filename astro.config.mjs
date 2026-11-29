@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
@@ -57,6 +57,39 @@ export default defineConfig({
   
   
   },
+  // Self-hosted fonts: Astro downloads Inter and Lora at build time and serves them from /_astro/fonts/,
+  // so there is no render-blocking request to fonts.googleapis.com. Same weights as the old Google Fonts link.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      weights: [300, 400, 500, 600, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
+    // Lora is split in two entries (Astro merges them) so italic stays at weight 400 only, exactly like
+    // the old Google Fonts link. Adding bold italic would change how the `italic font-bold` headings look.
+    {
+      provider: fontProviders.google(),
+      name: 'Lora',
+      cssVariable: '--font-lora',
+      weights: [400, 500, 600, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['serif'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Lora',
+      cssVariable: '--font-lora',
+      weights: [400],
+      styles: ['italic'],
+      subsets: ['latin'],
+      fallbacks: ['serif'],
+    },
+  ],
   devToolbar: {
     enabled: false
   },
