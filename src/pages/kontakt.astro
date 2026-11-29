@@ -717,7 +717,7 @@ if (Astro.request.method === "POST") {
                                 <input type="checkbox" name="use_friskvardsbidrag" x-model="useFriskvardsbidrag" class="w-5 h-5 shrink-0 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky mt-0.5">
                                 <div>
                                     <span class="text-brand-earth-dark font-medium block leading-tight">Jag vill använda friskvårdsbidrag</span>
-                                    <span class="text-xs text-neutral-500 mt-1 block">Kryssa i om du vill använda ditt friskvårdsbidrag för din kurs/behandling.</span>
+                                    <span class="text-xs text-neutral-600 mt-1 block">Kryssa i om du vill använda ditt friskvårdsbidrag för din kurs/behandling.</span>
                                 </div>
                             </label>
 
@@ -726,7 +726,7 @@ if (Astro.request.method === "POST") {
                                 <input type="number" id="friskvards_amount" name="friskvards_amount" x-model="friskvardsAmount" :required="useFriskvardsbidrag"
                                     class="w-full border-neutral-300 rounded-md shadow-sm focus:border-brand-sky focus:ring focus:ring-brand-sky/20 transition-all p-3 border bg-white"
                                     placeholder="T.ex. 1500" min="1">
-                                <p class="text-[11px] text-neutral-500 mt-1.5 leading-tight">Ange det totala beloppet du vill utnyttja.</p>
+                                <p class="text-[11px] text-neutral-600 mt-1.5 leading-tight">Ange det totala beloppet du vill utnyttja.</p>
                             </div>
                         </div>
 
@@ -737,20 +737,20 @@ if (Astro.request.method === "POST") {
                             <div class="space-y-4">
                                 <div>
                                     <!-- Box 1: Symptom -->
-                                <div role="button" tabindex="0"
+                                <div role="checkbox" tabindex="0" :aria-checked="hasSymptom ? 'true' : 'false'"
                                     @click="hasSymptom = !hasSymptom"
                                     @keydown.space.prevent="hasSymptom = !hasSymptom"
                                     @keydown.enter.prevent="hasSymptom = !hasSymptom"
                                     :class="hasSymptom ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky shadow-sm' : 'border-neutral-200 bg-white hover:bg-neutral-50'"
                                     class="flex flex-col items-start p-4 rounded-xl border text-left transition-all duration-200 relative cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-brand-sky">
-                                    <input type="checkbox" name="interest_symptom" value="true" x-model="hasSymptom" class="sr-only">
+                                    <template x-if="hasSymptom"><input type="hidden" name="interest_symptom" value="true"></template>
                                     <div class="w-8 h-8 rounded-full bg-brand-accent/20 flex items-center justify-center mb-2.5 text-brand-earth-dark">
                                         <svg class="w-5 h-5 text-brand-accent-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                         </svg>
                                     </div>
                                     <h5 class="font-bold text-brand-earth-dark text-base mb-1">Symtom & Besvär</h5>
-                                    <p class="text-xs text-neutral-500 leading-normal">Specifik smärta, stress, ofta förkyld m.m.</p>
+                                    <p class="text-xs text-neutral-600 leading-normal">Specifik smärta, stress, ofta förkyld m.m.</p>
                                     <div x-show="hasSymptom" class="absolute top-3 right-3 text-brand-sky">
                                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                     </div>
@@ -902,20 +902,20 @@ if (Astro.request.method === "POST") {
 
                                 <div>
                                     <!-- Box 2: Hälsomål -->
-                                <div role="button" tabindex="0"
+                                <div role="checkbox" tabindex="0" :aria-checked="hasHealthGoal ? 'true' : 'false'"
                                     @click="hasHealthGoal = !hasHealthGoal"
                                     @keydown.space.prevent="hasHealthGoal = !hasHealthGoal"
                                     @keydown.enter.prevent="hasHealthGoal = !hasHealthGoal"
                                     :class="hasHealthGoal ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky shadow-sm' : 'border-neutral-200 bg-white hover:bg-neutral-50'"
                                     class="flex flex-col items-start p-4 rounded-xl border text-left transition-all duration-200 relative cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-brand-sky">
-                                    <input type="checkbox" name="interest_health_goal" value="true" x-model="hasHealthGoal" class="sr-only">
+                                    <template x-if="hasHealthGoal"><input type="hidden" name="interest_health_goal" value="true"></template>
                                     <div class="w-8 h-8 rounded-full bg-brand-accent/20 flex items-center justify-center mb-2.5 text-brand-earth-dark">
                                         <svg class="w-5 h-5 text-brand-accent-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                                         </svg>
                                     </div>
                                     <h5 class="font-bold text-brand-earth-dark text-base mb-1">Förbättra Min Hälsa</h5>
-                                    <p class="text-xs text-neutral-500 leading-normal">Mer energi, förbättra balans m.m.</p>
+                                    <p class="text-xs text-neutral-600 leading-normal">Mer energi, förbättra balans m.m.</p>
                                     <div x-show="hasHealthGoal" class="absolute top-3 right-3 text-brand-sky">
                                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                     </div>
@@ -963,20 +963,20 @@ if (Astro.request.method === "POST") {
 
                                 <div>
                                     <!-- Box 3: Specifik Tjänst -->
-                                <div role="button" tabindex="0"
+                                <div role="checkbox" tabindex="0" :aria-checked="hasService ? 'true' : 'false'"
                                     @click="hasService = !hasService"
                                     @keydown.space.prevent="hasService = !hasService"
                                     @keydown.enter.prevent="hasService = !hasService"
                                     :class="hasService ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky shadow-sm' : 'border-neutral-200 bg-white hover:bg-neutral-50'"
                                     class="flex flex-col items-start p-4 rounded-xl border text-left transition-all duration-200 relative cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-brand-sky">
-                                    <input type="checkbox" name="interest_service" value="true" x-model="hasService" class="sr-only">
+                                    <template x-if="hasService"><input type="hidden" name="interest_service" value="true"></template>
                                     <div class="w-8 h-8 rounded-full bg-brand-accent/20 flex items-center justify-center mb-2.5 text-brand-earth-dark">
                                         <svg class="w-5 h-5 text-brand-accent-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                                         </svg>
                                     </div>
                                     <h5 class="font-bold text-brand-earth-dark text-base mb-1">Jag Önskar Specifik Tjänst</h5>
-                                    <p class="text-xs text-neutral-500 leading-normal">Taichi, Qigong och Medinsk Kinesisk Massage m.m.</p>
+                                    <p class="text-xs text-neutral-600 leading-normal">Taichi, Qigong och Medinsk Kinesisk Massage m.m.</p>
                                     <div x-show="hasService" class="absolute top-3 right-3 text-brand-sky">
                                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                     </div>
@@ -1342,12 +1342,12 @@ if (Astro.request.method === "POST") {
                                 <div>
                                     <a href={`tel:${siteConfig.phones.linnea.clean}`}
                                         class="text-brand-sky-dark hover:text-brand-accent-dark font-medium text-lg transition-colors">{siteConfig.phones.linnea.display}</a>
-                                    <span class="block text-xs text-neutral-500 mt-0.5">{siteConfig.phones.linnea.name} — {siteConfig.phones.linnea.role}</span>
+                                    <span class="block text-xs text-neutral-600 mt-0.5">{siteConfig.phones.linnea.name} — {siteConfig.phones.linnea.role}</span>
                                 </div>
                                 <div>
                                     <a href={`tel:${siteConfig.phones.johannes.clean}`}
                                         class="text-brand-sky-dark hover:text-brand-accent-dark font-medium text-lg transition-colors">{siteConfig.phones.johannes.display}</a>
-                                    <span class="block text-xs text-neutral-500 mt-0.5">{siteConfig.phones.johannes.name} — {siteConfig.phones.johannes.role}</span>
+                                    <span class="block text-xs text-neutral-600 mt-0.5">{siteConfig.phones.johannes.name} — {siteConfig.phones.johannes.role}</span>
                                 </div>
                                 {/* TEMP NOTICE — controlled by availabilityNotice config at top of frontmatter */}
                                 {showAvailabilityNotice && (
@@ -1501,7 +1501,7 @@ if (Astro.request.method === "POST") {
                         <p class="text-neutral-700 font-medium">{siteConfig.addresses.nykoping.full}</p>
                     </div>
                     <div class="w-full h-72 bg-neutral-200">
-                        <iframe src={siteConfig.addresses.nykoping.embedUrl} width="100%" height="100%"
+                        <iframe title="Karta: Medidraken Nyköping" src={siteConfig.addresses.nykoping.embedUrl} width="100%" height="100%"
                             style="border:0;" allowfullscreen="" loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade">
                         </iframe>
@@ -1537,7 +1537,7 @@ if (Astro.request.method === "POST") {
                         <p class="text-neutral-700 font-medium">{siteConfig.addresses.gnesta.full}</p>
                     </div>
                     <div class="w-full h-72 bg-neutral-200">
-                        <iframe src={siteConfig.addresses.gnesta.embedUrl} width="100%" height="100%" style="border:0;"
+                        <iframe title="Karta: Medidraken Gnesta" src={siteConfig.addresses.gnesta.embedUrl} width="100%" height="100%" style="border:0;"
                             allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
                         </iframe>
                     </div>
@@ -1572,7 +1572,7 @@ if (Astro.request.method === "POST") {
                         <p class="text-neutral-700 font-medium">{siteConfig.addresses.oxelosund.full}</p>
                     </div>
                     <div class="w-full h-72 bg-neutral-200">
-                        <iframe src={siteConfig.addresses.oxelosund.embedUrl} width="100%" height="100%"
+                        <iframe title="Karta: Medidraken Oxelösund" src={siteConfig.addresses.oxelosund.embedUrl} width="100%" height="100%"
                             style="border:0;" allowfullscreen="" loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade">
                         </iframe>
