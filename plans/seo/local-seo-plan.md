@@ -68,14 +68,14 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 ### Files (foundation)
 | File | Purpose |
 |---|---|
-| `src/data/locations.ts` | Single source per town: `slug`, `name`, `inName` ("i Nyköping"), `priority`, address (re-exported from `site.ts`), `geo`, `gbpUrl`, `entrancePhoto` (+ alt text with street address), `parking`, `transit`, `landmarks`, `offers: ServiceKey[]`. **No practitioners or fixed days**, since those are flexible and would go stale. The copy says "tider efter överenskommelse". |
+| `src/data/locations.ts` | Single source per town: `slug`, `name`, `inName` ("i Nyköping"), `priority`, address (re-exported from `site.ts`), `geo`, `gbpUrl`, `entrancePhoto` (+ alt text with street address), `parking`, `transit`, `landmarks`, `offers: ServiceKey[]`. **No person or weekday tied to a town** (see P0.2). The copy says "tider efter överenskommelse". |
 | `src/data/localized-pages.ts` | Registry: which base paths have which location variants. Generated from per-section files (`src/data/localized/behandling.ts`, …) so parallel worktrees don't conflict on one shared list |
 | `src/lib/location.ts` | `localizeHref(href, loc)` (returns the location variant if one exists, otherwise the original), `getLocationPaths(serviceKey)` (only towns in `offers`), `locationFromPath()` |
 | `src/lib/location-schema.ts` | `HealthAndBeautyBusiness` JSON-LD per town (`@id: /#location-nykoping`, address, geo, `parentOrganization → /#organization`) plus a `Service` builder with `areaServed` / `provider → location @id` |
 | `src/content.config.ts` + `src/content/local/<service>/<town>.md` | Unique local copy: frontmatter (title, description, h1, intro, faq[]) plus a markdown body for the local text. Validated with a zod schema |
 | `src/components/local/LocationSwitcher.astro` | Pills: Alla orter · Nyköping · Gnesta · Oxelösund. Real links where variants exist, otherwise it only sets the preference |
 | `src/components/local/LocationPicker.astro` | Three cards on general pages: "Var vill du bli behandlad?" |
-| `src/components/local/LocationInfo.astro` | Address, map embed, directions, parking, days, practitioner |
+| `src/components/local/LocationInfo.astro` | Address, door description, hours, entrance photo, map embed; "Så tar du dig hit" with Med bil (parking) and Med buss eller tåg (stops, walking-route fold-outs, Sörmlandstrafiken link) |
 | `src/components/local/LocalFAQ.astro` | FAQ plus FAQPage schema (reuse the `SymptomFAQ` pattern) |
 | `src/components/local/LocalCTA.astro` | Booking button → `/kontakt/?subject=…&location=gnesta#tidsbokning` (kontakt already reads `?location=`) |
 | `src/components/local/ThreeClinics.astro` | The T2 block: three cards (photo, address, map link, hub link), Nyköping first |
@@ -108,7 +108,7 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 
 ### Phase 0: Inputs (owner: you, before writing copy)
 - [x] **P0.1** Services per town: akupunktur, massage and company services in all 3 towns; courses run in Nyköping + Gnesta and are advertised in Oxelösund, starting when there's enough demand (owner, 2026-11-27)
-- [x] **P0.2** Practitioners and days are flexible, so they're left out of the pages
+- [x] **P0.2** People and days (narrowed 2026-11-29): don't tie a specific person or weekday to a town, since nobody is fixed to a place and it would go stale. Saying the clinics are run by Linnea and Johannes is fine (builds trust). Fixed dates only when they come in as dynamic data, like course dates from Google Sheets (`scripts/fetch-courses.js`).
 - [x] **P0.2a** Company services: at the 3 clinics; visits to workplaces can be arranged on request. No home visits for private customers. För-företag town pages lead with the clinic and mention on-site visits on request. They are not pages for a wider service area.
 - [x] **P0.5** Baseline saved: `plans/seo/local-seo-baseline-2026-11-27.md`
 - [x] **P0.2b** Per town: parking, bus/train, nearby landmarks, what makes the clinic easy to find. Researched 2026-11-27 and in `locations.ts` (verified facts only; walking times rounded). Owner answers 2026-11-28: Nyköping — recommend the Culturum (library) car park, usually vacant spaces (it is paid: municipal red-zone car park per nykoping.se, checked 2026-11-28, so the copy says so; no rates on the site); step-free access is not mentioned at all (there are stairs; don't claim accessibility). Gnesta — park directly outside; treatments are in the clinic's own behandlingsstuga on the plot (not said on the site: that the owners live there, or that sessions sometimes happen in the main house/outdoors). Oxelösund — own large car park right outside, free for customers for the whole visit. Note: Gnesta has no direct pendeltåg to Stockholm (line 48 runs Gnesta–Södertälje only), so don't claim one.
@@ -204,7 +204,7 @@ None blocking. Owner inputs that improve the pages: Gnesta/Oxelösund entrance p
 
 1. **Split** the general page into section components under `src/components/services/<service>/`. Sections that differ per town take props (`ctaHref`, `town?`). Diff the general page's HTML before/after (normalised whitespace): it must be unchanged.
 2. **Register** the path and towns in `src/data/localized/<section>.ts` (create the file and spread it into `localized-pages.ts` for a new section).
-3. **Write copy** in `src/content/local/<service>/<town>.md` (title, description ≤170 chars, h1, heroSubtitle, heroText, introHeading, faq, body). Only verified local facts; no practitioner names per town, no fixed days.
+3. **Write copy** in `src/content/local/<service>/<town>.md` (title, description ≤170 chars, h1, heroSubtitle, heroText, introHeading, faq, body). Only verified local facts; no person or weekday tied to the town (P0.2).
 4. **Town route** `src/pages/[town]/<same path>.astro`: `prerender = true`, `getStaticPaths()` from `townsFor(BASE_PATH)`, `BaseLayout location={town} extraSchema={[townServiceSchema(...)]}`. Order: hero → LocationSwitcher → Breadcrumbs (hub › page) → local intro + "Läs mer" link to the general page (`data-no-localize`) → LocationInfo → 2–3 shared sections → CTA with `town` → SymptomFAQ with the town FAQ.
 5. **General page**: add `LocationSwitcher` under the hero and `LocationPicker` near the CTA.
 6. **QA**: `npm run test:location`, build, check each town URL for unique title/description/H1, self canonical, JSON-LD (clinic + Service + BreadcrumbList + FAQPage), sitemap entry, mobile layout.
