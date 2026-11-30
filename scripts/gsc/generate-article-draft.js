@@ -22,11 +22,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  EXPECTED_CTR, TAIL_CTR, NOISE_THRESHOLD, CTR_TOLERANCE,
-  expectedCtr, ctrGap, opportunityScore, classifyQuery,
-  TIER_PRIORITY,
-} from './lib/classify.js';
+import { TIER_PRIORITY } from './lib/classify.js';
+import { loadSnapshot, findLatestSnapshot } from './lib/snapshot.js';
 
 // ---------------------------------------------------------------------------
 // Angle suggestions per tier
@@ -61,10 +58,6 @@ function slugify(text) {
     .replace(/\-\-+/g, '-');
 }
 
-function normalizeUrl(url) {
-  return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-}
-
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
@@ -74,74 +67,11 @@ function parseArgs(argv) {
   return args;
 }
 
-// ---------------------------------------------------------------------------
-// GSC data loading + roll-up (same logic as analyze-gsc-data.js)
-// ---------------------------------------------------------------------------
-
-function loadSnapshot(snapshotPath) {
-  const raw  = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
-  const byQuery = {};
-
-  for (const row of raw) {
-    const [query, url] = row.keys;
-    if (!byQuery[query]) {
-      byQuery[query] = { clicks: 0, impressions: 0, positions: [], pages: [] };
-    }
-    byQuery[query].clicks      += row.clicks;
-    byQuery[query].impressions += row.impressions;
-    byQuery[query].positions.push({ pos: row.position, imp: row.impressions });
-    byQuery[query].pages.push(normalizeUrl(url));
-  }
-
-  return Object.entries(byQuery).map(([query, d]) => {
-    const totalImpForPos = d.positions.reduce((s, p) => s + p.imp, 0);
-    const weightedPos    = totalImpForPos > 0
-      ? d.positions.reduce((s, p) => s + p.pos * p.imp, 0) / totalImpForPos
-      : d.positions.reduce((s, p) => s + p.pos, 0) / d.positions.length;
-
-    const avgPos    = Math.round(weightedPos * 10) / 10;
-    const actualCtr = d.impressions > 0 ? d.clicks / d.impressions : 0;
-    const expCtr    = expectedCtr(avgPos);
-    const oppScore  = opportunityScore(d.impressions, actualCtr, avgPos);
-    const { tag, description } = classifyQuery(avgPos, actualCtr, d.impressions);
-
-    return {
-      query,
-      clicks:      d.clicks,
-      impressions: d.impressions,
-      avgPosition: avgPos,
-      actualCtr,
-      expCtr,
-      oppScore,
-      tag,
-      description,
-      pages: [...new Set(d.pages)],
-    };
-  });
-}
-
-function findLatestSnapshot() {
-  const dataDir = path.resolve(process.cwd(), 'plans/gsc-data');
-  if (!fs.existsSync(dataDir)) {
-    console.error(`GSC data directory not found: ${dataDir}`);
-    process.exit(1);
-  }
-  const files = fs.readdirSync(dataDir)
-    .filter(f => f.startsWith('gsc-keywords') && f.endsWith('.json'))
-    .sort();
-  if (files.length === 0) {
-    console.error('No gsc-keywords-*.json files found in plans/gsc-data/');
-    process.exit(1);
-  }
-  return path.join(dataDir, files[files.length - 1]);
-}
-
 function pickQuery(results, keyword) {
   if (keyword) {
     const kw = keyword.toLowerCase();
     const match = results.find(r => r.query.toLowerCase() === kw);
     if (!match) {
-      // Partial match fallback
       const partial = results.filter(r => r.query.toLowerCase().includes(kw));
       if (partial.length === 0) {
         console.error(`Keyword "${keyword}" not found in snapshot.`);
@@ -150,7 +80,6 @@ function pickQuery(results, keyword) {
         process.exit(1);
       }
       if (partial.length === 1) return partial[0];
-      // Among partials, pick highest opportunity
       return partial.sort((a, b) => b.oppScore - a.oppScore)[0];
     }
     return match;
@@ -162,7 +91,6 @@ function pickQuery(results, keyword) {
     if (inTier.length > 0) return inTier[0];
   }
 
-  // Should never reach here
   return results[0];
 }
 
@@ -247,72 +175,12 @@ Beskriv orsakerna ur ett TCM-perspektiv (t.ex. obalans i organ, blockerad Qi ell
 }
 
 // ---------------------------------------------------------------------------
-// Export (keeps the original public API intact for any existing callers)
-// ---------------------------------------------------------------------------
-
-export function createArticleTemplate({ title, description, focusKeywords = [], tags = [] }) {
-  const dateStr = new Date().toISOString().split('T')[0];
-  const slug = slugify(title);
-
-  const keywordsString = focusKeywords.map((k) => `"${k}"`).join(', ');
-  const tagsString     = tags.map((t) => `"${t}"`).join(', ');
-
-  const content = `---
-title: "${title}"
-description: "${description}"
-pubDate: ${dateStr}
-author: "Medidraken"
-tags: [${tagsString}]
-focusKeywords: [${keywordsString}]
-draft: true
----
-
-Intro text highlighting the core topic of **${title}** med fokus på Traditionell Kinesisk Medicin (TCM) och helhetshälsa.
-
-## Vad säger Traditionell Kinesisk Medicin (TCM)?
-
-Beskriv orsakerna ur ett TCM-perspektiv (t.ex. obalans i organ, blockerad Qi eller blodcirkulation).
-
-- **Orsak 1**: Blockering i meridianer.
-- **Orsak 2**: Yttre faktorer som kyla, fukt eller stress.
-
-## Hur behandlas detta med Akupunktur, Tui Na och Qigong?
-
-1. **Akupunktur**: Återställer balans och minskar smärta.
-2. **Tui Na-massage**: Mjukar upp djup muskelspänning.
-3. **Medicinsk Qigong**: Stärker kroppens egen läkningsförmåga och minskar stress.
-
-## Vad kan du göra själv i vardagen?
-
-- Praktiska tips och mjuka rörelser.
-- Andningsövningar och kostråd enligt TCM.
-
----
-
-### Boka behandling eller delta i kurs i Nyköping
-
-- [Läs mer om våra behandlingar inom akupunktur & massage](/behandling)
-- [Utforska våra kurser i medicinsk Qigong och Tai Chi](/kurser/medicinsk-qigong)
-- [Kontakta Medidraken för personlig rådgivning](/kontakt)
-`;
-
-  const articlesDir = path.resolve(process.cwd(), 'src/content/artiklar');
-  if (!fs.existsSync(articlesDir)) fs.mkdirSync(articlesDir, { recursive: true });
-
-  const filePath = path.join(articlesDir, `${slug}.md`);
-  fs.writeFileSync(filePath, content, 'utf8');
-  console.log(`Created draft article template: ${filePath}`);
-  return filePath;
-}
-
-// ---------------------------------------------------------------------------
 // CLI entry point
 // ---------------------------------------------------------------------------
 
 if (process.argv[1] && process.argv[1].endsWith('generate-article-draft.js')) {
   const args = parseArgs(process.argv.slice(2));
 
-  // Resolve snapshot
   const snapshotPath = args.snapshot
     ? path.resolve(process.cwd(), args.snapshot)
     : findLatestSnapshot();

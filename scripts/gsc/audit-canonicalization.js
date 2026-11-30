@@ -25,16 +25,14 @@
  *   and canonicalSource is set to 'verified_live'. Non-200 / timeouts are
  *   left as needsReview=true so you can investigate.
  *
- * Auth: reuses the same env-var pattern as fetch-gsc-queries.js
- *   GSC_SERVICE_ACCOUNT_PATH  or
- *   GSC_SERVICE_ACCOUNT_JSON  or
- *   GSC_CLIENT_ID + GSC_CLIENT_SECRET + GSC_REFRESH_TOKEN
+ * Auth: see lib/auth.js.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { google } from 'googleapis';
 import dotenv from 'dotenv';
+import { getAuthClient } from './lib/auth.js';
 import { loadRedirectsMap } from './lib/redirects-map.js';
 
 dotenv.config();
@@ -73,14 +71,10 @@ async function verifyUrl(url) {
 }
 
 /**
- * Returns true for entries where the canonical is a trivial transform
- * of the bad URL (protocol upgrade and/or www prefix only — the path is
- * unchanged). For these, the mechanical guess is always correct;
- * verification is about confirming the target page exists, not about
- * guessing the right slug.
+ * True when the canonical only differs by protocol and/or www, so the path is
+ * known to be right and only the target page's existence needs checking.
  */
 function isTrivialTransform(entry) {
-  // http:// variants and non-www HTTPS variants — slug did not change
   return entry.isHttpVariant || entry.isNonWww;
 }
 
@@ -90,51 +84,7 @@ const DAYS_BACK = (() => {
   return idx !== -1 ? Number(process.argv[idx + 1]) || 90 : 90;
 })();
 
-/**
- * --verify  Run live HTTP checks on all trivial-transform entries
- *           (http:// and non-www HTTPS) to confirm the target URL exists.
- *           Clears needsReview when status 200 is confirmed.
- *           Safe to omit when running offline / in CI without outbound access.
- */
 const VERIFY = process.argv.includes('--verify');
-
-// ─── Auth (mirrors fetch-gsc-queries.js) ────────────────────────────────────
-
-async function getAuthClient(scopes) {
-  const saPath =
-    process.env.GSC_SERVICE_ACCOUNT_PATH ||
-    process.env.GOOGLE_APPLICATION_CREDENTIALS;
-
-  if (saPath && fs.existsSync(saPath)) {
-    const auth = new google.auth.GoogleAuth({ keyFile: saPath, scopes });
-    return auth.getClient();
-  }
-
-  if (process.env.GSC_SERVICE_ACCOUNT_JSON) {
-    const credentials = JSON.parse(process.env.GSC_SERVICE_ACCOUNT_JSON);
-    const auth = new google.auth.GoogleAuth({ credentials, scopes });
-    return auth.getClient();
-  }
-
-  if (
-    process.env.GSC_CLIENT_ID &&
-    process.env.GSC_CLIENT_SECRET &&
-    process.env.GSC_REFRESH_TOKEN
-  ) {
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GSC_CLIENT_ID,
-      process.env.GSC_CLIENT_SECRET
-    );
-    oauth2Client.setCredentials({
-      refresh_token: process.env.GSC_REFRESH_TOKEN,
-    });
-    return oauth2Client;
-  }
-
-  // Fallback: ADC
-  const auth = new google.auth.GoogleAuth({ scopes });
-  return auth.getClient();
-}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -253,7 +203,7 @@ async function main() {
       allUrls.add(row.keys[0]);
     }
 
-    if (rows.length < ROW_LIMIT) break; // no more pages
+    if (rows.length < ROW_LIMIT) break;
     startRow += ROW_LIMIT;
   }
 
@@ -290,12 +240,6 @@ async function main() {
   }
 
   // ── Live HTTP verification (opt-in via --verify) ──────────────────────────
-  //
-  // For http:// and non-www variants the canonical is a trivial transform
-  // (same path, just protocol upgrade + www prefix). These don't need a
-  // redirect entry in astro.config.mjs — they're handled by Cloudflare.
-  // What we actually want to verify is: does the target URL exist (200)?
-  // If yes, clear needsReview automatically.
 
   let verifiedCount = 0;
   let verifyFailCount = 0;
@@ -321,7 +265,6 @@ async function main() {
           entry.verification = result;
 
           if (result.verified) {
-            // Target page exists → no manual action needed
             entry.needsReview    = false;
             entry.canonicalSource = 'verified_live';
             verifiedCount++;

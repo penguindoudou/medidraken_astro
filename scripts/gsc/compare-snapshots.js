@@ -29,6 +29,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { rollUpByQuery } from './lib/snapshot.js';
 
 // ─── Load tracked queries ─────────────────────────────────────────────────────
 
@@ -68,8 +69,8 @@ const TOP_N        = flags['top']           ?? 30;   // max rows per section
 // demand and GSC data lag, not because rankings dropped.
 const MIN_GHOST_IMP    = flags['min-ghost-imp']    ?? 10;  // min impressions in "before" to flag as disappeared
 const MIN_GHOST_CLICKS = flags['min-ghost-clicks'] ?? 1;   // OR if it had real clicks, always flag it
-
 const LOW_VOLUME_IMP   = 20;                               // flagged but below this → marked "may be noise"
+
 // ─── Load snapshots ───────────────────────────────────────────────────────────
 
 const dataDir = path.resolve(process.cwd(), 'plans/gsc-data');
@@ -104,36 +105,6 @@ function pickFiles() {
     path.join(dataDir, files[files.length - 2]),
     path.join(dataDir, files[files.length - 1]),
   ];
-}
-
-// ─── Roll up rows by query (weighted avg position, summed clicks/impressions) ─
-
-function rollUpByQuery(rows) {
-  const byQuery = {};
-
-  for (const row of rows) {
-    const [query] = row.keys;
-    if (!byQuery[query]) {
-      byQuery[query] = { clicks: 0, impressions: 0, posAcc: 0, posImpAcc: 0 };
-    }
-    const q = byQuery[query];
-    q.clicks      += row.clicks;
-    q.impressions += row.impressions;
-    q.posAcc      += row.position * row.impressions; // weighted by impressions
-    q.posImpAcc   += row.impressions;
-  }
-
-  const result = {};
-  for (const [query, d] of Object.entries(byQuery)) {
-    result[query] = {
-      clicks:      d.clicks,
-      impressions: d.impressions,
-      position:    d.posImpAcc > 0 ? d.posAcc / d.posImpAcc : 0,
-      ctr:         d.impressions > 0 ? d.clicks / d.impressions : 0,
-    };
-  }
-
-  return result;
 }
 
 // ─── Formatting helpers ───────────────────────────────────────────────────────
@@ -231,7 +202,6 @@ for (const query of allQueries) {
   }
 }
 
-// Sort
 improved.sort((a, b) => a.posDelta - b.posDelta);       // biggest improvement first
 dropped.sort((a, b) => b.posDelta - a.posDelta);         // biggest drop first
 appeared.sort((a, b) => b.impressions - a.impressions);  // most impressions first
@@ -252,7 +222,6 @@ function printSection(title, rows, renderRow) {
   console.log();
 }
 
-// Tag tracked queries with a marker
 function trackedTag(query) {
   return trackedQueries.has(query) ? ' 🎯' : '';
 }

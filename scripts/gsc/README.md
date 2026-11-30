@@ -479,7 +479,7 @@ node scripts/gsc/test-action-plan.js  # classifyQuery + routeAction routing cove
 
 > **Auth is already configured and working.** Service account key is set up and verified against the live GSC property.
 
-All scripts share the same auth resolution order. Add one of these to your `.env`:
+All scripts share the auth resolution order in `lib/auth.js`. Add one of these to your `.env`:
 
 | Option | Variables |
 |---|---|

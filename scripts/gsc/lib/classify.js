@@ -3,10 +3,6 @@
  *
  * Single source of truth for all GSC classification logic.
  * Pure functions only — no filesystem access, no I/O.
- *
- * Imported by:
- *   scripts/gsc/action-plan.js
- *   scripts/gsc/test-action-plan.js
  */
 
 // ---------------------------------------------------------------------------
@@ -25,11 +21,6 @@ export const NOISE_THRESHOLD = 5;
 export const CTR_TOLERANCE   = 0.20;
 
 // Priority order for auto-selection.
-// Tiers by position band:
-//   1–3  : 🔵 Protect | 🟡 Push CTR | 🔴 Snippet
-//   4–10 : 🟢 Quick win | 🌟 Gem | 🟠 Push rank
-//   11–20: 🟠 Push rank+ | 🌟 Gem | 🟠 Push rank
-//   21+  : 🟡 Content | ⚫ Noise
 export const TIER_PRIORITY = [
   '🟢 Quick win',
   '🌟 Gem',
@@ -94,8 +85,8 @@ export function classifyQuery(avgPosition, actualCtr, impressions) {
     return { tag: '🟠 Push rank', description: 'Normal CTR but ranking can improve — strengthen content' };
   }
 
-  // Positions 11–20: on page 1 but marginal — low CTR here usually means both
-  // the snippet and the content need work; snippet-only is not enough.
+  // Positions 11–20: low CTR here usually means both the snippet and the content
+  // need work; snippet-only is not enough.
   if (avgPosition <= 20) {
     if (underperforming) {
       return { tag: '🟠 Push rank+', description: 'Page 1 but marginal — deepen content and fix snippet together' };

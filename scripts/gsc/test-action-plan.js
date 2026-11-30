@@ -7,10 +7,6 @@
  * Run: node scripts/gsc/test-action-plan.js
  */
 
-// ---------------------------------------------------------------------------
-// Import from the shared lib (single source of truth)
-// ---------------------------------------------------------------------------
-
 import {
   EXPECTED_CTR,
   TAIL_CTR,
@@ -123,11 +119,8 @@ assert(
 );
 
 // 11–20 underperforming → Push rank+
-// Use underCtr() — at pos 15–20 expected CTR is very low (≤ 0.010), so
-// multiplier 0.5 would drop below the 🔴 Snippet threshold (0.005).
-// underCtr() gives 0.70× expected — still clearly underperforming, above 0.005.
-// Note: pos 20 has expected CTR of 0.006, so 0.70× = 0.0042 < 0.005 — the
-// underperforming test is physically impossible there. Test pos 19 as boundary.
+// At pos 15–20 a 0.5× CTR would fall below the 🔴 Snippet threshold (0.005), so
+// these use underCtr(). At pos 20 even that is below 0.005, so pos 19 is the boundary.
 assert(
   'Push rank+: pos 11, CTR below expected',
   classifyQuery(11, underCtr(11), 50).tag,
@@ -165,9 +158,7 @@ assert(
   '🌟 Gem',
 );
 
-// 21+ normal → Content
-// The Snippet guard is now gated to pos ≤ 20, so low-CTR deep positions
-// no longer get misclassified as Snippet.
+// 21+ normal → Content (the Snippet guard only applies up to pos 20)
 assert(
   'Content: pos 25, CTR at expected',
   classifyQuery(25, ctrFor(25, 1.0), 50).tag,
@@ -215,9 +206,9 @@ assert(
   'protect',
 );
 
-// rewrite-snippet — pos 4 (previously fell through to new-content)
+// rewrite-snippet
 assert(
-  'rewrite-snippet: pos 4 Quick win (was bug — fell through)',
+  'rewrite-snippet: pos 4 Quick win',
   routeAction(makeEntry(4, ctrFor(4, 0.5), 50)).type,
   'rewrite-snippet',
 );
@@ -232,9 +223,9 @@ assert(
   'rewrite-snippet',
 );
 
-// deepen-content — pos 4 Push rank (previously fell through to new-content)
+// deepen-content
 assert(
-  'deepen-content: pos 4 Push rank (was bug — fell through)',
+  'deepen-content: pos 4 Push rank',
   routeAction(makeEntry(4, ctrFor(4, 1.0), 50)).type,
   'deepen-content',
 );
@@ -249,15 +240,14 @@ assert(
   'deepen-content',
 );
 
-// push-rank-and-snippet — new action type for 11–20 underperformers
-// Use underCtr() to stay above the 🔴 Snippet threshold (see classifyQuery tests above).
+// push-rank-and-snippet (11–20 underperformers; underCtr() as in the classifyQuery tests)
 assert(
   'push-rank-and-snippet: pos 11 Push rank+',
   routeAction(makeEntry(11, underCtr(11), 50)).type,
   'push-rank-and-snippet',
 );
 assert(
-  'push-rank-and-snippet: pos 16 Push rank+ (was bug — fell through to new-content)',
+  'push-rank-and-snippet: pos 16 Push rank+',
   routeAction(makeEntry(16, underCtr(16), 50)).type,
   'push-rank-and-snippet',
 );
@@ -266,8 +256,7 @@ assert(
   routeAction(makeEntry(19, underCtr(19), 50)).type,
   'push-rank-and-snippet',
 );
-// At pos 25 the tail CTR (0.004) is below the snippet threshold, but the
-// Snippet guard is now gated to positions ≤ 20, so this routes correctly.
+// The tail CTR at pos 25 (0.004) is below the Snippet threshold, which only applies up to pos 20.
 assert(
   'expand-or-support: pos 25 Content',
   routeAction(makeEntry(25, ctrFor(25, 1.0), 50)).type,

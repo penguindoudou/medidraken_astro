@@ -23,6 +23,9 @@
 
 import fs   from 'node:fs';
 import path from 'node:path';
+import { rollUpByQuery } from './lib/snapshot.js';
+import { GSC_ROW_LIMIT } from './lib/gsc-api.js';
+import { siteCtrDrop } from './lib/ctr-drop.js';
 
 // ─── Paths ────────────────────────────────────────────────────────────────────
 
@@ -34,8 +37,6 @@ const TRACKED_FILE = path.resolve(process.cwd(), 'plans/gsc-tracked.json');
 const TRACKED_DROP_THRESHOLD   = 3;    // positions
 const GENERAL_DROP_THRESHOLD   = 5;    // positions
 const GENERAL_MIN_IMPRESSIONS  = 5;    // noise floor for general drop check
-const CTR_DROP_THRESHOLD       = 0.10; // 10% relative drop
-const CTR_MIN_IMPRESSIONS      = 500;  // both snapshots must have ≥ this
 const SNAPSHOT_GAP_WARN_DAYS   = 8;    // print gap warning if > this many days apart
 
 // ─── Load tracked queries ─────────────────────────────────────────────────────
@@ -58,16 +59,13 @@ function pickFiles() {
     .filter(f => f.startsWith('gsc-keywords-') && f.endsWith('.json'))
     .sort();
 
-  if (files.length < 2) return null; // first-ever run
+  if (files.length < 2) return null;
 
   return [
     path.join(DATA_DIR, files[files.length - 2]),
     path.join(DATA_DIR, files[files.length - 1]),
   ];
 }
-
-// ─── Extract date string from filename ───────────────────────────────────────
-// Expects pattern: gsc-keywords-YYYY-MM-DD.json
 
 function dateFromFilename(filename) {
   const base  = path.basename(filename);
@@ -76,7 +74,6 @@ function dateFromFilename(filename) {
 }
 
 function daysBetween(dateA, dateB) {
-  // dateA, dateB: 'YYYY-MM-DD' strings
   const msA = new Date(dateA).getTime();
   const msB = new Date(dateB).getTime();
   return Math.round(Math.abs(msB - msA) / (1000 * 60 * 60 * 24));
@@ -89,8 +86,7 @@ function loadSnapshot(filePath) {
 }
 
 // ─── Load latest canon-cleanup results ───────────────────────────────────────
-// Returns { date: 'YYYY-MM-DD', map: { [badUrl]: { date, status } } }
-// Returns null if no cleanup file exists yet.
+// Returns { date: 'YYYY-MM-DD', map: { [badUrl]: { date, status } } }, or null before the first cleanup.
 
 function loadCleanupResults() {
   const files = fs.readdirSync(DATA_DIR)
@@ -107,18 +103,20 @@ function loadCleanupResults() {
 
 // ─── Classify a cannibalized new URL ─────────────────────────────────────────
 // Types:
-//   param-variant    → newUrl has ? and its base path matches an existing URL,
-//                      OR an existing URL has ? and its base path matches newUrl
+//   param-variant     → the new URL or an existing one is the other plus a ?query
 //   cleanup-submitted → newUrl was already submitted via gsc:cleanup
-//   canon-variant    → http or .html ghost URL not yet in cleanup
-//   unknown          → none of the above — genuinely unclear, alert loudly
+//   canon-variant     → newUrl is an http, non-www or .html ghost URL not yet in cleanup
+//   existing-are-bad  → newUrl is canonical and an existing URL is a ghost of the same path
+//   unknown           → none of the above, alert loudly
+
+const isBadUrl = u =>
+  u.startsWith('http://') ||
+  u.endsWith('.html') ||
+  (u.startsWith('https://') && !u.startsWith('https://www.'));
 
 function classifyNewUrl(newUrl, existingUrls, cleanupResult) {
   const newBase = newUrl.split('?')[0].replace(/\/$/, '');
 
-  // 1. Query-param variant (either direction):
-  //    a) new URL has a param and its base path matches an existing URL
-  //    b) an existing URL has a param and its base path matches the new URL
   const isParamVariant =
     (newUrl.includes('?') && existingUrls.some(u => u.split('?')[0].replace(/\/$/, '') === newBase)) ||
     existingUrls.some(u => u.includes('?') && u.split('?')[0].replace(/\/$/, '') === newBase);
@@ -126,28 +124,16 @@ function classifyNewUrl(newUrl, existingUrls, cleanupResult) {
     return { type: 'param-variant', cleanUrl: newBase };
   }
 
-  // 2. Already submitted via gsc:cleanup
   const cleanupMap = cleanupResult ? cleanupResult.map : null;
   if (cleanupMap && cleanupMap[newUrl]) {
     return { type: 'cleanup-submitted', date: cleanupMap[newUrl].date, status: cleanupMap[newUrl].status };
   }
 
-  // 3. Known bad-URL pattern (http, .html ghost, or non-www) but not yet in cleanup
-  const isHttpVariant = newUrl.startsWith('http://');
-  const isHtmlGhost   = newUrl.endsWith('.html');
-  const isNonWww      = newUrl.startsWith('https://') && !newUrl.startsWith('https://www.');
-  if (isHttpVariant || isHtmlGhost || isNonWww) {
+  if (isBadUrl(newUrl)) {
     return { type: 'canon-variant', needsCleanup: true };
   }
 
-  // 4. New URL is canonical (www/https) but existing URLs are the bad variants —
-  //    specifically: an existing bad URL has the same path as the new URL (ignoring
-  //    protocol, www prefix). E.g. https://medidraken.com/foo/ and https://www.medidraken.com/foo/.
   const newPath = newUrl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-  const isBadUrl = u =>
-    u.startsWith('http://') ||
-    u.endsWith('.html') ||
-    (u.startsWith('https://') && !u.startsWith('https://www.'));
   const hasBadExistingWithSamePath = existingUrls.some(u => {
     if (!isBadUrl(u)) return false;
     const uPath = u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').replace(/\.html$/, '');
@@ -157,43 +143,10 @@ function classifyNewUrl(newUrl, existingUrls, cleanupResult) {
     return { type: 'existing-are-bad', needsCleanup: true };
   }
 
-  // 5. Unclassified — flag loudly
   return { type: 'unknown' };
 }
 
-// ─── Roll up rows by query (weighted-avg position, summed clicks/impressions) ─
-// Mirrors the implementation in compare-snapshots.js
-
-function rollUpByQuery(rows) {
-  const byQuery = {};
-
-  for (const row of rows) {
-    const [query] = row.keys;
-    if (!byQuery[query]) {
-      byQuery[query] = { clicks: 0, impressions: 0, posAcc: 0, posImpAcc: 0 };
-    }
-    const q = byQuery[query];
-    q.clicks      += row.clicks;
-    q.impressions += row.impressions;
-    q.posAcc      += row.position * row.impressions;
-    q.posImpAcc   += row.impressions;
-  }
-
-  const result = {};
-  for (const [query, d] of Object.entries(byQuery)) {
-    result[query] = {
-      clicks:      d.clicks,
-      impressions: d.impressions,
-      position:    d.posImpAcc > 0 ? d.posAcc / d.posImpAcc : 0,
-      ctr:         d.impressions > 0 ? d.clicks / d.impressions : 0,
-    };
-  }
-
-  return result;
-}
-
 // ─── Group rows by query → set of distinct pages ─────────────────────────────
-// Used for cannibalization detection (check 5).
 
 function pagesByQuery(rows) {
   const map = {};
@@ -227,7 +180,6 @@ function obsWindowNote(trackedEntry) {
 
 const filePair = pickFiles();
 
-// Edge case: only one snapshot (first-ever run)
 if (filePair === null) {
   console.log('\n🔔 gsc:alert — No anomaly check possible yet.');
   console.log('   Only one snapshot exists — nothing to diff.');
@@ -252,7 +204,6 @@ if (gapDays !== null) {
 }
 console.log();
 
-// Snapshot gap warning
 if (gapDays !== null && gapDays > SNAPSHOT_GAP_WARN_DAYS) {
   console.log(
     `⚠  Snapshot gap: ${gapDays} days (${beforeDate} → ${afterDate}). ` +
@@ -266,12 +217,10 @@ if (gapDays !== null && gapDays > SNAPSHOT_GAP_WARN_DAYS) {
 const beforeRows = loadSnapshot(beforeFile);
 const afterRows  = loadSnapshot(afterFile);
 
-// rowLimit cap warning (fetch uses rowLimit: 500)
-if (beforeRows.length === 500) {
-  console.log(`⚠  Snapshot ${path.basename(beforeFile)} contains exactly 500 rows — rowLimit may have been hit. Some queries could be missing from this analysis.`);
-}
-if (afterRows.length === 500) {
-  console.log(`⚠  Snapshot ${path.basename(afterFile)} contains exactly 500 rows — rowLimit may have been hit. Some queries could be missing from this analysis.`);
+for (const [file, rows] of [[beforeFile, beforeRows], [afterFile, afterRows]]) {
+  if (rows.length === GSC_ROW_LIMIT) {
+    console.log(`⚠  Snapshot ${path.basename(file)} contains exactly ${GSC_ROW_LIMIT} rows — rowLimit may have been hit. Some queries could be missing from this analysis.`);
+  }
 }
 
 const before = rollUpByQuery(beforeRows);
@@ -307,7 +256,6 @@ for (const entry of trackedList) {
     continue;
   }
   if (!a) {
-    // Was ranking, now gone — this is also covered by check 4, but flag here too
     alertTrackedDrop.push({ query, disappeared: true, beforePos: b.position, entry });
     continue;
   }
@@ -327,12 +275,12 @@ for (const entry of trackedList) {
 // ─── Check 2: General query position drops (>5 positions, ≥5 impressions) ────
 
 for (const query of Object.keys(before)) {
-  if (trackedQueries.has(query)) continue; // already covered by check 1
+  if (trackedQueries.has(query)) continue;
 
   const b = before[query];
   const a = after[query];
 
-  if (!a) continue; // disappeared — covered by check 4
+  if (!a) continue;
 
   const delta = a.position - b.position;
   if (delta > GENERAL_DROP_THRESHOLD && a.impressions >= GENERAL_MIN_IMPRESSIONS) {
@@ -346,45 +294,14 @@ for (const query of Object.keys(before)) {
   }
 }
 
-alertGeneralDrop.sort((a, b) => b.delta - a.delta); // biggest drop first
+alertGeneralDrop.sort((a, b) => b.delta - a.delta);
 
 // ─── Check 3: Site-wide CTR drop (>10% relative, ≥500 impressions floor) ─────
-// Use only queries present in BOTH snapshots (intersection) so that newly
-// indexed pages don't dilute the aggregate CTR and trigger false positives.
 
-const sharedQueries = Object.keys(before).filter(q => q in after);
-
-const totalBeforeImp    = sharedQueries.reduce((s, q) => s + before[q].impressions, 0);
-const totalAfterImp     = sharedQueries.reduce((s, q) => s + after[q].impressions,  0);
-const totalBeforeClicks = sharedQueries.reduce((s, q) => s + before[q].clicks,      0);
-const totalAfterClicks  = sharedQueries.reduce((s, q) => s + after[q].clicks,       0);
-
-const ctrBefore = totalBeforeImp > 0 ? totalBeforeClicks / totalBeforeImp : 0;
-const ctrAfter  = totalAfterImp  > 0 ? totalAfterClicks  / totalAfterImp  : 0;
-
-if (
-  totalBeforeImp >= CTR_MIN_IMPRESSIONS &&
-  totalAfterImp  >= CTR_MIN_IMPRESSIONS &&
-  ctrBefore > 0
-) {
-  const ctrDrop = (ctrBefore - ctrAfter) / ctrBefore; // relative drop (positive = worse)
-  if (ctrDrop > CTR_DROP_THRESHOLD) {
-    alertCtr.push({
-      ctrBefore,
-      ctrAfter,
-      ctrDropPct:    ctrDrop * 100,
-      beforeImp:     totalBeforeImp,
-      afterImp:      totalAfterImp,
-      beforeClicks:  totalBeforeClicks,
-      afterClicks:   totalAfterClicks,
-      sharedCount:   sharedQueries.length,
-    });
-  }
-}
+const ctrChange = siteCtrDrop(before, after);
+if (ctrChange.fired) alertCtr.push(ctrChange);
 
 // ─── Check 4: Pages disappeared from index ───────────────────────────────────
-// Mirrors the disappeared logic in compare-snapshots.js:
-// Query was in "before" but has zero impressions in "after" (not present at all).
 
 for (const query of Object.keys(before)) {
   if (!after[query]) {
@@ -397,7 +314,7 @@ for (const query of Object.keys(before)) {
   }
 }
 
-alertDisappeared.sort((a, b) => b.wasImp - a.wasImp); // highest-impression loss first
+alertDisappeared.sort((a, b) => b.wasImp - a.wasImp);
 
 // ─── Check 5: New cannibalization (query gained a new URL mapping) ────────────
 
@@ -405,13 +322,12 @@ for (const query of Object.keys(afterPages)) {
   const beforePageSet = beforePages[query];
   const afterPageSet  = afterPages[query];
 
-  if (!beforePageSet) continue; // new query entirely — not cannibalization
+  if (!beforePageSet) continue;
 
   const beforeCount = beforePageSet.size;
   const afterCount  = afterPageSet.size;
 
   if (afterCount > beforeCount) {
-    // Find newly added URLs
     const newUrls = [...afterPageSet].filter(p => !beforePageSet.has(p));
     alertCannibalization.push({
       query,
@@ -546,7 +462,6 @@ if (alertCannibalization.length > 0) {
 
   totalAlerts += realCount;
 
-  // Header — always show total entries; note how many are real vs informational.
   const infoCount = alertCannibalization.reduce((s, r) => s + r.newPages.length, 0) - realCount;
   let headerSuffix = '';
   if (infoCount > 0 && realCount > 0) {
@@ -562,7 +477,6 @@ if (alertCannibalization.length > 0) {
     const tag = r.tracked ? ' 🎯' : '';
     console.log(`  ${r.query}${tag}`);
     for (const p of r.beforePages) {
-      // Annotate existing URLs that are themselves cleanup targets (informational).
       const existingCls = classifyNewUrl(p, [], cleanupResult);
       if (existingCls.type === 'cleanup-submitted') {
         console.log(`    existing : ${p}  (submitted ${existingCls.date}, awaiting re-crawl)`);
@@ -585,10 +499,6 @@ if (alertCannibalization.length > 0) {
         console.log(`               ↳ Canon variant — in GSC but not yet submitted via gsc:cleanup.`);
         console.log(`                 Run: npm run gsc:cleanup`);
       } else if (cls.type === 'existing-are-bad') {
-        const isBadUrl = u =>
-          u.startsWith('http://') ||
-          u.endsWith('.html') ||
-          (u.startsWith('https://') && !u.startsWith('https://www.'));
         const badExisting = r.beforePages.filter(isBadUrl);
         console.log(`    new      : ${newUrl}`);
         console.log(`               ↳ Canonical URL — these existing variants need cleanup:`);
@@ -597,7 +507,6 @@ if (alertCannibalization.length > 0) {
         }
         console.log(`                 Run: npm run gsc:audit  then  npm run gsc:cleanup`);
       } else {
-        // unknown — loud
         console.log(`    new      : ${newUrl}  ← investigate`);
       }
     }

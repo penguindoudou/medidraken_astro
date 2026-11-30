@@ -1,7 +1,7 @@
 /**
  * test-alert-ctr.mjs
  *
- * Standalone test for the intersection-based CTR logic in alert.js.
+ * Standalone test for the intersection-based CTR check (lib/ctr-drop.js) that alert.js runs.
  * Runs without any test framework — just node.
  *
  * Scenarios tested:
@@ -11,65 +11,11 @@
  *   4. CTR_MIN_IMPRESSIONS guard is evaluated against shared-query totals
  */
 
-// ─── Inline the CTR check logic (mirrors alert.js Check 3 exactly) ───────────
-
-const CTR_DROP_THRESHOLD  = 0.10;
-const CTR_MIN_IMPRESSIONS = 500;
-
-function rollUpByQuery(rows) {
-  const byQuery = {};
-  for (const row of rows) {
-    const [query] = row.keys;
-    if (!byQuery[query]) byQuery[query] = { clicks: 0, impressions: 0, posAcc: 0, posImpAcc: 0 };
-    const q = byQuery[query];
-    q.clicks      += row.clicks;
-    q.impressions += row.impressions;
-    q.posAcc      += row.position * row.impressions;
-    q.posImpAcc   += row.impressions;
-  }
-  const result = {};
-  for (const [query, d] of Object.entries(byQuery)) {
-    result[query] = {
-      clicks:      d.clicks,
-      impressions: d.impressions,
-      position:    d.posImpAcc > 0 ? d.posAcc / d.posImpAcc : 0,
-      ctr:         d.impressions > 0 ? d.clicks / d.impressions : 0,
-    };
-  }
-  return result;
-}
+import { rollUpByQuery } from '../lib/snapshot.js';
+import { siteCtrDrop } from '../lib/ctr-drop.js';
 
 function checkCtr(beforeRows, afterRows) {
-  const before = rollUpByQuery(beforeRows);
-  const after  = rollUpByQuery(afterRows);
-
-  const sharedQueries = Object.keys(before).filter(q => q in after);
-
-  const totalBeforeImp    = sharedQueries.reduce((s, q) => s + before[q].impressions, 0);
-  const totalAfterImp     = sharedQueries.reduce((s, q) => s + after[q].impressions,  0);
-  const totalBeforeClicks = sharedQueries.reduce((s, q) => s + before[q].clicks,      0);
-  const totalAfterClicks  = sharedQueries.reduce((s, q) => s + after[q].clicks,       0);
-
-  const ctrBefore = totalBeforeImp > 0 ? totalBeforeClicks / totalBeforeImp : 0;
-  const ctrAfter  = totalAfterImp  > 0 ? totalAfterClicks  / totalAfterImp  : 0;
-
-  if (
-    totalBeforeImp >= CTR_MIN_IMPRESSIONS &&
-    totalAfterImp  >= CTR_MIN_IMPRESSIONS &&
-    ctrBefore > 0
-  ) {
-    const ctrDrop = (ctrBefore - ctrAfter) / ctrBefore;
-    if (ctrDrop > CTR_DROP_THRESHOLD) {
-      return {
-        fired:       true,
-        ctrBefore,
-        ctrAfter,
-        ctrDropPct:  ctrDrop * 100,
-        sharedCount: sharedQueries.length,
-      };
-    }
-  }
-  return { fired: false, sharedCount: sharedQueries.length };
+  return siteCtrDrop(rollUpByQuery(beforeRows), rollUpByQuery(afterRows));
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

@@ -40,44 +40,22 @@
 import fs             from 'node:fs';
 import path           from 'node:path';
 import { execSync }   from 'node:child_process';
-import {
-  TIER_PRIORITY,
-  expectedCtr,
-  opportunityScore,
-  classifyQuery,
-  routeAction,
-} from './lib/classify.js';
+import { TIER_PRIORITY, routeAction } from './lib/classify.js';
+import { loadSnapshot, findLatestSnapshot } from './lib/snapshot.js';
 
 // ---------------------------------------------------------------------------
 // URL → source file mapper
-//
-// Takes a normalized ranking URL (no protocol/domain) and maps it to the
-// corresponding .astro file under src/pages/.
 // ---------------------------------------------------------------------------
 
 function mapUrlToSourceFile(rankingUrl) {
   if (!rankingUrl) return null;
 
-  // Strip protocol and domain if present.
-  // Handles: https://domain.com/path, //domain.com/path, domain.com/path
-  let urlPath = rankingUrl
-    .replace(/^https?:\/\/[^/]+/, '')   // remove https://domain.com
-    .replace(/^\/\/[^/]+/, '')          // remove //domain.com
-    .replace(/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/|$)/, '/') // bare domain.com/path → /path
-    .replace(/\/$/, '');               // strip trailing slash
-
-  if (!urlPath || urlPath === '') urlPath = '/';
-
-  const pagesRoot = path.resolve(process.cwd(), 'src/pages');
-
-  // / → index.astro
+  const urlPath = normalisePath(rankingUrl);
   if (urlPath === '/') {
     return 'src/pages/index.astro';
   }
 
-  // Try direct candidates in order:
-  //   /foo/bar → src/pages/foo/bar.astro
-  //   /foo/bar → src/pages/foo/bar/index.astro
+  const pagesRoot = path.resolve(process.cwd(), 'src/pages');
   const stripped = urlPath.replace(/^\//, '');
   const candidates = [
     path.join(pagesRoot, stripped + '.astro'),
@@ -92,8 +70,6 @@ function mapUrlToSourceFile(rankingUrl) {
     }
   }
 
-  // Fallback: content collection article slug
-  // /artiklar/foo → src/content/artiklar/foo.md
   if (stripped.startsWith('artiklar/')) {
     const slug = stripped.replace('artiklar/', '');
     const mdPath = path.resolve(process.cwd(), 'src/content/artiklar', slug + '.md');
@@ -110,70 +86,8 @@ function mapUrlToSourceFile(rankingUrl) {
 }
 
 // ---------------------------------------------------------------------------
-// Data loading (mirrors generate-article-draft.js)
+// Schema audit
 // ---------------------------------------------------------------------------
-
-function normalizeUrl(url) {
-  return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-}
-
-function loadSnapshot(snapshotPath) {
-  const raw     = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
-  const byQuery = {};
-
-  for (const row of raw) {
-    const [query, url] = row.keys;
-    if (!byQuery[query]) {
-      byQuery[query] = { clicks: 0, impressions: 0, positions: [], pages: [] };
-    }
-    byQuery[query].clicks      += row.clicks;
-    byQuery[query].impressions += row.impressions;
-    byQuery[query].positions.push({ pos: row.position, imp: row.impressions });
-    byQuery[query].pages.push(normalizeUrl(url));
-  }
-
-  return Object.entries(byQuery).map(([query, d]) => {
-    const totalImpForPos = d.positions.reduce((s, p) => s + p.imp, 0);
-    const weightedPos    = totalImpForPos > 0
-      ? d.positions.reduce((s, p) => s + p.pos * p.imp, 0) / totalImpForPos
-      : d.positions.reduce((s, p) => s + p.pos, 0) / d.positions.length;
-
-    const avgPos    = Math.round(weightedPos * 10) / 10;
-    const actualCtr = d.impressions > 0 ? d.clicks / d.impressions : 0;
-    const expCtr    = expectedCtr(avgPos);
-    const oppScore  = opportunityScore(d.impressions, actualCtr, avgPos);
-    const { tag, description } = classifyQuery(avgPos, actualCtr, d.impressions);
-
-    return {
-      query,
-      clicks:      d.clicks,
-      impressions: d.impressions,
-      avgPosition: avgPos,
-      actualCtr,
-      expCtr,
-      oppScore,
-      tag,
-      description,
-      pages: [...new Set(d.pages)],
-    };
-  });
-}
-
-function findLatestSnapshot() {
-  const dataDir = path.resolve(process.cwd(), 'plans/gsc-data');
-  if (!fs.existsSync(dataDir)) {
-    console.error(`GSC data directory not found: ${dataDir}`);
-    process.exit(1);
-  }
-  const files = fs.readdirSync(dataDir)
-    .filter(f => f.startsWith('gsc-keywords') && f.endsWith('.json'))
-    .sort();
-  if (files.length === 0) {
-    console.error('No gsc-keywords-*.json files found in plans/gsc-data/');
-    process.exit(1);
-  }
-  return path.join(dataDir, files[files.length - 1]);
-}
 
 function findLatestSchemaAudit() {
   const dataDir = path.resolve(process.cwd(), 'plans/gsc-data');
@@ -220,9 +134,8 @@ function pageTypeForUrl(auditData, rankingUrl) {
   return entry ? entry.page_type : null;
 }
 
-/** Derive a human-friendly "N days ago" string from a YYYY-MM-DD date. */
+/** "N days ago" for the first YYYY-MM-DD in dateStr, e.g. "schema-audit-2026-08-03.json". */
 function daysAgoLabel(dateStr) {
-  // dateStr is like "schema-audit-2026-08-03.json" or a bare "2026-08-03"
   const match = dateStr.match(/(\d{4}-\d{2}-\d{2})/);
   if (!match) return '';
   const auditDate = new Date(match[1]);
@@ -276,18 +189,15 @@ function schemaBlock(auditEntry, rankingUrl) {
   const pageType  = pageTypeForUrl(auditData, rankingUrl);
   const hasWarnings = Array.isArray(auditData.warnings) && auditData.warnings.length > 0;
 
-  // Build the audit freshness line + git warning
   let freshnessLine = `  Schema audit: ${fileName}  (${ageLabel})`;
   let gitWarnLines  = '';
 
   const pushedTs = lastPushedCommitTs();
   if (pushedTs !== null) {
-    // Derive audit date midnight UTC from filename
     const match = fileName.match(/(\d{4}-\d{2}-\d{2})/);
     if (match) {
       const auditMidnightTs = Math.floor(new Date(match[1] + 'T00:00:00Z').getTime() / 1000);
       if (pushedTs > auditMidnightTs) {
-        // Commits pushed after audit
         const unpushed = hasUnpushedCommits();
         if (!unpushed) {
           gitWarnLines = [
@@ -298,7 +208,6 @@ function schemaBlock(auditEntry, rankingUrl) {
           ].join('\n');
         }
       } else {
-        // Audit is up to date — check for local-only commits
         const unpushed = hasUnpushedCommits();
         if (unpushed) {
           freshnessLine += `  ✓ no pushed commits since audit`;
@@ -329,7 +238,6 @@ function schemaBlock(auditEntry, rankingUrl) {
       const statusLabel = gap.status === 'malformed' ? `malformed` : null;
       const reasonStr   = gap.reason ? ` (${gap.reason})` : '';
       const label = statusLabel ? `${icon} ${gap.type} [${statusLabel}${reasonStr}]` : `${icon} ${gap.type}`;
-      // Pad type label to 18 chars for alignment
       const paddedLabel = label.padEnd(24);
       lines.push(`    ${paddedLabel}→ ${hint}`);
       lines.push('');
@@ -424,12 +332,12 @@ const WORK_LOG_FILE     = path.resolve(process.cwd(), 'plans/work-log.md');
 const WORK_LOG_START    = '<!-- WORK-LOG-START -->';
 const WORK_LOG_END      = '<!-- WORK-LOG-END -->';
 
-const WORK_LOG_SOFT_DAYS  = 3;    // days before soft reminder kicks in
-const WORK_LOG_STALE_DAYS = 14;   // days before hard warning
+const WORK_LOG_SOFT_DAYS  = 3;
+const WORK_LOG_STALE_DAYS = 14;
 
 const TRACKED_FILE      = path.resolve(process.cwd(), 'plans/gsc-tracked.json');
 const STALE_DAYS        = 14;   // GSC lag ceiling
-const STALE_DAYS_STRONG = 7;    // "definitely stale" threshold
+const STALE_DAYS_STRONG = 7;
 
 /**
  * Check how recently the work-log was updated and print a reminder if it
@@ -458,7 +366,6 @@ function workLogFreshnessCheck() {
 
     const block = content.slice(startIdx + WORK_LOG_START.length, endIdx);
 
-    // Find the most recent ## YYYY-MM-DD heading
     const dateRe    = /^##\s+(\d{4}-\d{2}-\d{2})/gm;
     let latestDate  = null;
     let m;
@@ -477,7 +384,7 @@ function workLogFreshnessCheck() {
     logDate.setHours(0, 0, 0, 0);
     const daysAgo = Math.round((today - logDate) / (1000 * 60 * 60 * 24));
 
-    if (daysAgo <= WORK_LOG_SOFT_DAYS) return;  // fresh — silent
+    if (daysAgo <= WORK_LOG_SOFT_DAYS) return;
 
     if (daysAgo >= WORK_LOG_STALE_DAYS) {
       console.log(`\n⚠️  Work-log is ${daysAgo} days old — stale-data checks may be unreliable. Run: npm run gsc:log`);
@@ -485,7 +392,7 @@ function workLogFreshnessCheck() {
       console.log(`\nℹ  Work-log last updated ${daysAgo} days ago — run npm run gsc:log if you've pushed content changes since then`);
     }
   } catch (_) {
-    // Don't crash the rest of the output on a freshness-check failure
+    // A reminder is not worth failing the action plan over.
   }
 }
 
@@ -509,7 +416,6 @@ function loadWorkLog() {
     const block   = content.slice(startIdx + WORK_LOG_START.length, endIdx);
     const entries = [];
 
-    // Match lines like: - `src/pages/foo.astro` — … | measure after: YYYY-MM-DD
     const lineRe = /^-\s+`([^`]+)`[^|]+\|\s*measure after:\s*(\d{4}-\d{2}-\d{2})/gm;
     let m;
     while ((m = lineRe.exec(block)) !== null) {
@@ -535,9 +441,7 @@ function workLogCheck(sourceFile) {
   const entries = loadWorkLog();
   if (entries.length === 0) return null;
 
-  // The work-log may have multiple entries for the same file (multiple commits).
-  // Use the most recent measure-after date — i.e. the latest date string
-  // (ISO dates sort lexicographically).
+  // One entry per commit, so a file can appear several times. ISO dates sort as strings.
   const matches = entries.filter(e => e.file === sourceFile);
   if (matches.length === 0) return null;
 
@@ -549,7 +453,7 @@ function workLogCheck(sourceFile) {
   today.setHours(0, 0, 0, 0);
   const measureDate = new Date(latest.measureAfter + 'T00:00:00Z');
 
-  if (measureDate <= today) return null;   // date has passed — signal is fresh
+  if (measureDate <= today) return null;
 
   const daysLeft = Math.ceil((measureDate - today) / (1000 * 60 * 60 * 24));
   const dayWord  = daysLeft === 1 ? 'day' : 'days';
@@ -594,7 +498,6 @@ function normalisePath(url) {
 function staleDataLine(rankingUrl) {
   const tracked = loadTrackedEntries();
 
-  // Empty file or file doesn't exist → fall back to static message
   if (tracked.length === 0) {
     return [
       `  ⚠️  STALE DATA CHECK`,
@@ -611,7 +514,6 @@ function staleDataLine(rankingUrl) {
     return `  ✅ Not recently tracked — signal is fresh`;
   }
 
-  // Calculate how many days ago the entry was tracked
   const trackedDate = new Date(match.date);
   const today       = new Date();
   today.setHours(0, 0, 0, 0);
@@ -653,7 +555,6 @@ function renderActionPlan(entry, index, total, auditEntry) {
   const gapSign    = entry.actualCtr >= entry.expCtr ? '+' : '';
   const gapPct     = gapSign + (((entry.actualCtr - entry.expCtr) / (entry.expCtr || 1)) * 100).toFixed(0) + '%';
 
-  // Schema gaps for this URL (used in header and block)
   const isPushCtr = entry.tag === '🟡 Push CTR';
   const rankingUrl = entry.pages[0] || '';
   const gaps = (isPushCtr && auditEntry)
@@ -676,7 +577,6 @@ function renderActionPlan(entry, index, total, auditEntry) {
   lines.push(`  ACTION PLAN — "${entry.query}"`);
   lines.push(`${'═'.repeat(72)}\n`);
 
-  // GSC signal summary
   lines.push(`  Tag:        ${entry.tag}`);
   lines.push(`  Position:   ${entry.avgPosition}`);
   lines.push(`  CTR:        ${ctrPct}  (expected ${expCtrPct}, gap ${gapPct})`);
@@ -694,13 +594,11 @@ function renderActionPlan(entry, index, total, auditEntry) {
     lines.push(`\n  Source file: (not found — URL may map to a content collection or external page)`);
   }
 
-  // Action
   lines.push(`\n  ┌─ ACTION ─────────────────────────────────────────────────────────┐`);
   lines.push(`  │  ${action.label.padEnd(67)}│`);
   lines.push(`  └──────────────────────────────────────────────────────────────────┘\n`);
 
   action.instructions.forEach((step, i) => {
-    // Multi-line steps (contain \n)
     const subLines = step.split('\n');
     subLines.forEach((sub, si) => {
       const prefix = (si === 0) ? `  ${String(i + 1).padStart(2)}. ` : `      `;
@@ -708,15 +606,13 @@ function renderActionPlan(entry, index, total, auditEntry) {
     });
   });
 
-  // Schema block — only for 🟡 Push CTR entries, and only when audit data is available
   if (isPushCtr && auditEntry) {
     lines.push(schemaBlock(auditEntry, rankingUrl));
   }
 
-  // Stale data check (live lookup against gsc-tracked.json)
   lines.push(`\n${staleDataLine(entry.pages[0])}`);
 
-  // Work-log check — catches stale pages not yet in gsc-tracked.json
+  // Catches recently changed pages that were never added to gsc-tracked.json.
   const wlWarning = workLogCheck(sourceFile);
   if (wlWarning) {
     lines.push(`\n${wlWarning}`);
@@ -745,7 +641,7 @@ if (!fs.existsSync(snapshotPath)) {
 console.log(`\nLoading snapshot: ${path.basename(snapshotPath)}`);
 
 const results    = loadSnapshot(snapshotPath);
-const auditEntry = loadSchemaAudit();  // null if no audit file exists
+const auditEntry = loadSchemaAudit();
 const selected = pickQuery(results, args.keyword);
 const take     = args.keyword ? selected : selected.slice(0, args.top);
 

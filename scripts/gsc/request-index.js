@@ -14,61 +14,17 @@
  *
  * Quota: 200 requests/day on the free Indexing API tier. Each URL costs 1.
  *
- * Auth (same order as all other GSC scripts):
- *   GSC_SERVICE_ACCOUNT_PATH  — path to service account key JSON file
- *   GSC_SERVICE_ACCOUNT_JSON  — service account JSON as inline string
- *   GSC_CLIENT_ID + GSC_CLIENT_SECRET + GSC_REFRESH_TOKEN — OAuth2
- *   (fallback: Application Default Credentials)
- *
- * The service account must have the "Owner" role in Google Search Console
+ * Auth: see lib/auth.js. The service account must have the "Owner" role in Google Search Console
  * for the Indexing API to accept submissions.
  */
 
-import fs from 'node:fs';
 import { google } from 'googleapis';
 import dotenv from 'dotenv';
+import { getAuthClient } from './lib/auth.js';
 
 dotenv.config();
 
 const SITE_BASE = (process.env.SITE_BASE_URL || 'https://medidraken.com').replace(/\/$/, '');
-
-// ─── Auth ────────────────────────────────────────────────────────────────────
-
-async function getAuthClient() {
-  const scopes = ['https://www.googleapis.com/auth/indexing'];
-
-  const saPath =
-    process.env.GSC_SERVICE_ACCOUNT_PATH ||
-    process.env.GOOGLE_APPLICATION_CREDENTIALS;
-
-  if (saPath && fs.existsSync(saPath)) {
-    const auth = new google.auth.GoogleAuth({ keyFile: saPath, scopes });
-    return auth.getClient();
-  }
-
-  if (process.env.GSC_SERVICE_ACCOUNT_JSON) {
-    const credentials = JSON.parse(process.env.GSC_SERVICE_ACCOUNT_JSON);
-    const auth = new google.auth.GoogleAuth({ credentials, scopes });
-    return auth.getClient();
-  }
-
-  if (
-    process.env.GSC_CLIENT_ID &&
-    process.env.GSC_CLIENT_SECRET &&
-    process.env.GSC_REFRESH_TOKEN
-  ) {
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GSC_CLIENT_ID,
-      process.env.GSC_CLIENT_SECRET
-    );
-    oauth2Client.setCredentials({ refresh_token: process.env.GSC_REFRESH_TOKEN });
-    return oauth2Client;
-  }
-
-  // Fallback: Application Default Credentials
-  const auth = new google.auth.GoogleAuth({ scopes });
-  return auth.getClient();
-}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -79,7 +35,6 @@ function toFullUrl(arg) {
   return `${SITE_BASE}${path}`;
 }
 
-/** Small delay to avoid hammering the API. */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ─── Main ────────────────────────────────────────────────────────────────────
@@ -100,14 +55,12 @@ async function main() {
 
   let authClient;
   try {
-    authClient = await getAuthClient();
+    authClient = await getAuthClient(['https://www.googleapis.com/auth/indexing']);
   } catch (err) {
     console.error('Auth failed:', err.message);
     process.exit(1);
   }
 
-  // googleapis doesn't have a typed indexing client, so we use the raw
-  // google.indexing helper which calls the REST endpoint directly.
   const indexing = google.indexing({ version: 'v3', auth: authClient });
 
   const results = [];

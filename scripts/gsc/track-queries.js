@@ -21,6 +21,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { rollUpByQuery } from './lib/snapshot.js';
 
 // ─── Paths ────────────────────────────────────────────────────────────────────
 
@@ -31,7 +32,8 @@ const DATA_DIR     = path.resolve(process.cwd(), 'plans/gsc-data');
 
 const rawArgs = process.argv.slice(2);
 
-// Extract named flag values: --add "query", --page "/url/", --note "text"
+const MEASURE_AFTER_DAYS = 28;
+
 function getFlag(name) {
   const i = rawArgs.indexOf(`--${name}`);
   if (i === -1) return null;
@@ -42,11 +44,9 @@ function hasFlag(name) {
   return rawArgs.includes(`--${name}`);
 }
 
-// Positional args that don't start with --
 const positional = rawArgs.filter((a, i) => {
   if (a.startsWith('--')) return false;
   const prev = rawArgs[i - 1] ?? '';
-  // Skip values that follow a named flag
   return !prev.startsWith('--');
 });
 
@@ -93,34 +93,6 @@ function pickFiles() {
   ];
 }
 
-// ─── Roll up snapshot rows by query ──────────────────────────────────────────
-
-function rollUpByQuery(rows) {
-  const byQuery = {};
-  for (const row of rows) {
-    const [query] = row.keys;
-    if (!byQuery[query]) {
-      byQuery[query] = { clicks: 0, impressions: 0, posAcc: 0, posImpAcc: 0 };
-    }
-    const q = byQuery[query];
-    q.clicks      += row.clicks;
-    q.impressions += row.impressions;
-    q.posAcc      += row.position * row.impressions;
-    q.posImpAcc   += row.impressions;
-  }
-
-  const result = {};
-  for (const [query, d] of Object.entries(byQuery)) {
-    result[query] = {
-      clicks:      d.clicks,
-      impressions: d.impressions,
-      position:    d.posImpAcc > 0 ? d.posAcc / d.posImpAcc : 0,
-      ctr:         d.impressions > 0 ? d.clicks / d.impressions : 0,
-    };
-  }
-  return result;
-}
-
 // ─── Formatting helpers ───────────────────────────────────────────────────────
 
 function fmt(n, d = 1) { return n.toFixed(d); }
@@ -152,7 +124,6 @@ function cmdAdd() {
 
   const data = loadTracked();
 
-  // Check for duplicate
   const existing = data.tracked.find(t => t.query === query);
   if (existing) {
     console.log(`⚠️  Already tracked: "${query}" (added ${existing.date})`);
@@ -160,7 +131,6 @@ function cmdAdd() {
     process.exit(0);
   }
 
-  // Try to grab baseline from the latest snapshot
   let baseline = null;
   try {
     const files = fs
@@ -183,12 +153,11 @@ function cmdAdd() {
       }
     }
   } catch (_) {
-    // baseline stays null — not fatal
+    // A missing baseline only means no "vs baseline" line later.
   }
 
-  // Measure-after = today + 28 days
   const measureDate = new Date();
-  measureDate.setDate(measureDate.getDate() + 28);
+  measureDate.setDate(measureDate.getDate() + MEASURE_AFTER_DAYS);
   const measureAfter = measureDate.toISOString().slice(0, 10);
 
   const entry = {
@@ -309,7 +278,6 @@ function cmdCompare() {
     }
   }
 
-  // Sort
   tracked.sort((a, b) => a.posDelta - b.posDelta);
   improved.sort((a, b) => a.posDelta - b.posDelta);
   dropped.sort((a, b) => b.posDelta - a.posDelta);
@@ -331,7 +299,6 @@ function cmdCompare() {
 
       console.log(`  ${trend}${pad(r.query, Q)}  ${posLine}  ${impLine}  ${clkLine}  ${ctrLine}`);
 
-      // Baseline comparison if available
       if (r.meta?.baseline) {
         const bl = r.meta.baseline;
         const posVsBaseline = r.afterPos - bl.position;

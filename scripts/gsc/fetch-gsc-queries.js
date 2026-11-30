@@ -2,58 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { google } from 'googleapis';
 import dotenv from 'dotenv';
+import { getAuthClient } from './lib/auth.js';
+import { GSC_ROW_LIMIT } from './lib/gsc-api.js';
 
 dotenv.config();
 
 const SITE_URL = process.env.GSC_SITE_URL || 'sc-domain:medidraken.com';
 
-async function getAuthClient() {
-  const saPath = process.env.GSC_SERVICE_ACCOUNT_PATH || process.env.GOOGLE_APPLICATION_CREDENTIALS;
-  // Option A: Service Account Key File
-  if (saPath && fs.existsSync(saPath)) {
-    const auth = new google.auth.GoogleAuth({
-      keyFile: saPath,
-      scopes: ['https://www.googleapis.com/auth/webmasters.readonly'],
-    });
-    return auth.getClient();
-  }
-
-  // Option B: Service Account JSON directly in env
-  if (process.env.GSC_SERVICE_ACCOUNT_JSON) {
-    const credentials = JSON.parse(process.env.GSC_SERVICE_ACCOUNT_JSON);
-    const auth = new google.auth.GoogleAuth({
-      credentials,
-      scopes: ['https://www.googleapis.com/auth/webmasters.readonly'],
-    });
-    return auth.getClient();
-  }
-
-  // Option C: OAuth2 Credentials with Refresh Token
-  if (process.env.GSC_CLIENT_ID && process.env.GSC_CLIENT_SECRET && process.env.GSC_REFRESH_TOKEN) {
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GSC_CLIENT_ID,
-      process.env.GSC_CLIENT_SECRET
-    );
-    oauth2Client.setCredentials({ refresh_token: process.env.GSC_REFRESH_TOKEN });
-    return oauth2Client;
-  }
-
-  // Fallback: default GoogleAuth auto-discovery
-  try {
-    const auth = new google.auth.GoogleAuth({
-      scopes: ['https://www.googleapis.com/auth/webmasters.readonly'],
-    });
-    return await auth.getClient();
-  } catch (err) {
-    throw new Error(
-      'Missing GSC Auth Credentials in .env! Specify GOOGLE_APPLICATION_CREDENTIALS, GSC_SERVICE_ACCOUNT_PATH, GSC_SERVICE_ACCOUNT_JSON, or GSC_CLIENT_ID + GSC_CLIENT_SECRET + GSC_REFRESH_TOKEN.'
-    );
-  }
-}
-
 export async function fetchSearchConsoleData(daysBack = 30) {
   try {
-    const authClient = await getAuthClient();
+    const authClient = await getAuthClient(['https://www.googleapis.com/auth/webmasters.readonly']);
     const searchconsole = google.searchconsole({ version: 'v1', auth: authClient });
 
     const endDate = new Date().toISOString().split('T')[0];
@@ -69,14 +27,14 @@ export async function fetchSearchConsoleData(daysBack = 30) {
         startDate,
         endDate,
         dimensions: ['query', 'page'],
-        rowLimit: 25000,
+        rowLimit: GSC_ROW_LIMIT,
       },
     });
 
     const rows = res.data.rows || [];
     console.log(`Retrieved ${rows.length} search query/page combinations.`);
 
-    if (rows.length === 25000) {
+    if (rows.length === GSC_ROW_LIMIT) {
       console.warn(
         '⚠️  Response hit the 25,000-row limit — some queries may be missing. ' +
         'Consider narrowing the date range or adding a second dimension filter.'

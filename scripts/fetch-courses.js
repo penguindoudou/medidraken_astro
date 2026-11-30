@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Simple env variable parser for local development
+// process.env, falling back to .env for local runs.
 function getEnvVariable(name) {
   if (process.env[name]) return process.env[name];
   try {
@@ -19,7 +19,6 @@ function getEnvVariable(name) {
           const key = match[1].trim();
           let val = match[2].trim();
           if (key === name) {
-            // strip quotes if any
             if (val.startsWith('"') && val.endsWith('"')) val = val.slice(1, -1);
             if (val.startsWith("'") && val.endsWith("'")) val = val.slice(1, -1);
             return val;
@@ -38,7 +37,6 @@ function parseCSV(csvText) {
   const lines = csvText.split(/\r?\n/);
   if (lines.length <= 1) return [];
   
-  // Parse headers
   const headerLine = lines[0];
   const headers = [];
   let currentHeader = '';

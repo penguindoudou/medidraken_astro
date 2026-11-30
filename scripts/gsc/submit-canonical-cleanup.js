@@ -39,49 +39,13 @@ import path from 'node:path';
 import https from 'node:https';
 import { google } from 'googleapis';
 import dotenv from 'dotenv';
+import { getAuthClient } from './lib/auth.js';
 
 dotenv.config();
 
 const SITE_URL = process.env.GSC_SITE_URL || 'sc-domain:medidraken.com';
 const DRY_RUN = process.argv.includes('--dry-run');
 const DELAY_MS = 120; // ~8 req/s — safe for both APIs
-
-// ─── Auth ────────────────────────────────────────────────────────────────────
-
-async function getAuthClient(scopes) {
-  const saPath =
-    process.env.GSC_SERVICE_ACCOUNT_PATH ||
-    process.env.GOOGLE_APPLICATION_CREDENTIALS;
-
-  if (saPath && fs.existsSync(saPath)) {
-    const auth = new google.auth.GoogleAuth({ keyFile: saPath, scopes });
-    return auth.getClient();
-  }
-
-  if (process.env.GSC_SERVICE_ACCOUNT_JSON) {
-    const credentials = JSON.parse(process.env.GSC_SERVICE_ACCOUNT_JSON);
-    const auth = new google.auth.GoogleAuth({ credentials, scopes });
-    return auth.getClient();
-  }
-
-  if (
-    process.env.GSC_CLIENT_ID &&
-    process.env.GSC_CLIENT_SECRET &&
-    process.env.GSC_REFRESH_TOKEN
-  ) {
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GSC_CLIENT_ID,
-      process.env.GSC_CLIENT_SECRET
-    );
-    oauth2Client.setCredentials({
-      refresh_token: process.env.GSC_REFRESH_TOKEN,
-    });
-    return oauth2Client;
-  }
-
-  const auth = new google.auth.GoogleAuth({ scopes });
-  return auth.getClient();
-}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

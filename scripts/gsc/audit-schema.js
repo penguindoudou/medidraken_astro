@@ -66,66 +66,48 @@ const KNOWN_SCHEMA_TYPES = new Set([
  * @returns {string}
  */
 function getPageType(urlPath) {
-  // Strip leading/trailing slashes for segment splitting, but keep the
-  // original for exact-match checks.
   const p = urlPath.replace(/^\/|\/$/g, '');
   const parts = p.split('/').filter(Boolean);
 
-  // Homepage
   if (p === '' || p === 'index') return 'homepage';
 
   const [seg0, seg1, seg2] = parts;
 
-  // /behandling/
   if (seg0 === 'behandling') {
     if (!seg1) return 'treatment_index';
     return 'treatment_detail';
   }
 
-  // /symtom/
   if (seg0 === 'symtom') {
-    if (!seg1) return 'other';                         // /symtom/ index — skip
-    if (!seg2) {
-      // /symtom/{slug}  — could be a category index or a standalone
-      // We treat them uniformly: both need FAQPage + BreadcrumbList.
-      // Distinguish by checking if there's a further level; but since we're
-      // classifying one URL at a time we use the two-segment form as
-      // "symptom_standalone" and the three-segment form as "symptom_detail".
-      return 'symptom_standalone';
-    }
-    // /symtom/{category}/{slug}
-    if (seg2 && !parts[3]) {
-      // If seg2 is "index" it's the category index
+    if (!seg1) return 'other';   // index — skip
+    // Category indexes such as /symtom/huvudvark/ land here too. They need the same schema.
+    if (!seg2) return 'symptom_standalone';
+    if (!parts[3]) {
       return seg2 === 'index' ? 'symptom_category' : 'symptom_detail';
     }
   }
 
-  // /kurser/
   if (seg0 === 'kurser') {
     if (!seg1) return 'course_index';
     if (!seg2) return 'course_discipline_index';
     return 'course_detail';
   }
 
-  // /na-dina-halsomal/
   if (seg0 === 'na-dina-halsomal') {
     if (!seg1) return 'other';   // index — skip
     return 'health_goal';
   }
 
-  // /for-foretag/
   if (seg0 === 'for-foretag') {
     if (!seg1) return 'other';   // index — skip
     return 'corporate';
   }
 
-  // /upplevelser/
   if (seg0 === 'upplevelser') {
     if (!seg1) return 'other';   // index — skip
     return 'experience';
   }
 
-  // /artiklar/
   if (seg0 === 'artiklar') {
     if (!seg1) return 'other';   // index — skip
     return 'article';
@@ -243,7 +225,6 @@ function validate(type, obj) {
     }
 
     default:
-      // Types we know exist but don't validate (WebSite, Organization, WebPage, etc.)
       return null;
   }
 }
@@ -272,7 +253,7 @@ function extractJsonLd(html) {
         results.push(parsed);
       }
     } catch {
-      // Silently skip malformed JSON — it will show up as missing anyway.
+      // Unparseable JSON-LD is reported as the type being missing.
     }
   }
 
@@ -412,11 +393,11 @@ async function discoverPages() {
 function getUnknownTopLevelSegment(urlPath) {
   const p = urlPath.replace(/^\/|\/$/g, '');
   const parts = p.split('/').filter(Boolean);
-  if (parts.length === 0) return null;                 // homepage handled above
+  if (parts.length === 0) return null;
 
   const seg0 = parts[0];
-  if (KNOWN_SECTIONS.has(seg0)) return null;           // known section
-  if (KNOWN_SINGLE_PAGE_SLUGS.has(seg0)) return null;  // known single page
+  if (KNOWN_SECTIONS.has(seg0)) return null;
+  if (KNOWN_SINGLE_PAGE_SLUGS.has(seg0)) return null;
   return seg0;
 }
 
@@ -438,7 +419,6 @@ async function main() {
 
   const auditedPages = [];
 
-  // For drift detection
   /** @type {Map<string, number>} unknown top-level segment → page count */
   const unknownSections = new Map();
   /** @type {Map<string, number>} unrecognised schema type → page count */
@@ -453,7 +433,7 @@ async function main() {
       if (seg) {
         unknownSections.set(seg, (unknownSections.get(seg) ?? 0) + 1);
       }
-      continue; // skip "other" pages from schema audit
+      continue;
     }
 
     const expectedTypes = PAGE_RULES[pageType] ?? [];
@@ -515,7 +495,6 @@ async function main() {
 
   const pagesWithGaps = totalPages - fullyCovered;
 
-  // Sort missingByType descending
   const sortedMissing = Object.fromEntries(
     Object.entries(missingByType).sort(([, a], [, b]) => b - a)
   );
@@ -598,7 +577,6 @@ async function main() {
     console.log('\n✅  All audited pages are fully covered with schema.');
   }
 
-  // Warnings block (only if there are warnings)
   if (warnings.length > 0) {
     console.log('\n⚠  Script drift warnings:');
     for (const w of warnings) {
@@ -614,7 +592,6 @@ async function main() {
     }
   }
 
-  // Top priority gaps
   if (topPriorityGaps.length > 0) {
     const MAX_SHOWN = 10;
     console.log('\nTop priority gaps (FAQPage missing on treatment/symptom/health-goal pages):');
