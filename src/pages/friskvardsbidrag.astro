@@ -34,7 +34,6 @@ const faqSchema = {
 
 <BaseLayout title="Använd Ditt Friskvårdsbidrag för Massage & Qigong i Nyköping | Medidraken"
   description="Använd ditt friskvårdsbidrag hos Medidraken i Nyköping & Gnesta. Våra kurser i Tai Chi och Qigong samt stressreducerande behandlingar är godkända av Skatteverket.">
-    <!-- Sektion 1: Toppsektion (Hero) -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.fineDetail} priority 
@@ -61,9 +60,6 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 2: Vad vi hjälper dig med       -->
-    <!-- ======================================= -->
     <section class="bg-white border-t border-neutral-100 section-standard">
         <div class="container-base">
             <div class="text-center max-w-3xl mx-auto mb-16 px-4">
@@ -73,10 +69,8 @@ const faqSchema = {
                 </p>
             </div>
 
-            <!-- Content Grid: Side-by-Side on Desktop -->
             <div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-12 items-start max-w-6xl mx-auto mb-12">
 
-                <!-- Left: Besvär (Fysiska & Stressrelaterade) (Accent path) -->
                 <div class="bg-brand-accent/10 rounded-3xl p-8 border border-brand-accent/25 shadow-sm">
                     <div class="flex items-center mb-8 pb-6 border-b border-brand-accent/30">
                         <div class="h-16 w-16 rounded-full bg-brand-accent/10 flex items-center justify-center mr-6 shrink-0">
@@ -86,7 +80,6 @@ const faqSchema = {
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
-                        <!-- Column 1: Fysiska -->
                         <div>
                             <h4 class="text-brand-earth-dark italic font-bold text-xl mb-4 px-2">Fysiska besvär</h4>
                             <ul class="flex flex-col gap-y-4">
@@ -125,7 +118,6 @@ const faqSchema = {
                             </ul>
                         </div>
 
-                        <!-- Column 2: Stressrelaterade -->
                         <div>
                             <h4 class="text-brand-earth-dark italic font-bold text-xl mb-4 px-2">Stressrelaterade besvär</h4>
                             <ul class="flex flex-col gap-y-4">
@@ -157,7 +149,6 @@ const faqSchema = {
                         </div>
                     </div>
 
-                    <!-- Länk till alla besvär -->
                     <div class="mt-10 pt-6 border-t border-brand-accent/30">
                         <a href="/symtom/" class="text-brand-accent-dark hover:text-brand-accent font-bold flex items-center group/link transition-colors text-lg">
                             Visa alla besvär vi kan hjälpa dig med <span class="ml-2 group-hover/link:translate-x-1 transition-transform">&rarr;</span>
@@ -165,7 +156,6 @@ const faqSchema = {
                     </div>
                 </div>
 
-                <!-- Right: Hälsofördelar (Sky path) -->
                 <div class="bg-brand-sky/5 rounded-3xl p-8 border border-brand-sky/10 shadow-sm h-full flex flex-col">
                     <div class="flex items-center mb-10 pb-6 border-b border-brand-sky/20">
                         <div class="h-16 w-16 shrink-0 rounded-full bg-brand-sky/10 flex items-center justify-center mr-6">
@@ -201,7 +191,6 @@ const faqSchema = {
                         </li>
                     </ul>
 
-                    <!-- Länk till alla hälsofördelar -->
                     <div class="mt-10 pt-6 border-t border-brand-sky/20">
                         <a href="/na-dina-halsomal/" class="text-brand-sky hover:text-brand-sky-dark font-bold flex items-center group/link transition-colors text-lg">
                             Visa alla hälsofördelar vi kan hjälpa dig med <span class="ml-2 group-hover/link:translate-x-1 transition-transform">&rarr;</span>
@@ -213,9 +202,6 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 3: Godkända Metoder             -->
-    <!-- ======================================= -->
     <section class="bg-brand-earth-lightest section-standard">
         <div class="container-base max-w-4xl">
             <div class="text-center mb-12">
@@ -226,7 +212,6 @@ const faqSchema = {
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-                <!-- Tai Chi -->
                 <div class="bg-white rounded-2xl p-8 shadow-sm border border-brand-earth-lighter/30 flex flex-col items-center text-center">
                     <div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/10 text-brand-accent-dark mb-4">
                         <Icon name="taichi_yinyang_gongbu" class="h-11 w-11" />
@@ -236,7 +221,6 @@ const faqSchema = {
                     <a href="/kurser/tai-chi/" class="text-brand-sky hover:text-brand-accent-dark font-medium underline decoration-brand-sky/30 underline-offset-4">Läs mer</a>
                 </div>
 
-                <!-- Qigong -->
                 <div class="bg-white rounded-2xl p-8 shadow-sm border border-brand-earth-lighter/30 flex flex-col items-center text-center">
                     <div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/10 text-brand-accent-dark mb-4">
                         <Icon name="holistic_qi_human" class="h-13 w-13" />
@@ -246,7 +230,6 @@ const faqSchema = {
                     <a href="/kurser/medicinsk-qigong/" class="text-brand-sky hover:text-brand-accent-dark font-medium underline decoration-brand-sky/30 underline-offset-4">Läs mer</a>
                 </div>
 
-                <!-- Behandlingar -->
                 <div class="bg-white rounded-2xl p-8 shadow-sm border border-brand-earth-lighter/30 flex flex-col items-center text-center">
                     <div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/10 text-brand-accent-dark mb-4">
                         <Icon name="flower" class="h-11 w-11" />
@@ -259,17 +242,14 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- Sektion 3: Steg för steg -->
     <section class="bg-white section-standard">
         <div class="container-base max-w-4xl">
             <h2 class="text-brand-earth text-center mb-12">Så Använder Du Ditt Bidrag &ndash; 4 Enkla Steg</h2>
 
             <div class="relative">
-                <!-- Vertical timeline line on desktop -->
                 <div class="hidden md:block absolute left-8 top-8 bottom-8 w-0.5 bg-brand-earth-lighter/50"></div>
 
                 <div class="space-y-8">
-                    <!-- Steg 1 -->
                     <div class="relative flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
                         <div class="flex-shrink-0 h-16 w-16 rounded-full bg-brand-earth text-white flex items-center justify-center font-bold text-xl shadow-lg relative z-10 group-hover:scale-110 transition-transform">
                             1
@@ -280,7 +260,6 @@ const faqSchema = {
                         </div>
                     </div>
 
-                    <!-- Steg 2 -->
                     <div class="relative flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
                         <div class="flex-shrink-0 h-16 w-16 rounded-full bg-brand-earth text-white flex items-center justify-center font-bold text-xl shadow-lg relative z-10 group-hover:scale-110 transition-transform">
                             2
@@ -291,7 +270,6 @@ const faqSchema = {
                         </div>
                     </div>
 
-                    <!-- Steg 3 -->
                     <div class="relative flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
                         <div class="flex-shrink-0 h-16 w-16 rounded-full bg-brand-earth text-white flex items-center justify-center font-bold text-xl shadow-lg relative z-10 group-hover:scale-110 transition-transform">
                             3
@@ -302,7 +280,6 @@ const faqSchema = {
                         </div>
                     </div>
 
-                    <!-- Steg 4 -->
                     <div class="relative flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
                         <div class="flex-shrink-0 h-16 w-16 rounded-full bg-brand-earth text-white flex items-center justify-center font-bold text-xl shadow-lg relative z-10 group-hover:scale-110 transition-transform">
                             4
@@ -317,14 +294,12 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- Sektion 4: FAQ -->
     <section class="section-standard bg-brand-earth-lightest">
         <div class="container-base max-w-3xl">
             <h2 class="text-brand-earth text-center mb-12">Vanliga Frågor om Friskvårdsbidrag</h2>
 
             <div class="space-y-4" x-data="{ active: null }">
                 
-                <!-- Fråga 1 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 1 ? active = null : active = 1"
                         class="w-full flex justify-between items-center p-5 bg-white hover:bg-neutral-50 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -342,7 +317,6 @@ const faqSchema = {
                     </div>
                 </div>
 
-                <!-- Fråga 2 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 2 ? active = null : active = 2"
                         class="w-full flex justify-between items-center p-5 bg-white hover:bg-neutral-50 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -368,7 +342,6 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- Sektion 5: Avslutande CTA -->
     <section class="section-standard bg-brand-earth-light text-center">
         <div class="container-base max-w-4xl">
             <div class="max-w-3xl mx-auto mb-8">
@@ -382,9 +355,7 @@ const faqSchema = {
                 </a>
             </div>
             
-            <!-- Praktisk Info Row -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-10 mt-6 border-t border-brand-earth-dark/10">
-                <!-- Platser -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 mr-3">
@@ -401,7 +372,6 @@ const faqSchema = {
                     <a href="/kontakt/#mottagningar" class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Se alla mottagningar &rarr;</a>
                 </div>
 
-                <!-- Presentkort -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">
@@ -415,7 +385,6 @@ const faqSchema = {
                     <a href="/presentkort/" class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Läs mer &rarr;</a>
                 </div>
 
-                <!-- Kontakt -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -438,6 +407,5 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- FAQ Schema.org JSON-LD -->
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 </BaseLayout>

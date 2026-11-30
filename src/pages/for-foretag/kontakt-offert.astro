@@ -6,7 +6,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 
-// Images
 import heroImage from '../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 import { siteConfig } from '../../data/site.ts';
 
@@ -20,23 +19,19 @@ if (Astro.request.method === "POST") {
       return Astro.redirect('/for-foretag/kontakt-offert?skickat=1', 302);
     }
 
-    // Get env vars with fallback for Cloudflare runtime
     let botToken = import.meta.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || (Astro.locals as any).runtime?.env?.TELEGRAM_BOT_TOKEN;
     const chatId = import.meta.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_CHAT_ID || (Astro.locals as any).runtime?.env?.TELEGRAM_CHAT_ID;
     
-    // Clean token (remove 'bot' prefix if user accidentally included it, remove quotes/spaces)
+    // Tolerates a token pasted with quotes or with the URL's 'bot' prefix.
     if (botToken) {
       botToken = botToken.trim().replace(/^['"]|['"]$/g, '').replace(/^bot/i, '');
     }
 
-    // Helper to escape HTML special chars for Telegram HTML parse mode
     const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    // Timestamp
     const now = new Date();
     const timestamp = now.toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-    // Clinic slug → display name
     const clinicMap: Record<string, string> = {
       'gnesta': 'Gnesta',
       'nykoping': 'Nyköping',
@@ -117,7 +112,7 @@ if (Astro.request.method === "POST") {
       text += `💬 <b>Meddelande</b>\n${esc(message)}`;
     }
 
-    // Telegram HTML mode limit is 4096. Truncate to 4000 to be safe.
+    // Telegram rejects messages over 4096 characters.
     if (text.length > 4000) {
       text = text.substring(0, 4000) + '... [Klippt]';
     }
@@ -147,7 +142,6 @@ if (Astro.request.method === "POST") {
 
 <BaseLayout title="Begär Offert för Företagsfriskvård | Skräddarsydda Lösningar | Medidraken"
   description="Begär offert för företagsfriskvård, events eller samarbeten i Nyköping. Vi skräddarsyr lösningar utifrån era behov och mål.">
-    <!-- Sektion 1: Hero -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.standard} priority src={heroImage} alt="Begär Offert för Företagsfriskvård" class="hero-bg-image opacity-80" />
@@ -171,7 +165,6 @@ if (Astro.request.method === "POST") {
         </div>
     </section>
 
-    <!-- Formulärsektion -->
     <section class="pb-20 pt-16 lg:pb-28 lg:pt-20 bg-brand-earth-lightest relative overflow-hidden">
         <div class="container-base max-w-4xl">
             <div class="contact-form-wrapper bg-white shadow-xl shadow-brand-earth/5 p-8 sm:p-10 rounded-2xl border border-brand-earth-light/30">
@@ -241,10 +234,9 @@ if (Astro.request.method === "POST") {
                         }
                     }">
                     
-                    <!-- Honeypot -->
+                    {/* Honeypot: bots fill this hidden field, people do not */}
                     <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
 
-                    <!-- Kontaktuppgifter -->
                     <div class="space-y-5">
                         <h3 class="text-xl font-bold text-brand-earth-dark flex items-center">
                             <Icon name="user" class="w-6 h-6 mr-3 text-brand-accent-dark" />
@@ -277,7 +269,6 @@ if (Astro.request.method === "POST") {
                         </div>
                     </div>
 
-                    <!-- Tjänster -->
                     <div class="space-y-5 border-t border-brand-earth-light/30 pt-8">
                         <h3 class="text-xl font-bold text-brand-earth-dark flex items-center">
                             <Icon name="check-circle" class="w-6 h-6 mr-3 text-brand-accent-dark" />
@@ -286,7 +277,6 @@ if (Astro.request.method === "POST") {
                         <p class="text-sm text-neutral-600 mb-4">Välj en eller flera kategorier.</p>
                         
                         <div class="grid grid-cols-1 gap-6">
-                            <!-- Friskvård för Personal -->
                             <div class="bg-brand-sky-light/5 p-5 rounded-xl border border-brand-sky/10 transition-all hover:border-brand-sky/30">
                                 <label class="flex items-start cursor-pointer group">
                                     <input type="checkbox" name="services[]" value="Friskvård på Arbetsplatsen" x-model="selectedServices" class="mt-1 w-5 h-5 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky focus:ring-2">
@@ -308,7 +298,6 @@ if (Astro.request.method === "POST") {
                                 </div>
                             </div>
 
-                            <!-- Event & Aktivitet -->
                             <div class="bg-brand-sky-light/5 p-5 rounded-xl border border-brand-sky/10 transition-all hover:border-brand-sky/30">
                                 <label class="flex items-start cursor-pointer group">
                                     <input type="checkbox" name="services[]" value="Event & Aktivitet" x-model="selectedServices" class="mt-1 w-5 h-5 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky focus:ring-2">
@@ -330,7 +319,6 @@ if (Astro.request.method === "POST") {
                                 </div>
                             </div>
 
-                            <!-- Samarbeten (Dynamic) -->
                             <div class="bg-brand-sky-light/5 p-5 rounded-xl border border-brand-sky/10 transition-all hover:border-brand-sky/30">
                                 <label class="flex items-start cursor-pointer group">
                                     <input type="checkbox" name="services[]" value="Samarbeten" x-model="selectedServices" class="mt-1 w-5 h-5 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky focus:ring-2">
@@ -356,7 +344,6 @@ if (Astro.request.method === "POST") {
                                 </div>
                             </div>
 
-                            <!-- Specialförfrågan (Dynamic) -->
                             <div class="bg-brand-sky-light/5 p-5 rounded-xl border border-brand-sky/10 transition-all hover:border-brand-sky/30">
                                 <label class="flex items-start cursor-pointer group">
                                     <input type="checkbox" name="services[]" value="Specialförfrågan" x-model="selectedServices" class="mt-1 w-5 h-5 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky focus:ring-2">
@@ -373,7 +360,6 @@ if (Astro.request.method === "POST") {
                         </div>
                     </div>
 
-                    <!-- Deltaljer & Ort -->
                     <div class="space-y-5 border-t border-brand-earth-light/30 pt-8">
                         <h3 class="text-xl font-bold text-brand-earth-dark flex items-center">
                             <Icon name="calendar" class="w-6 h-6 mr-3 text-brand-accent-dark" />
@@ -420,7 +406,6 @@ if (Astro.request.method === "POST") {
                             </div>
                         </div>
 
-                        <!-- Plats för Genomförande -->
                         <div class="mt-6">
                             <label class="block text-sm font-medium text-neutral-700 mb-2">Plats för Genomförande <span class="text-red-500">*</span></label>
                             
@@ -462,7 +447,6 @@ if (Astro.request.method === "POST") {
                                 </label>
                             </div>
 
-                            <!-- Adressfält (Hos er) -->
                             <div x-show="locationType === 'hos_er'" x-cloak class="mt-4 bg-brand-accent/5 p-5 rounded-xl border border-brand-accent/20" x-transition>
                                 <label for="address" class="block text-sm font-medium text-brand-earth-dark mb-1">C/O eller Adress (vid behov)</label>
                                 <input type="text" id="address" name="address" x-model="address"
@@ -470,7 +454,6 @@ if (Astro.request.method === "POST") {
                                 <p class="text-xs text-neutral-500 mt-2">Fyll i om ni önskar en offert för tjänster som levereras hos er, för att vi ska kunna beräkna eventuella resekostnader.</p>
                             </div>
 
-                            <!-- Välj mottagning (Hos oss) -->
                             <div x-show="locationType === 'hos_oss'" x-cloak class="mt-4 bg-brand-accent/5 p-5 rounded-xl border border-brand-accent/20" x-transition>
                                 <label for="clinic" class="block text-sm font-medium text-brand-earth-dark mb-1">Välj mottagning</label>
                                 <select id="clinic" name="clinic" x-model="clinic"
@@ -481,7 +464,6 @@ if (Astro.request.method === "POST") {
                                     <option value="oxelosund">Oxelösund</option>
                                 </select>
 
-                                <!-- Dynamisk adressvisning -->
                                 <div x-show="clinic === 'gnesta'" x-cloak
                                     class="mt-2 text-sm text-neutral-600 flex items-start bg-brand-earth-lightest/50 p-2.5 rounded border border-brand-earth-light/20"
                                     x-transition>
@@ -525,7 +507,6 @@ if (Astro.request.method === "POST") {
                         </div>
                     </div>
 
-                    <!-- Meddelande -->
                     <div class="space-y-4 border-t border-brand-earth-light/30 pt-8">
                         <div>
                             <label for="message" class="block text-sm font-medium text-neutral-700 mb-1">Ditt Meddelande <span class="text-red-500">*</span></label>
@@ -545,7 +526,6 @@ if (Astro.request.method === "POST") {
         </div>
     </section>
 
-    <!-- Sektion: Mottagningar (Hitta till oss) -->
     <section class="section-standard bg-neutral-50 scroll-mt-20" id="mottagningar">
         <div class="container-base">
 
@@ -561,7 +541,6 @@ if (Astro.request.method === "POST") {
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
 
-                <!-- Nyköping -->
                 <div
                     class="bg-white rounded-xl shadow-lg shadow-brand-earth/5 overflow-hidden flex flex-col border border-brand-earth-light/20">
                     <div class="p-6 bg-brand-accent/10 border-b border-brand-accent/20">
@@ -597,7 +576,6 @@ if (Astro.request.method === "POST") {
                     </div>
                 </div>
 
-                <!-- Gnesta -->
                 <div
                     class="bg-white rounded-xl shadow-lg shadow-brand-earth/5 overflow-hidden flex flex-col border border-brand-earth-light/20">
                     <div class="p-6 bg-brand-accent/10 border-b border-brand-accent/20">
@@ -632,7 +610,6 @@ if (Astro.request.method === "POST") {
                     </div>
                 </div>
 
-                <!-- Oxelösund -->
                 <div
                     class="bg-white rounded-xl shadow-lg shadow-brand-earth/5 overflow-hidden flex flex-col border border-brand-earth-light/20">
                     <div class="p-6 bg-brand-accent/10 border-b border-brand-accent/20">

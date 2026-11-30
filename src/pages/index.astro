@@ -4,7 +4,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { imageQuality } from '../data/image-quality.ts';
 import Icon from '../components/Icon.astro';
 
-// Use Astro's standard image mapping from src/assets
 import heroImage from
 '../assets/images/taichi_people_in_a_circle_practicing_dark_silhuets_their_backs_towards_camera_clear_blue_sky.jpg';
 import qigongImage from
@@ -25,7 +24,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
 ---
 <BaseLayout title="Startsida" description="Akupunktur, Medicinsk Kinesisk Massage, Medicinsk Qigong och Tai Chi i Nyköping, Gnesta och Oxelösund. Medidraken – för din hälsa och vitalitet.">
     <link slot="head" rel="preload" as="image" href={hero.src} fetchpriority="high" />
-    <!-- Sektion 1: Hero – Vi Börjar med Dig -->
     <section class="hero-section">
         <div class="hero-background">
             <img src={hero.src} {...hero.attributes} alt="Harmoni och balans med Tai Chi i ett vackert naturlandskap."
@@ -61,7 +59,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
         </div>
     </section>
 
-    <!-- Sektion 2: Vår Filosofi i Praktiken -->
     <section class="bg-brand-earth-lightest section-standard">
         <div class="container-base">
             <div class="text-center">
@@ -69,7 +66,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
             </div>
             <div class="feature-grid">
 
-                <!-- Kolumn 1: Helhetssyn -->
                 <div class="content-box">
                     <div
                         class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mx-auto mb-4">
@@ -83,7 +79,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
                         för hela dig.</p>
                 </div>
 
-                <!-- Kolumn 2: Samspel -->
                 <div class="content-box">
                     <div
                         class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mx-auto mb-4">
@@ -96,7 +91,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
                     Många upplever goda resultat inom 3 tillfällen.</p>
                 </div>
 
-                <!-- Kolumn 3: Expertis -->
                 <div class="content-box">
                     <div
                         class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mx-auto mb-4">
@@ -113,7 +107,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
         </div>
     </section>
 
-    <!-- Sektion 3: Upptäck Våra Tjänster -->
     <section class="bg-neutral-50 section-standard">
         <div class="container-base">
             <div class="text-center mb-16">
@@ -122,7 +115,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-                <!-- Kort 1: Medicinsk Qigong -->
                 <div class="service-card bg-brand-accent/20">
                     <Image quality={imageQuality.standard} widths={cardWidths} sizes={cardSizes} src={qigongImage} alt="Grupp som utövar Medicinsk Qigong i naturen" class="card-image" />
                     <div class="card-content">
@@ -136,7 +128,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
                     </div>
                 </div>
 
-                <!-- Kort 2: Tai Chi -->
                 <div class="service-card bg-brand-accent/20">
                     <Image quality={imageQuality.standard} widths={cardWidths} sizes={cardSizes} src={taichiImage} alt="Grupp som utövar Tai Chi för balans och styrka" class="card-image" />
                     <div class="card-content">
@@ -150,7 +141,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
                     </div>
                 </div>
 
-                <!-- Kort 3: Behandlingar -->
                 <div class="service-card bg-brand-accent/20">
                     <Image quality={imageQuality.fineDetail} widths={cardWidths} sizes={cardSizes} src={acuImage} alt="Närbild på akupunkturbehandling" class="card-image" />
                     <div class="card-content">
@@ -163,7 +153,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
                     </div>
                 </div>
 
-                <!-- Kort 4: Företag & Grupper -->
                 <div class="service-card bg-brand-accent/20">
                     <Image quality={imageQuality.standard} widths={cardWidths} sizes={cardSizes} src={corpImage} alt="Företagsevent med fokus på hälsa" class="card-image" />
                     <div class="card-content">
@@ -180,7 +169,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
         </div>
     </section>
 
-    <!-- Sektion 4: Möt Oss (CTA) -->
     <section class="bg-brand-earth-light section-standard">
         <div class="container-base max-w-4xl text-center">
             <h2 class="text-brand-earth">En Personlig Kontakt på Din Ort</h2>
@@ -206,10 +194,8 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
                 </a>
             </div>
 
-            <!-- Trust & Info Row (Discrete boxes with icon containers) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-6 mt-16 border-t border-brand-earth-dark/10">
 
-                <!-- Column 1: Friskvård -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">
@@ -223,7 +209,6 @@ const cardSizes = '(min-width: 1024px) 1600px, 640px';
                     <a href="/friskvardsbidrag/" class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Läs mer &rarr;</a>
                 </div>
 
-                <!-- Column 2: Presentkort -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">

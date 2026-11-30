@@ -2,7 +2,7 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   class="{{ class | default('') }}"
+  
    viewBox="0 0 13.808103 10.120813"
    version="1.1"
    id="svg1"

@@ -61,7 +61,6 @@ import logoImage from '../assets/images/medidraken-logo_white_background.png';
                 </ul>
             </nav>
 
-            {/* Mobile Menu Toggle (Requires AlpineJS on the page) */}
             <div class="absolute right-0 nav-md:hidden flex items-center">
                 <button 
                     @click="mobileMenuOpen = !mobileMenuOpen; activeMenu = null; activeSubMenu = null" 
@@ -80,7 +79,6 @@ import logoImage from '../assets/images/medidraken-logo_white_background.png';
         </div>
     </div>
 
-    {/* Mobile Menu Container */}
     <div id="mobile-menu" class="nav-md:hidden border-t border-neutral-200 bg-white max-h-[calc(100vh-5rem)] overflow-y-auto" x-show="mobileMenuOpen" style="display: none;">
         <nav class="px-4 pt-2 pb-6 space-y-1">
             {primaryMenu.items.map((item, index) => (

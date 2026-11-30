@@ -9,19 +9,16 @@ import taichiTraningImage from '../../assets/images/taichi_in_a_circle_instructo
 import qigongTrainingImage from '../../assets/images/qigong_johannes_instructing_group.jpg';
 import instruktorBg from '../../assets/images/hero_instruktor6.png';
 
-import { coursesQigong, coursesTaiChi } from '../../data/courses.ts';
+import { coursesQigong, coursesTaiChi, coursesNotEnded } from '../../data/courses.ts';
 
-const today = new Date(new Date().setHours(0, 0, 0, 0));
-const activeQigong = coursesQigong.filter(c => new Date(c.lastDate) >= today);
-const activeTaiChi = coursesTaiChi.filter(c => new Date(c.lastDate) >= today);
+const activeQigong = coursesNotEnded(coursesQigong);
+const activeTaiChi = coursesNotEnded(coursesTaiChi);
 const hasAny = activeQigong.length > 0 || activeTaiChi.length > 0;
 ---
 
 <BaseLayout title="Kurser i Nyköping – Medicinsk Qigong, Tai Chi & Instruktörsutbildning | Medidraken"
   description="Hitta kurser i Medicinsk Qigong och Tai Chi samt instruktörsutbildningar i Nyköping och Gnesta. Hitta balans, fokus och rörlighet med oss.">
-    <!-- Split Screen Design för Tai Chi & Qigong (50/50 på desktop) -->
     <div class="flex flex-col md:flex-row min-h-[60vh] md:min-h-[65vh] w-full">
-        <!-- Kolumn 1: Tai Chi -->
         <div class="relative w-full md:w-1/2 flex flex-col justify-center items-center text-center p-6 md:p-8 group min-h-[45vh] md:min-h-full overflow-hidden">
             <div class="absolute inset-0 z-0">
                 <Image quality={imageQuality.standard} src={taichiTraningImage} alt="Tai Chi" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -53,7 +50,6 @@ const hasAny = activeQigong.length > 0 || activeTaiChi.length > 0;
             </div>
         </div>
 
-        <!-- Kolumn 2: Qigong -->
         <div class="relative w-full md:w-1/2 flex flex-col justify-center items-center text-center p-6 md:p-8 group min-h-[45vh] md:min-h-full overflow-hidden border-t-2 md:border-t-0 md:border-l-2 border-brand-earth-dark/40">
             <div class="absolute inset-0 z-0">
                 <Image quality={imageQuality.standard} src={qigongTrainingImage} alt="Medicinsk Qigong" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -86,9 +82,6 @@ const hasAny = activeQigong.length > 0 || activeTaiChi.length > 0;
         </div>
     </div>
 
-    <!-- ======================================= -->
-    <!-- Sektion: Kommande Kurser (Schema)       -->
-    <!-- ======================================= -->
     <section id="schema" class="border-t-2 border-brand-earth-dark/40 bg-brand-earth-lightest/60 py-16 md:py-20">
         <div class="container mx-auto px-4 max-w-6xl">
             <div class="text-center mb-10">
@@ -130,7 +123,6 @@ const hasAny = activeQigong.length > 0 || activeTaiChi.length > 0;
                         )}
                     </div>
 
-                    <!-- Tai Chi panel -->
                     {activeTaiChi.length > 0 && (
                     <div x-show="tab === 'alla' || tab === 'taichi'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="mb-10">
                         <div class="max-w-5xl mx-auto">
@@ -143,7 +135,6 @@ const hasAny = activeQigong.length > 0 || activeTaiChi.length > 0;
                     </div>
                     )}
 
-                    <!-- Qigong panel -->
                     {activeQigong.length > 0 && (
                     <div x-show="tab === 'alla' || tab === 'qigong'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="mb-4">
                         <div class="max-w-5xl mx-auto">
@@ -173,7 +164,6 @@ const hasAny = activeQigong.length > 0 || activeTaiChi.length > 0;
                 </div>
             )}
 
-            <!-- Footer CTA row -->
             <div class="mt-10 pt-8 border-t border-brand-earth-dark/15 flex flex-col sm:flex-row justify-center items-center gap-4 text-base text-neutral-600">
                 <span>Ser du inte din ort eller önskad tid?</span>
                 <a href="/kontakt/#tidsbokning" class="text-brand-sky font-semibold underline underline-offset-4 hover:text-brand-accent transition-colors">Kontakta oss – vi hjälper dig &rarr;</a>
@@ -181,7 +171,6 @@ const hasAny = activeQigong.length > 0 || activeTaiChi.length > 0;
         </div>
     </section>
 
-    <!-- Hela Bredd Sektion: Instruktörsutbildning -->
     <div class="relative w-full flex flex-col justify-center items-center text-center p-6 md:p-8 group min-h-[40vh] md:min-h-[45vh] overflow-hidden border-t-2 border-brand-earth-dark/40">
         <div class="absolute inset-0 z-0">
             <Image quality={imageQuality.standard} src={instruktorBg} alt="Instruktörsutbildning" class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />

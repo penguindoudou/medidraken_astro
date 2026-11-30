@@ -4,16 +4,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 
-// Images
 import placeholder1 from '../../assets/images/taichi_johannes_teaching_circle.jpg';
 import placeholder2 from '../../assets/images/taich_performance_on_red_stage_group_with_black_and_blue_clothing_blue_oxelösunds_hamn_ab_logoandtext_inbackground_blue_background.jpg';
 import heroImage from '../../assets/images/taichi_group_practicing_tai_chi_fan_pubu_in_yangshuo_on_raft_in_river_in_front_of_beautiful_mountains.jpg';
 ---
 
 <BaseLayout title="Aktiviteter till Företagsevent & Kick-off i Nyköping | Medidraken" description="Boka en unik och stärkande aktivitet till er kick-off eller företagsevent i Nyköping. Prova på Qigong och Tai Chi med erfaren instruktör.">
-    <!-- ======================================= -->
-    <!-- Sektion 1: Hero                         -->
-    <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.standard} priority src={heroImage} alt="Harmoniskt & Återhämtande Företagsaktivitet" class="hero-bg-image" />
@@ -37,9 +33,6 @@ import heroImage from '../../assets/images/taichi_group_practicing_tai_chi_fan_p
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 2: Våra Erbjudanden för Event   -->
-    <!-- ======================================= -->
     <section id="tjanster" class="bg-white py-16 md:py-24">
         <div class="container-base max-w-6xl">
             <div class="text-center max-w-3xl mx-auto mb-12">
@@ -50,7 +43,6 @@ import heroImage from '../../assets/images/taichi_group_practicing_tai_chi_fan_p
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-                <!-- Kort 1: Workshop -->
                 <div class="bg-brand-accent/20 rounded-2xl shadow-lg border border-brand-accent/10 flex flex-col group hover:shadow-xl transition-all duration-300">
                     <div class="h-64 overflow-hidden relative rounded-t-2xl">
                         <Image quality={imageQuality.standard} src={placeholder1} alt="Workshop: Introduktion till Stresshantering" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -92,7 +84,6 @@ import heroImage from '../../assets/images/taichi_group_practicing_tai_chi_fan_p
                     </div>
                 </div>
 
-                <!-- Kort 2: Uppvisning & Prova-på -->
                 <div class="bg-brand-accent/20 rounded-2xl shadow-lg border border-brand-accent/10 flex flex-col group hover:shadow-xl transition-all duration-300">
                     <div class="h-64 overflow-hidden relative rounded-t-2xl">
                         <Image quality={imageQuality.standard} src={placeholder2} alt="Uppvisning & Prova-på" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -137,13 +128,9 @@ import heroImage from '../../assets/images/taichi_group_practicing_tai_chi_fan_p
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 3: Praktisk Information (CTA)   -->
-    <!-- ======================================= -->
     <section class="bg-brand-earth-light section-standard text-center">
         <div class="container-base max-w-4xl">
 
-            <!-- Huvud CTA -->
             <div class="max-w-3xl mx-auto mb-16">
                 <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Harmonisk Gemenskap, Nya Perspektiv, Spektakulär Uppvisning, eller Nåt Annat?</h2>
                 <p class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10">
@@ -156,10 +143,8 @@ import heroImage from '../../assets/images/taichi_group_practicing_tai_chi_fan_p
                 </a>
             </div>
 
-            <!-- Trust & Info Row (Discrete boxes with icon containers) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10 max-w-3xl mx-auto">
                 
-                <!-- Column 1: Platser -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -181,7 +166,6 @@ import heroImage from '../../assets/images/taichi_group_practicing_tai_chi_fan_p
                     </div>
                 </div>
 
-                <!-- Column 2: Trygghet -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">

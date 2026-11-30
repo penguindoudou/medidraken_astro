@@ -10,9 +10,7 @@ import halsoresorImage from '../../assets/images/yangshuo_river.png';
 
 <BaseLayout title="Våra Upplevelser - Workshops, Hälsodagar & Resor | Medidraken"
   description="Upptäck våra stärkande upplevelser – från workshops i Qigong och Tai Chi till skräddarsydda hälsodagar och hälsoresor.">
-    <!-- Split Screen Design för Workshops & Hälsodagar (50/50 på desktop) -->
     <div class="flex flex-col md:flex-row min-h-[60vh] md:min-h-[65vh] w-full">
-        <!-- Kolumn 1: Workshops & Gruppaktiviteter -->
         <div class="relative w-full md:w-1/2 flex flex-col justify-center items-center text-center p-6 md:p-8 group min-h-[45vh] md:min-h-full overflow-hidden">
             <div class="absolute inset-0 z-0">
                 <Image quality={imageQuality.standard} src={workshopImage} alt="Workshops & Gruppaktiviteter" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -33,7 +31,6 @@ import halsoresorImage from '../../assets/images/yangshuo_river.png';
             </div>
         </div>
 
-        <!-- Kolumn 2: Skräddarsydda Hälsodagar -->
         <div class="relative w-full md:w-1/2 flex flex-col justify-center items-center text-center p-6 md:p-8 group min-h-[45vh] md:min-h-full overflow-hidden border-t-2 md:border-t-0 md:border-l-2 border-brand-earth-dark/40">
             <div class="absolute inset-0 z-0">
                 <Image quality={imageQuality.standard} src={halsodagarImage} alt="Skräddarsydda Hälsodagar" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -55,7 +52,6 @@ import halsoresorImage from '../../assets/images/yangshuo_river.png';
         </div>
     </div>
 
-    <!-- Hela Bredd Sektion: Hälsoresor -->
     <div class="relative w-full flex flex-col justify-center items-center text-center p-6 md:p-8 group min-h-[40vh] md:min-h-[45vh] overflow-hidden border-t-2 border-brand-earth-dark/40">
         <div class="absolute inset-0 z-0">
             <Image quality={imageQuality.standard} src={halsoresorImage} alt="Hälsoresor till Kina" class="w-full h-full object-cover object-[center_30%] transition-transform duration-700 group-hover:scale-105" />

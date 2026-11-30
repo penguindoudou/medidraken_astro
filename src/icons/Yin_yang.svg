@@ -1,5 +1,5 @@
 <svg 
-  class="{{ class | default('') }}"
+ 
   xmlns="http://www.w3.org/2000/svg" 
   viewBox="-40 -40 80 80">
   

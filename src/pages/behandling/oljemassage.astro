@@ -4,16 +4,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 
-// Images (reusing the tuina image for now, as it fits massage in general)
 import tuina_girlImage from '../../assets/images/tuina_girl_wide2.png';
 import johannes_mao_profileImage from '../../assets/images/johannes_mao_profile.jpg';
 import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg';
 ---
 
 <BaseLayout title="Oljemassage i Nyköping & Gnesta för Djup Avslappning" description="Avkopplande och balanserande kinesisk oljemassage i Nyköping & Gnesta. Minska stress, mjuka upp musklerna och fyll på med ny energi.">
-    <!-- ======================================= -->
-    <!-- Sektion 1: Toppsektion (Hero)           -->
-    <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.fineDetail} priority src={tuina_girlImage} alt="Avslappnande Oljemassage"
@@ -37,9 +33,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 2: Symtom & Tillstånd           -->
-    <!-- ======================================= -->
     <section class="bg-white border-t border-neutral-100">
         <div class="section-standard">
             <div class="container-base">
@@ -52,7 +45,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
 
                 <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.03fr] gap-8 lg:gap-12 items-start max-w-5xl mx-auto">
 
-                    <!-- Left: Nuvarande Tillstånd (Sky path) -->
                     <div class="bg-brand-sky/5 rounded-3xl p-8 border border-brand-sky/10 shadow-sm h-full flex flex-col">
                         <div class="flex items-center mb-8 pb-6 border-b border-brand-sky/20">
                             <div class="h-20 w-20 shrink-0 rounded-full bg-brand-sky/10 flex items-center justify-center mr-6">
@@ -97,7 +89,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </div>
                     </div>
 
-                    <!-- Right: Fördelar & Resultat (Accent path) -->
                     <div class="bg-brand-accent/10 rounded-3xl p-8 border border-brand-accent/25 shadow-sm h-full flex flex-col">
                         <div class="flex items-center mb-8 pb-6 border-b border-brand-accent/30">
                             <div class="h-20 w-20 shrink-0 rounded-full bg-brand-accent/10 flex items-center justify-center mr-6">
@@ -139,9 +130,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 3: Hur Fungerar Det?            -->
-    <!-- ======================================= -->
     <section class="section-standard bg-brand-earth-lightest border-t border-neutral-100">
         <div class="container-base max-w-5xl">
             <div class="text-center mb-10 md:mb-14">
@@ -154,7 +142,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
             <div class="relative">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 relative z-10">
 
-                    <!-- Step 1 -->
                     <div class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-transform hover:-translate-y-1">
                         <div class="h-16 w-16 rounded-full bg-brand-earth/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5">
                             <Icon name="holistic_qi_human" class="h-14 w-14 text-brand-earth" />
@@ -165,7 +152,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </p>
                     </div>
 
-                    <!-- Step 2 -->
                     <div class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-md transform md:-translate-y-6 transition-transform hover:-translate-y-1 md:hover:-translate-y-7">
                         <div class="h-16 w-16 rounded-full bg-brand-accent/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5">
                             <Icon name="flower" class="h-12 w-12 text-brand-accent-dark" />
@@ -176,7 +162,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </p>
                     </div>
 
-                    <!-- Step 3 -->
                     <div class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-sky/20 shadow-sm transition-transform hover:-translate-y-1">
                         <div class="h-16 w-16 rounded-full bg-brand-sky/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5">
                             <Icon name="Yin_yang" class="h-12 w-12 text-brand-sky-dark" />
@@ -196,9 +181,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 5: Möt Terapeuten               -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white pb-8 border-t border-neutral-100">
         <div class="container-base max-w-4xl text-center">
             <h2 class="text-brand-earth mb-4">Dina Terapeuter</h2>
@@ -208,7 +190,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
             
             <div class="max-w-4xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                <!-- Linnéa -->
                 <article class="team-card flex-row items-start bg-brand-accent/5 border border-brand-earth/10 text-left overflow-hidden shadow-sm">
                     <div class="relative w-36 md:w-48 shrink-0 aspect-[4/5] overflow-hidden">
                         <Image quality={imageQuality.standard} src={linnea_mao_profileImage} alt="Linnéa Mao"
@@ -223,7 +204,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </article>
                 
-                <!-- Johannes -->
                 <article class="team-card flex-row items-start bg-brand-accent/5 border border-brand-earth/10 text-left overflow-hidden shadow-sm">
                     <div class="relative w-36 md:w-48 shrink-0 aspect-[4/5] overflow-hidden">
                         <Image quality={imageQuality.standard} src={johannes_mao_profileImage} alt="Johannes Mao"
@@ -248,13 +228,9 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 6: Praktisk Info & Bokning      -->
-    <!-- ======================================= -->
     <section class="bg-brand-earth-light section-standard text-center">
         <div class="container-base max-w-4xl">
 
-            <!-- Huvud CTA -->
             <div class="max-w-3xl mx-auto mb-16">
                 <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Redo för återhämtande avslappning?</h2>
                 <p class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10">
@@ -266,7 +242,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                 </a>
             </div>
 
-            <!-- Trust Row -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10">
 
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
@@ -315,16 +290,12 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 7: Vanliga Frågor               -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white">
         <div class="container-base max-w-3xl">
             <h2 class="text-brand-earth text-center mb-12">Vanliga Frågor om Oljemassage</h2>
 
             <div class="space-y-4" x-data="{ active: null }">
 
-                <!-- Fråga 1 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 1 ? active = null : active = 1"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -343,7 +314,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </div>
 
-                <!-- Fråga 2 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 2 ? active = null : active = 2"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">

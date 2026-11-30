@@ -4,7 +4,6 @@ import { imageQuality } from '../../../data/image-quality.ts';
 import { Image } from 'astro:assets';
 import Icon from '../../../components/Icon.astro';
 
-// Images
 import heroImage from '../../../assets/images/hero_huvudvark3.png';
 import behandlingImage from '../../../assets/images/tuina_head_woman.png';
 import qigongTrainingImage from '../../../assets/images/qigong_johannes_instructing_group.jpg';
@@ -12,9 +11,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
 
 <BaseLayout title="Behandling vid Huvudvärk, Migränbesvär & Balansproblem i Nyköping & Gnesta | Medidraken"
   description="Lider du av spänningshuvudvärk, migrän eller balansproblem? Upptäck effektiva behandlingar hos Medidraken i Nyköping & Gnesta.">
-    <!-- ======================================= -->
-    <!-- Sektion 1: Hero – Toppsektion           -->
-    <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.standard} priority src={heroImage} alt="Traditionell Kinesisk Medicin för huvudvärk och balansproblem" class="hero-bg-image opacity-80" />
@@ -42,9 +38,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 2: Vilken typ av besvär?        -->
-    <!-- ======================================= -->
     <section id="vilken-typ" class="section-standard bg-brand-earth-lightest">
         <div class="container-base max-w-6xl">
             <div class="text-center mb-10 md:mb-14">
@@ -54,12 +47,9 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                 </p>
             </div>
 
-            <!-- Unified Container for Context & Coherence -->
             <div class="relative">
-                <!-- Visual 3-Cards Journey -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 relative z-10">
 
-                    <!-- Kort 1: Spänningshuvudvärk -->
                     <a href="/symtom/huvudvark/spanningshuvudvark/" class="group relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-all hover:-translate-y-2 hover:shadow-md hover:bg-white hover:border-brand-accent/40 h-full">
                         <div class="h-16 w-16 rounded-full bg-brand-accent/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5 group-hover:bg-brand-accent/20 transition-colors">
                             <Icon name="huvudvark" stroke-width="0.9" class="h-13 w-13 text-brand-accent-dark group-hover:text-brand-accent transition-colors" />
@@ -74,7 +64,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                         </div>
                     </a>
 
-                    <!-- Kort 2: Migrän -->
                     <a href="/symtom/huvudvark/migran/" class="group flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-all hover:-translate-y-2 hover:shadow-md hover:bg-white hover:border-brand-accent/40 h-full transform md:mt-6">
                         <div class="h-16 w-16 rounded-full bg-brand-sky/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5 group-hover:bg-brand-accent/20 transition-colors">
                             <Icon name="lightening" stroke-width="0.9" class="h-14 w-14 text-brand-sky group-hover:text-brand-accent-dark transition-colors" />
@@ -89,7 +78,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                         </div>
                     </a>
 
-                    <!-- Kort 3: Balansproblem -->
                     <a href="/symtom/huvudvark/balansproblem/" class="group relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-all hover:-translate-y-2 hover:shadow-md hover:bg-white hover:border-brand-accent/40 h-full">
                         <div class="h-16 w-16 rounded-full bg-brand-earth/10 flex items-center justify-center mb-6 ring-4 ring-brand-earth/5 group-hover:bg-brand-accent/10 transition-colors">
                             <Icon name="dizzy" stroke-width="1" class="h-13 w-13 text-brand-earth group-hover:text-brand-accent transition-colors" />
@@ -108,9 +96,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 3: Två Vägar               -->
-    <!-- ======================================= -->
     <section class="bg-white section-standard">
         <div class="container-base">
             <div class="text-center mb-16 max-w-4xl mx-auto">
@@ -122,7 +107,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 max-w-6xl mx-auto">
 
-                <!-- Kort 1: Behandling -->
                 <div class="service-card h-full bg-brand-accent/5 border border-brand-accent/20">
                     <div class="relative overflow-hidden group">
                         <Image quality={imageQuality.fineDetail} src={behandlingImage} alt="Massageterapi för huvudvärk och balansproblem"
@@ -145,7 +129,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                     </div>
                 </div>
 
-                <!-- Kort 2: Träning -->
                 <div class="service-card h-full bg-brand-sky/5 border border-brand-sky/20">
                     <div class="relative overflow-hidden group">
                         <Image quality={imageQuality.standard} src={qigongTrainingImage} alt="Medicinsk Qigong träning"
@@ -177,13 +160,9 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 4: Osäker på var du ska börja?  -->
-    <!-- ======================================= -->
     <section class="bg-brand-earth-light section-standard text-center">
         <div class="container-base max-w-4xl">
 
-            <!-- Huvud CTA -->
             <div class="max-w-3xl mx-auto mb-16">
                 <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Har du andra fysiska besvär?</h2>
                 <div class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10 space-y-4">
@@ -201,10 +180,8 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                 </a>
             </div>
 
-            <!-- Trust & Info Row (Discrete boxes with icon containers) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10">
 
-                <!-- Column 1: Praktisk Info -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 mr-3">
@@ -223,7 +200,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                         alla mottagningar &rarr;</a>
                 </div>
 
-                <!-- Column 2: Friskvård -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">
@@ -237,7 +213,6 @@ import qigongTrainingImage from '../../../assets/images/qigong_johannes_instruct
                     <a href="/friskvardsbidrag/" class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Läs mer &rarr;</a>
                 </div>
 
-                <!-- Column 3: Presentkort -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">

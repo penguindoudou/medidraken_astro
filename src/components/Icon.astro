@@ -7,7 +7,6 @@ interface Props {
 
 const { name, class: className, 'stroke-width': strokeWidth } = Astro.props;
 
-// Use Vite's glob import to get all SVGs as raw strings
 const icons = import.meta.glob('../icons/*.svg', { 
   query: '?raw', 
   import: 'default',
@@ -18,31 +17,20 @@ const iconKey = `../icons/${name}.svg`;
 let svgContent = icons[iconKey] as string;
 
 if (svgContent) {
-  // Clean up the SVG for inlining
-  // 1. Remove XML declaration and comments
   svgContent = svgContent.replace(/<\?xml.*?\?>/i, '');
   svgContent = svgContent.replace(/<!--.*?-->/gs, '');
-  
-  // 2. Inject the class into the <svg> tag
+
   if (className) {
-    if (svgContent.includes('<svg')) {
-      svgContent = svgContent.replace('<svg', `<svg class="${className}"`);
-    }
+    svgContent = svgContent.replace('<svg', `<svg class="${className}"`);
   }
 
-  // 3. Handle stroke-width if provided
   if (strokeWidth !== undefined) {
-    // If the SVG already has stroke-width attributes (on <svg> or <path>), replace them all
     if (svgContent.includes('stroke-width=')) {
       svgContent = svgContent.replace(/stroke-width="[^"]*"/g, `stroke-width="${strokeWidth}"`);
-    } else if (svgContent.includes('<svg')) {
-      // Otherwise, inject it into the root <svg> tag
+    } else {
       svgContent = svgContent.replace('<svg', `<svg stroke-width="${strokeWidth}"`);
     }
   }
-  
-  // 4. Remove any existing class placeholders from old WP system
-  svgContent = svgContent.replace(/class="{{.*?}}"/g, '');
 } else {
   console.error(`Icon "${name}" not found at ${iconKey}`);
   svgContent = `<span class="text-red-500 text-xs">Icon ${name} missing</span>`;

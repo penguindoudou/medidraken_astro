@@ -4,7 +4,6 @@ import { imageQuality } from '../../../data/image-quality.ts';
 import { Image } from 'astro:assets';
 import Icon from '../../../components/Icon.astro';
 
-// Images
 import heroImage from '../../../assets/images/ryggvark_hero5.png';
 import tuinaManImage from '../../../assets/images/tuina_man2.png';
 import acupunctureImage from '../../../assets/images/aku_doll6.png';
@@ -43,9 +42,6 @@ const faqSchema = {
 
 <BaseLayout title="Behandling av Akut Ryggskott i Nyköping, Gnesta och Oxelösund | Effektiv Hjälp | Medidraken"
   description="Få snabb och effektiv hjälp vid akut ryggskott och ryggont i Nyköping, Gnesta och Oxelösund. Boka tid hos Medidraken.">
-    <!-- ======================================= -->
-    <!-- Sektion 1: Hero – Toppsektion           -->
-    <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.fineDetail} priority src={heroImage} alt="Akut Ryggskott Behandling" class="hero-bg-image opacity-80" />
@@ -72,9 +68,6 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 2: Våra Rekommenderade Metoder  -->
-    <!-- ======================================= -->
     <section id="behandlingsmetoder" class="bg-white section-standard">
         <div class="container-base">
             <div class="text-center mb-16 max-w-4xl mx-auto">
@@ -94,7 +87,6 @@ const faqSchema = {
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 max-w-6xl mb-10 mx-auto">
 
-                <!-- Kort 1: Medicinsk Kinesisk Massage (TuiNa) -->
                 <div class="service-card h-full bg-brand-accent/5 border border-brand-accent/20">
                     <div class="relative overflow-hidden group">
                         <Image quality={imageQuality.fineDetail} src={tuinaManImage} alt="Medicinsk Kinesisk Massage (TuiNa) för att lösa akuta låsningar"
@@ -117,7 +109,6 @@ const faqSchema = {
                     </div>
                 </div>
 
-                <!-- Kort 2: Akupunktur -->
                 <div class="service-card h-full bg-brand-sky/5 border border-brand-sky/20">
                     <div class="relative overflow-hidden group">
                         <Image quality={imageQuality.standard} src={acupunctureImage} alt="Akupunktur för ryggskott"
@@ -143,13 +134,9 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 3 & 4: CTA och Praktisk Info    -->
-    <!-- ======================================= -->
     <section class="bg-brand-earth-light section-standard text-center">
         <div class="container-base max-w-4xl">
 
-            <!-- Huvud CTA -->
             <div class="max-w-3xl mx-auto mb-16">
                 <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Få Hjälp Med Ditt Ryggskott</h2>
                 <div class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10 space-y-4">
@@ -164,10 +151,8 @@ const faqSchema = {
                 </a>
             </div>
 
-            <!-- Trust & Info Row (Discrete boxes with icon containers) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10">
 
-                <!-- Column 1: Praktisk Info -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 mr-3">
@@ -186,7 +171,6 @@ const faqSchema = {
                         alla mottagningar &rarr;</a>
                 </div>
 
-                <!-- Column 2: Friskvård -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">
@@ -200,7 +184,6 @@ const faqSchema = {
                     <a href="/friskvardsbidrag/" class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Läs mer &rarr;</a>
                 </div>
 
-                <!-- Column 3: Presentkort -->
                 <div class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
                         <div class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">
@@ -217,16 +200,12 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 5: FAQ                          -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white">
         <div class="container-base max-w-3xl">
             <h2 class="text-brand-earth text-center mb-12">Vanliga Frågor om Behandling av Ryggskott</h2>
 
             <div class="space-y-4" x-data="{ active: null }">
 
-                <!-- Fråga 1 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 1 ? active = null : active = 1"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -245,7 +224,6 @@ const faqSchema = {
                     </div>
                 </div>
 
-                <!-- Fråga 2 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 2 ? active = null : active = 2"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -264,7 +242,6 @@ const faqSchema = {
                     </div>
                 </div>
 
-                <!-- Fråga 3 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 3 ? active = null : active = 3"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -287,6 +264,5 @@ const faqSchema = {
         </div>
     </section>
 
-    <!-- FAQ Schema.org JSON-LD -->
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 </BaseLayout>

@@ -3,7 +3,7 @@ import { defineMiddleware } from 'astro:middleware';
 export const onRequest = defineMiddleware((context, next) => {
   const { pathname } = context.url;
 
-  // Skip: already has trailing slash, has a file extension (static assets), or is root
+  // A dot in the path means a file request, such as /favicon.ico.
   if (pathname.endsWith('/') || pathname.includes('.')) {
     return next();
   }

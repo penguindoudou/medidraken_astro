@@ -8,7 +8,6 @@ const footerItems = footerMenu.items.filter((item) => hasArticles || item.link !
 
 const currentYear = new Date().getFullYear();
 
-// Define supported platforms, names, and SVGs
 const allPlatforms = [
   {
     key: 'facebook',
@@ -53,7 +52,6 @@ const activeSocialLinks = allPlatforms
             activeSocialLinks.length > 0 ? "lg:grid-cols-[4fr_3fr_3fr] lg:max-w-7xl" : "lg:max-w-4xl"
         ]}>
             
-            {/* COLUMN 1: Contact Info */}
             <div class="footer-widget-area text-left">
                 <h3 class="footer-heading mb-6">KONTAKTA OSS</h3>
                 <div class="widget_custom_html">
@@ -112,7 +110,6 @@ const activeSocialLinks = allPlatforms
                 </div>
             </div>
 
-            {/* COLUMN 2: Footer Menu Links */}
             <div class="text-left">
                 <h3 class="footer-heading mb-6">LÄNKAR</h3>
                 <nav class="footer-navigation">
@@ -126,7 +123,6 @@ const activeSocialLinks = allPlatforms
                 </nav>
             </div>
             
-            {/* COLUMN 3: Social Media Links */}
             <div class="text-left">
                 {activeSocialLinks.length > 0 && (
                     <>
@@ -156,7 +152,6 @@ const activeSocialLinks = allPlatforms
             
         </div> 
 
-        {/* FOOTER BOTTOM */}
         <div class="footer-bottom border-t border-white/10 mt-12 pt-8">
             <div class="footer-disclaimer mb-6 text-center">
                 <p class="text-neutral-300 text-sm">Våra tjänster fokuserar på friskvård, återhämtning och balans som komplement till traditionell sjukvård. Resultaten är individuella. Läs våra fullständiga <a href="/legal/anvandarvillkor/" class="underline hover:text-white">användarvillkor</a>.</p>

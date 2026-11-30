@@ -6,7 +6,6 @@ import Icon from '../../../components/Icon.astro';
 
 import { siteConfig } from '../../../data/site.ts';
 
-// Images
 import qigong_bamboo15Image from '../../../assets/images/qigong_bamboo16.png';
 import johannes_mao_profileImage from '../../../assets/images/johannes_mao_profile.jpg';
 import maria_morris_profileImage from '../../../assets/images/maria_morris_profile.jpg';
@@ -17,12 +16,8 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
 
 <BaseLayout title="Privatundervisning i Qigong"
   description="Skräddarsydd privatundervisning i Medicinsk Qigong i Nyköping och Gnesta. Anpassa träningen efter dina specifika hälsomål och behov.">
-<!-- ======================================= -->
-<!-- Sektion 1: Hero                         -->
-<!-- ======================================= -->
 <section class="hero-section">
     <div class="hero-background">
-        <!-- Bild: Qigong personlig guidning -->
         <Image quality={imageQuality.standard} priority src={qigong_bamboo15Image}
             alt="Privatundervisning i Medicinsk Qigong - Personlig vägledning" class="hero-bg-image" />
     </div>
@@ -48,9 +43,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 2: Fördelarna med Privatundervisning -->
-<!-- ======================================= -->
 <section class="section-standard bg-white">
     <div class="container-base">
         <div class="text-center mb-12 max-w-3xl mx-auto">
@@ -59,7 +51,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
-            <!-- Feature Box 1: Djupgående Hälsoeffekt -->
             <div class="content-box flex flex-col items-center text-center">
                 <div class="text-brand-accent-dark flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mb-4">
                     <Icon name="heart_pulse" class="h-10 w-10" />
@@ -72,10 +63,8 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </p>
             </div>
 
-            <!-- Feature Box 2: Anpassat tempo -->
             <div class="content-box flex flex-col items-center text-center">
                 <div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mb-4">
-                    <!-- Ikon: Tempo/Gauge -->
                     <svg class="h-10 w-10 text-brand-accent-dark" fill="currentColor" viewBox="0 0 16 16">
                         <path
                             d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z" />
@@ -91,10 +80,8 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </p>
             </div>
 
-            <!-- Feature Box 3: Total Flexibilitet -->
             <div class="content-box flex flex-col items-center text-center">
                 <div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mb-4">
-                    <!-- Ikon: Kalender/Klocka -->
                     <svg class="h-10 w-10 text-brand-accent-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
@@ -113,9 +100,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 3: En pedagogik som lyssnar      -->
-<!-- ======================================= -->
 <section class="section-standard bg-brand-earth-lightest">
     <div class="container-base">
         <div class="max-w-4xl mx-auto">
@@ -123,15 +107,12 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
 
             <div class="bg-brand-accent/10 rounded-xl p-8 md:p-10 shadow-sm border border-neutral-200">
 
-                <!-- 3-Block Narrative Grid -->
                 <div class="space-y-8">
 
-                    <!-- Block 1: Kalibrering efter dagsform (Accent) -->
                     <div
                         class="flex flex-col md:flex-row items-center md:items-start gap-6 p-6 rounded-xl bg-gradient-to-br from-brand-accent/5 to-brand-sky/5 border border-brand-accent/10">
                         <div
                             class="flex-shrink-0 flex items-center justify-center h-14 w-14 rounded-full bg-brand-accent text-white shadow-md">
-                            <!-- Ikon: Tempo/Gauge (Anpassat) -->
                             <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                     d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
@@ -146,12 +127,10 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                         </div>
                     </div>
 
-                    <!-- Block 2: Hälsa på dina villkor (Accent) -->
                     <div
                         class="flex flex-col md:flex-row items-center md:items-start gap-6 p-6 rounded-xl bg-gradient-to-br from-brand-accent/5 to-brand-sky/5 border border-brand-accent/10">
                         <div
                             class="flex-shrink-0 flex items-center justify-center h-14 w-14 rounded-full bg-brand-accent text-white shadow-md">
-                            <!-- Ikon: Sköld/Hälsa -->
                             <Icon name="shield_health" class="h-8 w-8" />
                         </div>
                         <div class="text-center md:text-left">
@@ -163,12 +142,10 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                         </div>
                     </div>
 
-                    <!-- Block 3: Långsiktig röd tråd (Accent) -->
                     <div
                         class="flex flex-col md:flex-row items-center md:items-start gap-6 p-6 rounded-xl bg-gradient-to-br from-brand-accent/5 to-brand-sky/5 border border-brand-accent/10">
                         <div
                             class="flex-shrink-0 flex items-center justify-center h-14 w-14 rounded-full bg-brand-accent text-white shadow-md">
-                            <!-- Ikon: Rutt/Väg (Route) -->
                             <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                     d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
@@ -183,7 +160,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                         </div>
                     </div>
 
-                    <!-- Footer Link -->
                     <div class="text-center pt-8 mt-8 border-t border-neutral-200">
                         <p class="text-neutral-700 italic">
                             Vill du hellre träna i gemenskap med andra?
@@ -200,16 +176,11 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 4: Privatundervisning      -->
-<!-- ======================================= -->
 <section class="section-standard bg-white overflow-hidden">
     <div class="container-base">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         
-            <!-- Bild -->
             <div class="relative order-2 lg:order-1">
-                <!-- Dekorativ ram/skugga -->
                 <div class="absolute inset-0 bg-brand-accent transform -translate-x-3 translate-y-3 rounded-lg opacity-20"></div>
                 <div class="relative rounded-lg overflow-hidden bg-brand-accent shadow-xl">
                     <Image quality={imageQuality.standard} src={qigong_johannes_instructing_groupImage}
@@ -218,7 +189,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </div>
             </div>
 
-            <!-- Text -->
             <div class="order-1 lg:order-2">
                 <h2 class="text-brand-earth mb-6">Lätt att Börja – Kraftfulla Resultat</h2>
                 <p class="mb-6">
@@ -266,7 +236,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                     </p>
                 </div>
 
-                <!-- Team Link with Thumbnails -->
                 <div class="flex items-center gap-4">
                     <div class="flex -space-x-3">
                         <Image quality={imageQuality.standard} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
@@ -285,16 +254,12 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 4: Kom igång i 3 Steg           -->
-<!-- ======================================= -->
 <section class="section-standard bg-brand-earth-lightest/30">
     <div class="container-base">
         <h2 class="text-brand-earth text-center mb-12">Vägen till ditt först pass</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
-            <!-- Steg 1: Kontakta Oss -->
             <div
                 class="bg-gradient-to-br from-brand-sky/5 to-brand-accent/5 p-8 rounded-xl shadow-sm border-2 border-brand-sky/20 flex flex-col items-center text-center">
                 <div
@@ -309,7 +274,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </p>
             </div>
 
-            <!-- Steg 2: Personlig Konsultation -->
             <div
                 class="bg-gradient-to-br from-brand-sky/5 to-brand-accent/5 p-8 rounded-xl shadow-sm border-2 border-brand-sky/20 flex flex-col items-center text-center">
                 <div
@@ -323,7 +287,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </p>
             </div>
 
-            <!-- Steg 3: Flexibel Tidsbokning -->
             <div
                 class="bg-gradient-to-br from-brand-sky/5 to-brand-accent/5 p-8 rounded-xl shadow-sm border-2 border-brand-sky/20 flex flex-col items-center text-center">
                 <div
@@ -341,12 +304,8 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 5: Anmälan & Praktisk Info -->
-<!-- ======================================= -->
 <section class="bg-brand-earth-light section-standard text-center" id="boka">
     <div class="container-base max-w-4xl">
-        <!-- Huvud CTA -->
         <div class="max-w-3xl mx-auto mb-16">
             <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Redo att ta nästa steg?</h2>
             <p class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10">
@@ -362,16 +321,13 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
             </a>
 
             <p class="text-brand-earth-dark mb-0 italic">
-                {/* {%set tel = get_contact_detail('tel')%} */}
                 Har du specifika frågor innan du kontaktar oss? Ring oss gärna på <a href={`tel:${siteConfig.phones.johannes.clean}`}
                     class="text-brand-sky underline hover:text-brand-sky-dark">{siteConfig.phones.johannes.display}</a>.
             </p>
         </div>
 
-        <!-- Trust & Info Row (Discrete boxes with icon containers) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10">
 
-            <!-- Column 1: Platser -->
             <div
                 class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                 <div class="flex items-center mb-4">
@@ -396,7 +352,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 <a href="/kontakt/#mottagningar" class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Se alla adresser &rarr;</a>
             </div>
 
-            <!-- Column 2: Friskvård -->
             <div
                 class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                 <div class="flex items-center mb-4">
@@ -413,7 +368,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                     mer här &rarr;</a>
             </div>
 
-            <!-- Column 3: Presentkort -->
             <div
                 class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                 <div class="flex items-center mb-4">
@@ -434,9 +388,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 6: Vanliga frågor (FAQ)         -->
-<!-- ======================================= -->
 <section id="faq" class="section-standard bg-white">
     <div class="container-base max-w-3xl" x-data="{ active: null }">
         <div class="text-center mb-12">
@@ -445,7 +396,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
 
         <div class="space-y-4">
 
-            <!-- Fråga 1 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 1 ? active = null : active = 1"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -466,7 +416,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </div>
             </div>
 
-            <!-- Fråga 2 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 2 ? active = null : active = 2"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -486,7 +435,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </div>
             </div>
 
-            <!-- Fråga 3 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 3 ? active = null : active = 3"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -506,7 +454,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </div>
             </div>
 
-            <!-- Fråga 4 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 4 ? active = null : active = 4"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -524,7 +471,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </div>
             </div>
 
-            <!-- Fråga 5 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 5 ? active = null : active = 5"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -542,7 +488,6 @@ import qigong_johannes_instructing_groupImage from '../../../assets/images/qigon
                 </div>
             </div>
 
-            <!-- Fråga 6 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 6 ? active = null : active = 6"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">

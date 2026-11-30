@@ -6,32 +6,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { imageQuality } from '../data/image-quality.ts';
 import Icon from '../components/Icon.astro';
 
-// Images
 import johannesImage from '../assets/images/johannes_mao_profile.jpg';
 import linneaImage from '../assets/images/linnea_mao_profile.jpg';
 import heroImage from '../assets/images/Tai-Chi kurs 2.jpg';
 import { siteConfig } from '../data/site.ts';
-import { coursesTaiChi, coursesQigong } from '../data/courses.ts';
+import { coursesTaiChi, coursesQigong, coursesNotEnded } from '../data/courses.ts';
 
-// ─── AVAILABILITY NOTICE ─────────────────────────────────────────────────────
-// Set `active: true` and `returnDate` to show a "not reachable by phone" notice.
-// The notice disappears automatically once returnDate has passed.
-// Set `active: false` to hide it regardless of date.
+// Shows a "not reachable by phone" notice until returnDate passes.
 const availabilityNotice = {
   active: true,
-  returnDate: new Date('2026-07-15T11:00:00+02:00'), // When they're back
+  returnDate: new Date('2026-07-15T11:00:00+02:00'),
 };
 const showAvailabilityNotice =
   availabilityNotice.active && new Date() < availabilityNotice.returnDate;
-// ─────────────────────────────────────────────────────────────────────────────
 
-// Helpers for prefilling next upcoming helgkurs
-const today = new Date().setHours(0, 0, 0, 0);
-const nextTaiChi = coursesTaiChi.find(c => new Date(c.lastDate).getTime() >= today);
-const nextQigong = coursesQigong.find(c => new Date(c.lastDate).getTime() >= today);
+const nextTaiChi = coursesNotEnded(coursesTaiChi)[0];
+const nextQigong = coursesNotEnded(coursesQigong)[0];
 
 const symptomsMap: Record<string, string> = {
-  // Categories
   'rygg-landrygg': 'Rygg & Ländrygg',
   'nacke-axlar-skuldror': 'Nacke, Axlar & Skuldror',
   'huvudvark': 'Huvudvärk & Balansproblem',
@@ -39,8 +31,6 @@ const symptomsMap: Record<string, string> = {
   'somnproblem': 'Sömnbesvär',
   'utbrandhet-trotthet': 'Utbrändhet & Trötthet',
   'ofta-forkyld': 'Ofta Förkyld',
-  
-  // Specific
   'akut-ryggont': 'Rygg: Akut Ryggskott',
   'ischias': 'Rygg: Ischiasbesvär & Smärta som strålar i benet',
   'langvarig-vark-stelhet-landrygg': 'Rygg: Långvarig värk & Stelhet i ländryggen',
@@ -84,30 +74,25 @@ if (Astro.request.method === "POST") {
       return Astro.redirect('/kontakt?skickat=1', 302);
     }
 
-    // Get env vars with fallback for Cloudflare runtime
     let botToken = import.meta.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || (Astro.locals as any).runtime?.env?.TELEGRAM_BOT_TOKEN;
     const chatId = import.meta.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_CHAT_ID || (Astro.locals as any).runtime?.env?.TELEGRAM_CHAT_ID;
     
-    // Clean token (remove 'bot' prefix if user accidentally included it, remove quotes/spaces)
+    // Tolerates a token pasted with quotes or with the URL's 'bot' prefix.
     if (botToken) {
       botToken = botToken.trim().replace(/^['"]|['"]$/g, '').replace(/^bot/i, '');
     }
 
-    // Helper to escape HTML special chars for Telegram HTML parse mode
     const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    // Timestamp
     const now = new Date();
     const timestamp = now.toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-    // Location slug → display name
     const locationMap: Record<string, string> = {
       'gnesta': 'Gnesta',
       'nykoping': 'Nyköping',
       'oxelosund': 'Oxelösund',
     };
 
-    // Course type slug → display name
     const courseTypeMap: Record<string, string> = {
       'helgkurs': 'Helgkurs',
       'veckokurs': 'Veckokurs',
@@ -116,13 +101,11 @@ if (Astro.request.method === "POST") {
       'vet_ej': 'Vet ej / Behöver rådgivning',
     };
 
-    // Behandling type slug → display name
     const behandlingTypeMap: Record<string, string> = {
       'terapeutisk': 'Medicinsk Kinesisk Massage eller Akupunktur',
       'oljemassage': 'Oljemassage',
     };
 
-    // Giftcard type slug → display name
     const giftcardTypeMap: Record<string, string> = {
       'valfritt_belopp': 'Valfritt belopp',
       'specifik_behandling': 'Specifik Behandling',
@@ -156,21 +139,18 @@ if (Astro.request.method === "POST") {
     const interestHealthGoal = data.get("interest_health_goal");
     const interestService = data.get("interest_service");
 
-    // Symptoms
     if (interestSymptom) {
       const rawSymptoms = data.getAll("symptoms");
       const symptomNames = rawSymptoms.map(key => symptomsMap[key as string] || key);
       text += `<b>Symptom/Besvär:</b> ${esc(symptomNames.join(', ') || '–')}\n`;
     }
 
-    // Health Goals
     if (interestHealthGoal) {
       const rawGoals = data.getAll("health_goals");
       const goalNames = rawGoals.map(key => healthGoalsMap[key as string] || key);
       text += `<b>Hälsomål:</b> ${esc(goalNames.join(', ') || '–')}\n`;
     }
 
-    // Specific Service
     if (interestService) {
       const rawSubjects = data.getAll("subject");
       if (rawSubjects.length > 0) {
@@ -236,7 +216,7 @@ if (Astro.request.method === "POST") {
       text += `💬 <b>Meddelande</b>\n${esc(message)}`;
     }
 
-    // Telegram HTML mode limit is 4096. Truncate to 4000 to be safe.
+    // Telegram rejects messages over 4096 characters.
     if (text.length > 4000) {
       text = text.substring(0, 4000) + '... [Klippt]';
     }
@@ -266,7 +246,6 @@ if (Astro.request.method === "POST") {
 
 <BaseLayout title="Kontakt"
   description="Kontakta Medidraken för bokning och frågor. Vi finns i Nyköping, Gnesta och Oxelösund. Varmt välkommen till våra mottagningar.">
-    <!-- Sektion 1: Hero – Kontakta Oss -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.standard} priority src={heroImage} alt="Tai Chi kurs för harmoni och hälsa" class="hero-bg-image opacity-70" />
@@ -294,17 +273,14 @@ if (Astro.request.method === "POST") {
         </div>
     </section>
 
-    <!-- Huvudinnehåll: Tidsbokning & Formulär (Ljus Jord-bakgrund) -->
     <section class="pb-20 lg:pb-28 bg-brand-earth-lightest relative overflow-hidden">
         <div class="container-base space-y-6 lg:space-y-12">
 
-            <!-- Rad 2: Tillgänglighet och Tidsbokning (Flyttad upp) -->
             <div id="tidsbokning"
                 class="scroll-mt-20 text-center max-w-5xl mx-auto py-8 lg:py-10 border-y border-brand-earth-light/20">
                 <h2 class="text-3xl text-brand-earth-dark font-semibold mb-10">Tillgänglighet och Tidsbokning</h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <!-- Tidsbokning -->
                     <div
                         class="flex flex-col items-center p-6 bg-white rounded-xl shadow-sm border border-brand-earth-light/20">
                         <div
@@ -318,7 +294,6 @@ if (Astro.request.method === "POST") {
                         </p>
                     </div>
 
-                    <!-- Vanliga tider -->
                     <div
                         class="flex flex-col items-center p-6 bg-white rounded-xl shadow-sm border border-brand-earth-light/20">
                         <div
@@ -332,7 +307,6 @@ if (Astro.request.method === "POST") {
                         </p>
                     </div>
 
-                    <!-- Kontakta oss -->
                     <div
                         class="flex flex-col items-center p-6 bg-white rounded-xl shadow-sm border border-brand-earth-light/20">
                         <div
@@ -347,9 +321,7 @@ if (Astro.request.method === "POST") {
                 </div>
             </div>
 
-            <!-- Rad 3: Formulär & Kontaktinfo -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-                <!-- Vänster: Formulär -->
                 <div
                     class="contact-form-wrapper bg-white shadow-xl shadow-brand-earth/5 p-8 sm:p-10 rounded-2xl border border-brand-earth-light/30">
                     <h3 class="text-2xl text-brand-earth mb-6 font-semibold">Skicka ett Meddelande</h3>
@@ -370,8 +342,6 @@ if (Astro.request.method === "POST") {
                                     Något gick fel när meddelandet skulle skickas. Vänligen försök igen eller kontakta oss via telefon eller e-post.
                                 </div>
                             )}
-                            <!-- NOTERA TILL UTVECKLARE: Här kan du klistra in din Fluent Forms shortcode typ [fluentform id="1"].
-                            Nedan är en välbyggd mockup på hur formuläret ska se ut enligt instruktionerna. -->
                             <form action="/kontakt" method="POST" class="space-y-5"
                                 @submit="if (!validateForm()) $event.preventDefault()"
                                 x-data="{ 
@@ -529,7 +499,6 @@ if (Astro.request.method === "POST") {
                                                 urlDate = null;
                                                 urlTime = null;
                                             }
-                                            // Reset sub-type selects when primary subject list changes
                                             if (!value.includes('taichi')) this.taichiCourseTypes = [];
                                             if (!value.includes('qigong')) this.qigongCourseTypes = [];
                                             if (!value.includes('behandling')) this.behandlingType = [];
@@ -621,10 +590,9 @@ if (Astro.request.method === "POST") {
                                 }"
                             >
 
-                    <!-- Honeypot -->
+                    {/* Honeypot: bots fill this hidden field, people do not */}
                     <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
 
-                    {/* Data for Alpine.js */}
                     <script id="nextTaiChiData" type="application/json" set:html={JSON.stringify(nextTaiChi || null)} />
                     <script id="nextQigongData" type="application/json" set:html={JSON.stringify(nextQigong || null)} />
 
@@ -650,7 +618,6 @@ if (Astro.request.method === "POST") {
                             </div>
                         </div>
 
-                        <!-- Önskad Ort (Valfritt) -->
                         <div>
                             <label class="block text-sm font-medium text-neutral-700 mb-2">Önskad ort <span class="text-xs font-normal text-neutral-500 ml-1">(valfri, välj en eller flera)</span></label>
                             <div class="grid grid-cols-3 gap-3">
@@ -670,7 +637,6 @@ if (Astro.request.method === "POST") {
                                 </template>
                             </div>
 
-                            <!-- Dynamisk adressvisning -->
                             <div x-show="locations.includes('gnesta')" x-cloak
                                 class="mt-2 text-sm text-neutral-600 flex items-start bg-brand-earth-lightest/50 p-2.5 rounded border border-brand-earth-light/20"
                                 x-transition>
@@ -712,7 +678,6 @@ if (Astro.request.method === "POST") {
                             </div>
                         </div>
 
-                        <!-- Friskvårdsbidrag Checkbox -->
                         <div class="mt-4">
                             <label class="flex items-start space-x-3 p-4 bg-brand-sky-light/10 border border-brand-sky/20 rounded-lg cursor-pointer hover:bg-brand-sky-light/20 transition-all">
                                 <input type="checkbox" name="use_friskvardsbidrag" x-model="useFriskvardsbidrag" class="w-5 h-5 shrink-0 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky mt-0.5">
@@ -731,13 +696,11 @@ if (Astro.request.method === "POST") {
                             </div>
                         </div>
 
-                        <!-- Intresseområden (3 Boxar) -->
                         <div class="mt-6 border-t border-brand-earth-light/20 pt-6">
                             <label class="block text-sm font-bold text-brand-earth-dark mb-3">Vad söker du hjälp för? <span class="text-red-500">*</span></label>
                             
                             <div class="space-y-4">
                                 <div>
-                                    <!-- Box 1: Symptom -->
                                 <div role="checkbox" tabindex="0" :aria-checked="hasSymptom ? 'true' : 'false'"
                                     @click="hasSymptom = !hasSymptom"
                                     @keydown.space.prevent="hasSymptom = !hasSymptom"
@@ -758,11 +721,9 @@ if (Astro.request.method === "POST") {
                                 </div>
                                     
                                     <div class="mt-2">
-                                        <!-- Dynamiska val under Symptom -->
                         <div x-show="hasSymptom" x-cloak class="mt-4 space-y-3" x-transition>
                             <label class="block text-sm font-bold text-brand-earth-dark">Välj symptom/besvär <span class="text-red-500">*</span></label>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
-                                <!-- Rygg & Ländrygg -->
                                 <div class="flex flex-col p-3 bg-neutral-50/50 border border-neutral-200 rounded-xl transition-all h-full"
                                      :class="symptomCats.includes('rygg-landrygg') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3.5 cursor-pointer select-none">
@@ -792,7 +753,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Nacke, Axlar & Skuldror -->
                                 <div class="flex flex-col p-3 bg-neutral-50/50 border border-neutral-200 rounded-xl transition-all h-full"
                                      :class="symptomCats.includes('nacke-axlar-skuldror') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3.5 cursor-pointer select-none">
@@ -817,7 +777,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Huvudvärk & Balansproblem -->
                                 <div class="flex flex-col p-3 bg-neutral-50/50 border border-neutral-200 rounded-xl transition-all h-full"
                                      :class="symptomCats.includes('huvudvark') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3.5 cursor-pointer select-none">
@@ -847,7 +806,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Ledvärk, Ledbesvär & Idrottsskador -->
                                 <div class="flex flex-col p-3 bg-neutral-50/50 border border-neutral-200 rounded-xl transition-all h-full"
                                      :class="symptomCats.includes('ledvark-idrottsskador') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3.5 cursor-pointer select-none">
@@ -877,7 +835,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Standalone categories -->
                                 <label class="flex items-start space-x-3 p-3 bg-neutral-50/50 border border-neutral-200 rounded-xl cursor-pointer select-none h-full transition-all"
                                        :class="symptomCats.includes('somnproblem') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'hover:bg-neutral-50'">
                                     <input type="checkbox" name="symptoms" value="somnproblem" x-model="symptomCats"
@@ -902,7 +859,6 @@ if (Astro.request.method === "POST") {
                                 </div>
 
                                 <div>
-                                    <!-- Box 2: Hälsomål -->
                                 <div role="checkbox" tabindex="0" :aria-checked="hasHealthGoal ? 'true' : 'false'"
                                     @click="hasHealthGoal = !hasHealthGoal"
                                     @keydown.space.prevent="hasHealthGoal = !hasHealthGoal"
@@ -923,7 +879,6 @@ if (Astro.request.method === "POST") {
                                 </div>
                                     
                                     <div class="mt-2">
-                                        <!-- Dynamiska val under Hälsomål -->
                         <div x-show="hasHealthGoal" x-cloak class="mt-4 space-y-3" x-transition>
                             <label class="block text-sm font-bold text-brand-earth-dark">Välj hälsomål <span class="text-red-500">*</span></label>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
@@ -963,7 +918,6 @@ if (Astro.request.method === "POST") {
                                 </div>
 
                                 <div>
-                                    <!-- Box 3: Specifik Tjänst -->
                                 <div role="checkbox" tabindex="0" :aria-checked="hasService ? 'true' : 'false'"
                                     @click="hasService = !hasService"
                                     @keydown.space.prevent="hasService = !hasService"
@@ -984,14 +938,12 @@ if (Astro.request.method === "POST") {
                                 </div>
                                     
                                     <div class="mt-2">
-                                        <!-- Checkboxes för Specifik Tjänst (Visas endast om hasService är true) -->
                         <div x-show="hasService" x-cloak class="mt-4 space-y-3"
                             x-transition:enter="transition ease-out duration-300"
                             x-transition:enter-start="opacity-0 -translate-y-2"
                             x-transition:enter-end="opacity-100 translate-y-0">
                             <label class="block text-sm font-bold text-brand-earth-dark mb-1">Ditt Ärende <span class="text-red-500">*</span></label>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
-                                <!-- Tai Chi with inline course-type expansion -->
                                 <div class="flex flex-col rounded-xl border transition-all"
                                      :class="subjects.includes('taichi') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'border-neutral-200 bg-neutral-50/50 hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3 p-3 cursor-pointer select-none">
@@ -999,7 +951,6 @@ if (Astro.request.method === "POST") {
                                             class="w-5 h-5 shrink-0 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky mt-0.5">
                                         <span class="text-sm text-neutral-700 font-medium">Tai Chi</span>
                                     </label>
-                                    <!-- Inline course-type checkboxes for Tai Chi -->
                                     <div x-show="subjects.includes('taichi')" x-cloak x-transition
                                          class="px-3 pb-3 pt-1 border-t border-brand-sky/20 space-y-2">
                                         <p class="text-[11px] font-semibold text-brand-sky-dark uppercase tracking-wider mb-2">Välj kurstyp(er)</p>
@@ -1019,7 +970,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Qigong with inline course-type expansion -->
                                 <div class="flex flex-col rounded-xl border transition-all"
                                      :class="subjects.includes('qigong') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'border-neutral-200 bg-neutral-50/50 hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3 p-3 cursor-pointer select-none">
@@ -1027,7 +977,6 @@ if (Astro.request.method === "POST") {
                                             class="w-5 h-5 shrink-0 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky mt-0.5">
                                         <span class="text-sm text-neutral-700 font-medium">Medicinsk Qigong</span>
                                     </label>
-                                    <!-- Inline course-type checkboxes for Qigong -->
                                     <div x-show="subjects.includes('qigong')" x-cloak x-transition
                                          class="px-3 pb-3 pt-1 border-t border-brand-sky/20 space-y-2">
                                         <p class="text-[11px] font-semibold text-brand-sky-dark uppercase tracking-wider mb-2">Välj kurstyp(er)</p>
@@ -1047,7 +996,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Remaining subjects as simple checkboxes -->
                                 <template x-for="opt in [
                                     {val: 'instruktorskurs', label: 'Instruktörskurs'},
                                     {val: 'workshop', label: 'Workshops & Gruppaktiviteter'},
@@ -1061,7 +1009,6 @@ if (Astro.request.method === "POST") {
                                     </label>
                                 </template>
 
-                                <!-- Hälsoresa with inline travel period expansion -->
                                 <div class="flex flex-col rounded-xl border transition-all"
                                      :class="subjects.includes('halsoresa') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'border-neutral-200 bg-neutral-50/50 hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3 p-3 cursor-pointer select-none">
@@ -1069,18 +1016,15 @@ if (Astro.request.method === "POST") {
                                             class="w-5 h-5 shrink-0 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky mt-0.5">
                                         <span class="text-sm text-neutral-700 font-medium">Hälsoresa till Kina</span>
                                     </label>
-                                    <!-- Inline travel period preferences -->
                                     <div x-show="subjects.includes('halsoresa')" x-cloak x-transition
                                          class="px-3 pb-3 pt-1 border-t border-brand-sky/20 space-y-3">
                                         <p class="text-[11px] font-semibold text-brand-sky-dark uppercase tracking-wider mb-2">Reseperiod (valfritt)</p>
-                                        <!-- Info note -->
                                         <p class="text-xs text-brand-earth-dark flex items-start bg-brand-sky-light/10 p-2.5 rounded-md border border-brand-sky/20">
                                             <svg class="w-4 h-4 mr-2 shrink-0 text-brand-sky-dark mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                             </svg>
                                             <span>Hälsoresorna planeras i samråd med dig och kan anpassas efter dina önskemål. Det är helt naturligt om du inte vet när du vill resa ännu.</span>
                                         </p>
-                                        <!-- Period options -->
                                         <template x-for="period in ['Vår (Maj-Juni)', 'Höst (Oktober-November)', 'Annat datum / Månad', 'Vet ej / Behöver rådgivning']">
                                             <label class="flex items-center space-x-2.5 py-1.5 px-2 rounded-lg cursor-pointer select-none transition-all"
                                                    :class="selectedTravelPeriods.includes(period) ? 'bg-brand-sky/10' : 'hover:bg-brand-sky/5'">
@@ -1088,7 +1032,6 @@ if (Astro.request.method === "POST") {
                                                 <span class="text-xs text-neutral-700 font-medium" x-text="period"></span>
                                             </label>
                                         </template>
-                                        <!-- Custom date input -->
                                         <div x-show="selectedTravelPeriods.includes('Annat datum / Månad')" x-cloak x-transition
                                              class="mt-1 bg-brand-accent/5 p-3 rounded-lg border border-brand-accent/20">
                                             <label for="custom_travel_period_inline" class="block text-xs font-medium text-brand-earth-dark mb-1">Ange önskat datum eller period</label>
@@ -1100,7 +1043,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Övrigt with inline text expansion -->
                                 <div class="flex flex-col rounded-xl border transition-all"
                                      :class="subjects.includes('ovrigt') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'border-neutral-200 bg-neutral-50/50 hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3 p-3 cursor-pointer select-none">
@@ -1108,7 +1050,6 @@ if (Astro.request.method === "POST") {
                                             class="w-5 h-5 shrink-0 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky mt-0.5">
                                         <span class="text-sm text-neutral-700 font-medium">Övrigt</span>
                                     </label>
-                                    <!-- Inline övrigt text field -->
                                     <div x-show="subjects.includes('ovrigt')" x-cloak x-transition
                                          class="px-3 pb-3 pt-1 border-t border-brand-sky/20 space-y-2">
                                         <label for="other_request" class="block text-xs font-semibold text-brand-sky-dark uppercase tracking-wider mb-2">Vad gäller ditt ärende? <span class="text-red-500">*</span></label>
@@ -1120,7 +1061,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Behandling with inline expansion -->
                                 <div class="flex flex-col rounded-xl border transition-all"
                                      :class="subjects.includes('behandling') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'border-neutral-200 bg-neutral-50/50 hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3 p-3 cursor-pointer select-none">
@@ -1128,7 +1068,6 @@ if (Astro.request.method === "POST") {
                                             class="w-5 h-5 shrink-0 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky mt-0.5">
                                         <span class="text-sm text-neutral-700 font-medium">Behandling</span>
                                     </label>
-                                    <!-- Inline behandling type select -->
                                     <div x-show="subjects.includes('behandling')" x-cloak x-transition
                                          class="px-3 pb-3 pt-1 border-t border-brand-sky/20 space-y-3">
                                         <p class="text-[11px] font-semibold text-brand-sky-dark uppercase tracking-wider mb-2">Välj behandlingstyp</p>
@@ -1143,7 +1082,6 @@ if (Astro.request.method === "POST") {
                                                 <span class="text-xs text-neutral-700 font-medium" x-text="opt.label"></span>
                                             </label>
                                         </template>
-                                        <!-- Helper for Terapeutisk -->
                                         <div x-show="behandlingType.includes('terapeutisk')" x-cloak x-transition
                                             class="mt-1 bg-brand-sky-light/20 p-3 rounded-md border border-brand-sky/30">
                                             <p class="text-xs text-brand-earth-dark font-medium flex items-start">
@@ -1156,7 +1094,6 @@ if (Astro.request.method === "POST") {
                                     </div>
                                 </div>
 
-                                <!-- Presentkort with inline expansion -->
                                 <div class="flex flex-col rounded-xl border transition-all"
                                      :class="subjects.includes('presentkort') ? 'border-brand-sky bg-brand-sky-light/10 ring-1 ring-brand-sky' : 'border-neutral-200 bg-neutral-50/50 hover:bg-neutral-50'">
                                     <label class="flex items-start space-x-3 p-3 cursor-pointer select-none">
@@ -1164,7 +1101,6 @@ if (Astro.request.method === "POST") {
                                             class="w-5 h-5 shrink-0 text-brand-sky border-neutral-300 rounded focus:ring-brand-sky mt-0.5">
                                         <span class="text-sm text-neutral-700 font-medium">Presentkort</span>
                                     </label>
-                                    <!-- Inline presentkort fields -->
                                     <div x-show="subjects.includes('presentkort')" x-cloak x-transition
                                          class="px-3 pb-3 pt-1 border-t border-brand-sky/20 space-y-3">
                                         <p class="text-[11px] font-semibold text-brand-sky-dark uppercase tracking-wider mb-2">Välj kurstyp(er)</p>
@@ -1182,7 +1118,6 @@ if (Astro.request.method === "POST") {
                                                 <span class="text-xs text-neutral-700 font-medium" x-text="opt.label"></span>
                                             </label>
                                         </template>
-                                        <!-- Amount field for valfritt_belopp -->
                                         <div x-show="giftcardType === 'valfritt_belopp'" x-cloak x-transition
                                             class="mt-1 bg-brand-sky-light/10 p-3 rounded-lg border border-brand-sky/20">
                                             <label for="amount" class="block text-xs font-medium text-neutral-700 mb-1">Önskat belopp (kr) <span class="text-red-500">*</span></label>
@@ -1191,7 +1126,6 @@ if (Astro.request.method === "POST") {
                                                 class="w-full border-neutral-300 rounded-md shadow-sm focus:border-brand-sky focus:ring focus:ring-brand-sky/20 transition-all p-2.5 border bg-white text-sm"
                                                 placeholder="T.ex. 500" min="1">
                                         </div>
-                                        <!-- Recipient name -->
                                         <div class="mt-1 bg-brand-accent/5 p-3 rounded-lg border border-brand-accent/20">
                                             <label for="recipient_name" class="block text-xs font-medium text-neutral-700 mb-1">Mottagarens namn <span class="text-red-500">*</span></label>
                                             <input type="text" id="recipient_name" name="recipient_name" x-model="recipient"
@@ -1210,14 +1144,12 @@ if (Astro.request.method === "POST") {
                             </div>
                         </div>
 
-                        <!-- Bokningspreferenser (Tid & Dag) -->
                         <div x-show="hasSymptom || hasHealthGoal || subjects.some(s => ['taichi', 'qigong', 'behandling', 'instruktorskurs', 'workshop', 'halsodag'].includes(s))" x-cloak class="mt-8 space-y-6 border-t border-brand-earth-light/20 pt-8" x-transition>
                             <h4 class="text-xl font-bold text-brand-earth-dark flex items-center">
                                 <Icon name="clock" class="w-6 h-6 mr-3 text-brand-accent-dark" />
                                 Tidspreferenser <span class="text-sm font-normal text-neutral-500 ml-2">(valfritt)</span>
                             </h4>
 
-                            <!-- Toggle: Specifikt vs Generellt -->
                             <div class="inline-flex bg-neutral-100/80 p-1 rounded-lg border border-neutral-200 w-full sm:w-auto mt-2 mb-4">
                                 <button type="button" 
                                     @click="useSpecificDate = false"
@@ -1233,7 +1165,6 @@ if (Astro.request.method === "POST") {
                                 </button>
                             </div>
 
-                            <!-- Specifikt Datum & Tid (Visas när toggle är PÅ) -->
                             <div x-show="useSpecificDate" x-cloak class="space-y-4 bg-brand-accent/5 p-5 rounded-xl border border-brand-accent/20" x-transition>
                                 <div class="flex items-center justify-between mb-2">
                                     <label class="block text-sm font-bold text-brand-earth-dark">Önskat datum & tid</label>
@@ -1258,7 +1189,6 @@ if (Astro.request.method === "POST") {
                                 </div>
                             </div>
 
-                            <!-- Veckodagar (Chips) - Visas när toggle är AV -->
                             <div x-show="!useSpecificDate" x-cloak class="space-y-3" x-transition>
                                 <label class="block text-sm font-medium text-neutral-700">Vilka dagar passar dig bäst? <span class="text-xs font-normal text-neutral-500 ml-1">(Välj flera om du vill)</span></label>
                                 <div class="flex flex-wrap gap-2">
@@ -1274,7 +1204,6 @@ if (Astro.request.method === "POST") {
                                 <input type="hidden" name="preferred_days" :value="selectedDays.join(', ')">
                             </div>
 
-                            <!-- Tid på dagen (Grid) - Visas när toggle är AV -->
                             <div x-show="!useSpecificDate" x-cloak class="space-y-3" x-transition>
                                 <label class="block text-sm font-medium text-neutral-700">Vilken tid på dagen föredrar du?</label>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1303,7 +1232,6 @@ if (Astro.request.method === "POST") {
                                 class="w-full border-neutral-300 rounded-md shadow-sm focus:border-brand-sky focus:ring focus:ring-brand-sky/20 transition-all p-3 border bg-neutral-50/50"></textarea>
                         </div>
 
-                        <!-- Visa valideringsfel om det finns -->
                         <div x-show="validationError" x-cloak class="bg-red-50 text-red-600 p-4 rounded-lg border border-red-200 text-sm font-medium mt-4">
                             <span x-text="validationError"></span>
                         </div>
@@ -1326,9 +1254,7 @@ if (Astro.request.method === "POST") {
                     </div>
                 </div>
 
-                <!-- Höger: Kontaktbox & Team -->
                 <div class="space-y-8">
-                    <!-- Kontaktinformation Box -->
                     <div class="bg-brand-accent/10 border border-brand-accent/20 p-8 rounded-xl space-y-6">
                         <div>
                             <div class="flex items-center text-brand-earth-dark font-semibold text-lg mb-2">
@@ -1350,7 +1276,6 @@ if (Astro.request.method === "POST") {
                                         class="text-brand-sky-dark hover:text-brand-accent-dark font-medium text-lg transition-colors">{siteConfig.phones.johannes.display}</a>
                                     <span class="block text-xs text-neutral-600 mt-0.5">{siteConfig.phones.johannes.name} — {siteConfig.phones.johannes.role}</span>
                                 </div>
-                                {/* TEMP NOTICE — controlled by availabilityNotice config at top of frontmatter */}
                                 {showAvailabilityNotice && (
                                 <div class="mt-3 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
                                     <svg class="w-4 h-4 shrink-0 text-amber-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1384,10 +1309,8 @@ if (Astro.request.method === "POST") {
                         </div>
                     </div>
 
-                    <!-- Team Profiler -->
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4 items-start"
                         x-data="{ activePerson: null }">
-                        <!-- Johannes -->
                         <article
                             class="team-card h-auto flex flex-row bg-white border border-brand-accent/20 text-left overflow-hidden items-start">
                             <div class="relative w-24 md:w-32 shrink-0 aspect-[3/4] overflow-hidden">
@@ -1425,7 +1348,6 @@ if (Astro.request.method === "POST") {
                             </div>
                         </article>
 
-                        <!-- Linnéa -->
                         <article
                             class="team-card h-auto flex flex-row bg-white border border-brand-accent/20 text-left overflow-hidden items-start">
                             <div class="relative w-24 md:w-32 shrink-0 aspect-[3/4] overflow-hidden">
@@ -1484,7 +1406,6 @@ if (Astro.request.method === "POST") {
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
 
-                <!-- Nyköping -->
                 <div
                     class="bg-white rounded-xl shadow-lg shadow-brand-earth/5 overflow-hidden flex flex-col border border-brand-earth-light/20">
                     <div class="p-6 bg-brand-accent/10 border-b border-brand-accent/20">
@@ -1520,7 +1441,6 @@ if (Astro.request.method === "POST") {
                     </div>
                 </div>
 
-                <!-- Gnesta -->
                 <div
                     class="bg-white rounded-xl shadow-lg shadow-brand-earth/5 overflow-hidden flex flex-col border border-brand-earth-light/20">
                     <div class="p-6 bg-brand-accent/10 border-b border-brand-accent/20">
@@ -1555,7 +1475,6 @@ if (Astro.request.method === "POST") {
                     </div>
                 </div>
 
-                <!-- Oxelösund -->
                 <div
                     class="bg-white rounded-xl shadow-lg shadow-brand-earth/5 overflow-hidden flex flex-col border border-brand-earth-light/20">
                     <div class="p-6 bg-brand-accent/10 border-b border-brand-accent/20">

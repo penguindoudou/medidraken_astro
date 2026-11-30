@@ -28,7 +28,6 @@ function checkIsHelgkurs(course: Course): boolean {
 ---
 
 <div class="max-w-5xl mx-auto">
-  <!-- Mobile Card View (< md) -->
   <div class="space-y-4 md:hidden">
     {courses.map(course => {
       const sub = getSubParam(course);
@@ -89,7 +88,6 @@ function checkIsHelgkurs(course: Course): boolean {
     })}
   </div>
 
-  <!-- Desktop Table View (>= md) -->
   <div class="hidden md:block overflow-x-auto shadow-md rounded-lg border border-neutral-200">
     <table class="min-w-full leading-normal">
       <thead>

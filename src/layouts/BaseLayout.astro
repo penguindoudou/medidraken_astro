@@ -335,13 +335,11 @@ const localBusinessSchema = [
     <meta name="generator" content={Astro.generator} />
     <slot name="head" />
     
-    <!-- SEO Basics -->
     <title>{displayTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalURL} />
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={displayTitle} />
@@ -349,7 +347,6 @@ const localBusinessSchema = [
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:locale" content="sv_SE" />
 
-    <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={canonicalURL} />
     <meta property="twitter:title" content={displayTitle} />
@@ -358,11 +355,9 @@ const localBusinessSchema = [
 
     <Font cssVariable="--font-inter" preload={[{ style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--font-lora" preload={[{ style: 'normal', subset: 'latin' }]} />
-    <!-- Cloudflare Web Analytics -->
     {import.meta.env.PUBLIC_CLOUDFLARE_TOKEN && (
       <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon={`{"token": "${import.meta.env.PUBLIC_CLOUDFLARE_TOKEN}"}`}></script>
     )}
-    <!-- End Cloudflare Web Analytics -->
 
     { (Astro.url.pathname === '/' || Astro.url.pathname === '/index.html') && (
       <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />

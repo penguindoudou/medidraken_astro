@@ -57,7 +57,6 @@ const schemaData = {
 
   <article class="bg-brand-earth-lightest min-h-screen py-10 md:py-16">
     <div class="container-base max-w-4xl">
-      <!-- Breadcrumbs -->
       <nav class="text-sm text-gray-500 mb-6 flex items-center gap-2">
         <a href="/" class="hover:text-brand-earth transition-colors">Hem</a>
         <span>/</span>
@@ -66,7 +65,6 @@ const schemaData = {
         <span class="text-gray-800 font-medium truncate max-w-xs md:max-w-sm">{article.data.title}</span>
       </nav>
 
-      <!-- Article Header -->
       <header class="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-brand-earth/10">
         <div class="flex flex-wrap gap-2 mb-4">
           {article.data.tags?.map((tag) => (
@@ -105,7 +103,6 @@ const schemaData = {
         </div>
       )}
 
-      <!-- Table of contents if headings exist -->
       {headings.length > 0 && (
         <nav class="mt-8 bg-white/80 backdrop-blur rounded-2xl p-6 border border-brand-earth/10 shadow-xs">
           <h2 class="text-sm font-bold uppercase tracking-wider text-brand-earth mb-3">Innehållsförteckning</h2>
@@ -121,12 +118,10 @@ const schemaData = {
         </nav>
       )}
 
-      <!-- Article Body -->
       <div class="mt-10 bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-brand-earth/10 prose prose-lg max-w-none text-gray-800 leading-relaxed">
         <Content />
       </div>
 
-      <!-- Related Action Banner -->
       <section class="mt-12 bg-brand-earth text-white rounded-3xl p-8 md:p-10 text-center">
         <h2 class="text-2xl font-bold">Behöver du personlig rådgivning eller behandling?</h2>
         <p class="mt-2 text-brand-earth-lightest text-sm md:text-base max-w-xl mx-auto">

@@ -4,19 +4,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 
-// Images
 import hero_instruktor5Image from '../../assets/images/hero_instruktor6.png';
 import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
 ---
 
 <BaseLayout title="Instruktorsutbildning"
   description="Utbilda dig till certifierad Qigong- eller Tai Chi-instruktör i Nyköping och Gnesta. Fördjupa dina kunskaper och lär dig leda andra till bättre hälsa.">
-<!-- ======================================= -->
-<!-- Sektion 1: Hero                         -->
-<!-- ======================================= -->
 <section class="hero-section">
     <div class="hero-background hero-background-dark-center">
-        <!-- Bild som förmedlar expertis och lärande -->
         <Image quality={imageQuality.standard} priority src={hero_instruktor5Image}
             alt="Johannes Mao instruerar i Tai Chi och Qigong" class="hero-bg-image opacity-70" />
     </div>
@@ -35,9 +30,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 2: Varför Välja Oss?            -->
-<!-- ======================================= -->
 <section class="bg-brand-earth-lightest section-standard">
     <div class="container-base">
         <div class="text-center mb-16">
@@ -46,10 +38,8 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
 
         <div class="feature-grid">
 
-            <!-- Box 1: Kunskapsöverföring -->
             <div class="content-box h-full flex flex-col">
                 <div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mx-auto mb-6">
-                    <!-- Ikon: Träd/Rötter -->
                     <Icon name="tree_of_wisdom" class="h-10 w-10 text-brand-accent-dark" />
                 </div>
                 <h3 class="content-box-title text-xl">Direkt Kunskapsöverföring</h3>
@@ -59,10 +49,8 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </p>
             </div>
 
-            <!-- Box 2: Pedagogik -->
             <div class="content-box h-full flex flex-col">
                 <div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mx-auto mb-6">
-                    <!-- Ikon: Kompass/Karta -->
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-brand-accent-dark" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -77,10 +65,8 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </p>
             </div>
 
-            <!-- Box 3: Mentorskap -->
             <div class="content-box h-full flex flex-col">
                 <div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mx-auto mb-6">
-                    <!-- Ikon: Dialog/Människor -->
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-brand-accent-dark" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -98,9 +84,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 3: Målgrupp                     -->
-<!-- ======================================= -->
 <section class="bg-white section-standard">
     <div class="container-base max-w-5xl">
         <div class="text-center mb-12">
@@ -108,7 +91,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-            <!-- Målgrupp 1 -->
             <div class="space-y-3">
                 <h3 class="text-xl text-brand-earth-dark font-bold border-b-2 border-brand-accent/50 pb-2 inline-block">
                     För Egen Praktik</h3>
@@ -118,7 +100,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </p>
             </div>
 
-            <!-- Målgrupp 2 -->
             <div class="space-y-3">
                 <h3 class="text-xl text-brand-earth-dark font-bold border-b-2 border-brand-accent/50 pb-2 inline-block">
                     För Yrkesverksamma</h3>
@@ -128,7 +109,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </p>
             </div>
 
-            <!-- Målgrupp 3 -->
             <div class="space-y-3">
                 <h3 class="text-xl text-brand-earth-dark font-bold border-b-2 border-brand-accent/50 pb-2 inline-block">
                     För Företag</h3>
@@ -141,9 +121,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 4: Innehåll & Filosofi          -->
-<!-- ======================================= -->
 <section class="bg-brand-earth-lightest section-standard">
     <div class="container-base max-w-5xl">
         <div class="flex flex-col md:flex-row items-center gap-12">
@@ -181,9 +158,7 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </ul>
             </div>
 
-            <!-- Dekorativ bild eller illustration -->
             <div class="md:w-[65%] relative md:-mr-8 lg:-mr-16">
-                <!-- Dekorativ ram/skugga -->
                 <div
                     class="absolute inset-0 bg-brand-accent transform translate-x-3 translate-y-3 rounded-lg opacity-20">
                 </div>
@@ -197,9 +172,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 5: Processen                    -->
-<!-- ======================================= -->
 <section class="bg-neutral-50 section-standard">
     <div class="container-base">
         <div class="text-center mb-16">
@@ -210,11 +182,9 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-            <!-- Connecting Line (Desktop) -->
             <div class="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-brand-earth-light/30 -z-0">
             </div>
 
-            <!-- Steg 1 -->
             <div class="relative z-10 text-center bg-neutral-50 p-4">
                 <div
                     class="w-24 h-24 mx-auto bg-brand-accent/15 border-4 border-brand-accent rounded-full flex items-center justify-center text-3xl font-heading font-bold text-brand-earth mb-6 shadow-sm">
@@ -228,7 +198,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </p>
             </div>
 
-            <!-- Steg 2 -->
             <div class="relative z-10 text-center bg-neutral-50 p-4">
                 <div
                     class="w-24 h-24 mx-auto bg-brand-accent/15 border-4 border-brand-earth rounded-full flex items-center justify-center text-3xl font-heading font-bold text-brand-earth mb-6 shadow-sm">
@@ -241,7 +210,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </p>
             </div>
 
-            <!-- Steg 3 -->
             <div class="relative z-10 text-center bg-neutral-50 p-4">
                 <div
                     class="w-24 h-24 mx-auto bg-brand-accent/15 border-4 border-brand-sky rounded-full flex items-center justify-center text-3xl font-heading font-bold text-brand-earth mb-6 shadow-sm">
@@ -258,9 +226,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 6: CTA / Anmälan                -->
-<!-- ======================================= -->
 <section id="anmalan" class="section-standard bg-brand-earth-light text-center">
     <div class="container-base max-w-3xl">
         <h2 class="text-brand-earth-dark mb-6">Redo att ta nästa steg på din resa?</h2>
@@ -282,16 +247,12 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
     </div>
 </section>
 
-<!-- ======================================= -->
-<!-- Sektion 7: FAQ (Accordion)              -->
-<!-- ======================================= -->
 <section class="section-standard bg-white">
     <div class="container-base max-w-3xl">
         <h2 class="text-brand-earth text-center mb-12">Frågor och Svar om Instruktörsutbildningen</h2>
 
         <div class="space-y-4" x-data="{ active: null }">
 
-            <!-- Fråga 1 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 1 ? active = null : active = 1"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -311,7 +272,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </div>
             </div>
 
-            <!-- Fråga 2 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 2 ? active = null : active = 2"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -331,7 +291,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </div>
             </div>
 
-            <!-- Fråga 3 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 3 ? active = null : active = 3"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -351,7 +310,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </div>
             </div>
 
-            <!-- Fråga 4 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 4 ? active = null : active = 4"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -373,7 +331,6 @@ import Tai_Chi_kurs_2Image from '../../assets/images/Tai-Chi kurs 2.jpg';
                 </div>
             </div>
 
-            <!-- Fråga 5 -->
             <div class="border border-neutral-200 rounded-lg overflow-hidden">
                 <button @click="active === 5 ? active = null : active = 5"
                     class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">

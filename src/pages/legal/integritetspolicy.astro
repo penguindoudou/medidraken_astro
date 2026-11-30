@@ -5,13 +5,11 @@ import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 import { siteConfig } from '../../data/site.ts';
 
-// Images
 import heroImage from '../../assets/images/ancient_modern_bridge.png';
 ---
 
 <BaseLayout title="Integritetspolicy"
   description="Vi värnar om din personliga integritet. Läs om hur Medidraken samlar in, hanterar och skyddar dina personuppgifter.">
-    <!-- Hero Section -->
     <section class="hero-section !py-16 !md:py-24 !min-h-0">
         <div class="hero-background bg-brand-earth">
             <Image quality={imageQuality.standard} priority 
@@ -31,7 +29,6 @@ import heroImage from '../../assets/images/ancient_modern_bridge.png';
         </div>
     </section>
 
-    <!-- Content Section -->
     <section class="section-standard bg-white">
         <div class="container-base max-w-3xl mx-auto">
             <div class="prose-like-content">
@@ -123,7 +120,6 @@ import heroImage from '../../assets/images/ancient_modern_bridge.png';
 
                 <h2 class="text-2xl font-bold text-brand-earth-dark mt-10 mb-4 border-b border-brand-earth-dark/10 pb-2">11. Kontaktuppgifter</h2>
                 <div class="bg-brand-earth-lightest/50 p-6 sm:p-8 rounded-xl border border-brand-earth-dark/5 mt-6 mb-8">
-                    <!-- Header: Company Identity -->
                     <div class="mb-6">
                         <h3 class="text-xl font-bold text-neutral-800">Medidraken</h3>
                         <p class="text-neutral-600 text-sm">
@@ -131,10 +127,8 @@ import heroImage from '../../assets/images/ancient_modern_bridge.png';
                         </p>
                     </div>
 
-                    <!-- Info Grid: Addresses and Contact -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         
-                        <!-- Address Section -->
                         <div class="space-y-4">
                             <div class="flex items-start gap-3">
                                 <Icon name="pin" class="h-5 w-5 text-brand-earth-dark/40 mt-1" />
@@ -153,7 +147,6 @@ import heroImage from '../../assets/images/ancient_modern_bridge.png';
                             </div>
                         </div>
 
-                        <!-- Contact Section -->
                         <div class="flex flex-col justify-center gap-4 border-t md:border-t-0 md:border-l border-brand-earth-dark/10 pt-6 md:pt-0 md:pl-8">
                             <a href={`mailto:${siteConfig.email}`} class="flex items-center gap-3 group text-neutral-700 hover:text-brand-sky transition-colors">
                                 <div class="bg-white p-2 rounded-lg shadow-sm group-hover:shadow transition-shadow">

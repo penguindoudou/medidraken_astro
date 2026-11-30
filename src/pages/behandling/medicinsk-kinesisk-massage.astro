@@ -4,16 +4,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 
-// Images
 import tuina_girlImage from '../../assets/images/tuina_girl_wide2.png';
 import johannes_mao_profileImage from '../../assets/images/johannes_mao_profile.jpg';
 import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg';
 ---
 
 <BaseLayout title="Medicinsk Kinesisk Massage i Nyköping & Gnesta mot Smärta & Stelhet" description="Medicinsk Kinesisk Massage i Nyköping & Gnesta. Effektiv medicinsk massage mot ryggont, nackspärr, ledvärk och stela muskler.">
-    <!-- ======================================= -->
-    <!-- Sektion 1: Toppsektion (Hero)           -->
-    <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.fineDetail} priority src={tuina_girlImage} alt="Medicinsk Kinesisk Massage (TuiNa)"
@@ -40,13 +36,9 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 2: Symtom & Tillstånd           -->
-    <!-- ======================================= -->
     <section class="bg-white border-t border-neutral-100">
         <div class="section-standard">
             <div class="container-base">
-                <!-- Unified Header -->
                 <div class="text-center max-w-3xl mx-auto mb-16 px-4">
                     <h2 class="text-brand-earth mb-4 uppercase tracking-wide">Fysiska & Stressrelaterade Tillstånd</h2>
                     <p class="text-lg text-neutral-700">
@@ -59,10 +51,8 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </p>
                 </div>
 
-                <!-- Content Grid: Side-by-Side on Desktop -->
                 <div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-12 items-start max-w-6xl mx-auto">
 
-                    <!-- Left: Fysiska tillstånd (Accent path) -->
                     <div class="bg-brand-accent/10 rounded-3xl p-6 md:p-8 border border-brand-accent/25 shadow-sm">
                         <div class="flex items-center mb-4 pb-6 border-b border-brand-accent/30">
                             <div
@@ -72,9 +62,7 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                             <h3 class="text-brand-earth-dark font-bold text-3xl m-0">Fysiska tillstånd</h3>
                         </div>
 
-                        <!-- 2-column layout inside the left card for physical symptoms -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
-                            <!-- Column 1: Rygg, nacke och huvud -->
                             <div>
                                 <h4 class="text-brand-earth-dark italic font-bold text-xl mb-4 px-2">Rygg, Nacke & Huvud
                                 </h4>
@@ -130,12 +118,10 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                                 </ul>
                             </div>
 
-                            <!-- Column 2: Leder, skador och rörlighet -->
                             <div>
                                 <h4 class="text-brand-earth-dark italic font-bold text-xl mb-4 px-2">Leder, Skador &
                                     Rörlighet</h4>
                                 <ul class="flex flex-col gap-y-4">
-                                    <!-- Hoverable Group for Ledvärk with hidden sub-items -->
                                     <li class="group/parent relative">
                                         <a href="/symtom/ledvark-idrottsskador/"
                                             class="group flex items-center p-4 -mx-4 sm:mx-0 rounded-2xl hover:bg-white/50 focus:bg-white/80 focus:ring-2 focus:ring-brand-accent/50 active:scale-[0.98] transition-all outline-none relative z-10">
@@ -148,7 +134,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                                                 Artrosbesvär & Idrottsskador</span>
                                         </a>
 
-                                        <!-- Sub-items hidden by default, expanding smoothly on hover -->
                                         <div
                                             class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out group-hover/parent:grid-rows-[1fr] sm:pl-16 pl-6">
                                             <div class="overflow-hidden">
@@ -224,7 +209,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </div>
                     </div>
 
-                    <!-- Right: Stressrelaterad box (Sky path) -->
                     <div class="bg-brand-sky/5 rounded-3xl p-6 md:p-8 border border-brand-sky/10 shadow-sm h-full">
                         <div class="flex items-center mb-10 pb-6 border-b border-brand-sky/20">
                             <div
@@ -301,9 +285,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 3: Hur Fungerar Medicinsk Kinesisk Massage (TuiNa)?          -->
-    <!-- ======================================= -->
     <section class="section-standard bg-brand-earth-lightest border-t border-neutral-100">
         <div class="container-base max-w-5xl">
             <div class="text-center mb-10 md:mb-14">
@@ -314,13 +295,10 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                 </p>
             </div>
 
-            <!-- Unified Container for Context & Coherence -->
             <div class="relative">
 
-                <!-- Visual 3-Step Journey -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 relative z-10">
 
-                    <!-- Step 1: Blockage -->
                     <div
                         class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-transform hover:-translate-y-1">
                         <div
@@ -334,7 +312,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </p>
                     </div>
 
-                    <!-- Step 2: Processing -->
                     <div
                         class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-md transform md:-translate-y-6 transition-transform hover:-translate-y-1 md:hover:-translate-y-7">
                         <div
@@ -348,7 +325,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </p>
                     </div>
 
-                    <!-- Step 3: Harmony -->
                     <div
                         class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-transform hover:-translate-y-1">
                         <div
@@ -374,9 +350,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 5: Om terapeuterna              -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white pt-16 pb-8 border-t border-neutral-100">
         <div class="container-base max-w-4xl text-center">
             <h2 class="text-brand-earth mb-4">Möt Din Terapeut</h2>
@@ -386,7 +359,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
             </p>
 
             <div class="max-w-4xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Linnéa -->
                 <article
                     class="team-card flex-row items-start bg-brand-accent/5 border border-brand-earth/10 text-left overflow-hidden shadow-sm">
                     <div class="relative w-36 md:w-48 shrink-0 aspect-[4/5] overflow-hidden">
@@ -404,7 +376,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </article>
                 
-                <!-- Johannes -->
                 <article
                     class="team-card flex-row items-start bg-brand-accent/5 border border-brand-earth/10 text-left overflow-hidden shadow-sm">
                     <div class="relative w-36 md:w-48 shrink-0 aspect-[4/5] overflow-hidden">
@@ -432,13 +403,9 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 6: Praktisk Info & Bokning      -->
-    <!-- ======================================= -->
     <section class="bg-brand-earth-light section-standard text-center">
         <div class="container-base max-w-4xl">
 
-            <!-- Huvud CTA -->
             <div class="max-w-3xl mx-auto mb-16">
                 <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Redo att ta första steget?</h2>
                 <p class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10">
@@ -452,10 +419,8 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                 </a>
             </div>
 
-            <!-- Trust & Info Row (Discrete boxes with icon containers) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10">
 
-                <!-- Column 1: Platser (With Availability Ping) -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -481,7 +446,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         alla mottagningar &rarr;</a>
                 </div>
 
-                <!-- Column 2: Friskvård -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -499,7 +463,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         mer &rarr;</a>
                 </div>
 
-                <!-- Column 3: Presentkort -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -521,16 +484,12 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 7: Vanliga Frågor               -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white">
         <div class="container-base max-w-3xl">
             <h2 class="text-brand-earth text-center mb-12">Vanliga Frågor om Medicinsk Kinesisk Massage (TuiNa)</h2>
 
             <div class="space-y-4" x-data="{ active: null }">
 
-                <!-- Fråga 1 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 1 ? active = null : active = 1"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -553,7 +512,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </div>
 
-                <!-- Fråga 2 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 2 ? active = null : active = 2"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -577,7 +535,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </div>
 
-                <!-- Fråga 3 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 3 ? active = null : active = 3"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -600,7 +557,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </div>
 
-                <!-- Fråga 4 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 4 ? active = null : active = 4"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">

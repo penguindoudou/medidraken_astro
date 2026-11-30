@@ -52,11 +52,6 @@
     0 0 20px rgba(31, 41, 55, 0.4);
 }
 
-/* 
-   ============================================
-   Base Styles (Defaults)
-   ============================================
-*/
 @layer base {
 
   h1,
@@ -97,11 +92,6 @@
   }
 }
 
-/*
-============================================
-Custom Component Styles - Design System: "Jord & Himmel 2.0"
-============================================
-*/
 @layer components {
   .container-base {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
@@ -146,7 +136,6 @@ Custom Component Styles - Design System: "Jord & Himmel 2.0"
 
   /* --- HERO SECTION --- */
   .hero-section {
-    /* Responsive height and padding centralized for easy tweaking */
     @apply relative text-center flex items-start justify-center text-neutral-50;
     @apply min-h-[40vh] md:min-h-[60vh];
     @apply pt-10 pb-12 md:pt-24 md:pb-24;
@@ -171,15 +160,12 @@ Custom Component Styles - Design System: "Jord & Himmel 2.0"
 
   .hero-title {
     @apply font-heading font-black tracking-tight pb-2 md:pb-4 mb-0;
-    /* Hero Title: stays 4.5rem down to ~600px, then shrinks to 3rem on mobile */
+    /* 4.5rem down to ~600px wide, shrinking to 3rem on phones */
     font-size: clamp(3rem, 12vw, 4.5rem);
     line-height: 1.1;
     overflow-wrap: break-word;
-    /* Safe word break */
     word-break: break-word;
-    /* Legacy support */
     hyphens: manual;
-    /* Automatic hyphenation for Swedish */
 
     @media (min-width: 768px) {
       hyphens: none;
@@ -189,7 +175,6 @@ Custom Component Styles - Design System: "Jord & Himmel 2.0"
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    /* Enhanced multi-layered shadows for "darker edges" and depth */
     filter: drop-shadow(0 0 1px rgba(60, 50, 42, 0.9)) drop-shadow(0 2px 4px rgba(60, 50, 42, 0.5)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 20px rgba(252, 174, 62, 0.2));
   }
 
@@ -466,21 +451,14 @@ Custom Component Styles - Design System: "Jord & Himmel 2.0"
   @apply text-base-sm font-light text-neutral-300;
 }
 
-/* ── Consistent checkbox rendering ──────────────────────────────────────────
-   Browser-native checkboxes ignore w-N / h-N sizing. Override appearance so
-   Tailwind size classes work reliably cross-browser.
-   Scoped to form checkboxes only (sr-only hidden ones unaffected).
-   ────────────────────────────────────────────────────────────────────────── */
+/* Native checkboxes ignore width/height, so form checkboxes drop their native appearance. */
 input[type="checkbox"]:not(.sr-only) {
   appearance: none;
   -webkit-appearance: none;
   width: 1.25rem;
-  /* w-5 */
   height: 1.25rem;
-  /* h-5 */
   flex-shrink: 0;
   border: 1.5px solid #7e8590;
-  /* neutral-400 — darker */
   border-radius: 0.25rem;
   background-color: #fff;
   background-position: center;
@@ -492,15 +470,12 @@ input[type="checkbox"]:not(.sr-only) {
 }
 
 input[type="checkbox"]:not(.sr-only):checked {
-  background-color: #FCAE3E;
-  /* brand-accent */
-  border-color: #E89215;
-  /* brand-accent-dark */
+  background-color: var(--color-brand-accent);
+  border-color: var(--color-brand-accent-dark);
   background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
 }
 
 input[type="checkbox"]:not(.sr-only):focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgb(252 174 62 / 0.25);
-  /* ring-brand-accent/25 */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-accent) 25%, transparent);
 }

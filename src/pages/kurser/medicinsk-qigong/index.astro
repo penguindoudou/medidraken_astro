@@ -4,27 +4,21 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { imageQuality } from '../../../data/image-quality.ts';
 import Icon from '../../../components/Icon.astro';
 
-// Images
 import qigong_bamboo15Image from '../../../assets/images/qigong_bamboo16.png';
 import johannes_mao_profileImage from '../../../assets/images/johannes_mao_profile.jpg';
 import maria_morris_profileImage from '../../../assets/images/maria_morris_profile.jpg';
 import magnus_rooth_profileImage from '../../../assets/images/magnus_rooth_profile.jpg';
 import qigong_johannes_instructing_groupImage from '../../../assets/images/qigong_johannes_instructing_group.jpg';
-import { coursesQigong } from '../../../data/courses.ts';
+import { coursesQigong, coursesNotEnded } from '../../../data/courses.ts';
 import CourseScheduleTable from '../../../components/CourseScheduleTable.astro';
 
-// Filtrera framtida kurser eller de som pågår
-const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >= new Date(new Date().setHours(0,0,0,0)));
+const activeCourses = coursesNotEnded(coursesQigong);
 ---
 
 <BaseLayout title="Medicinsk Qigong i Nyköping"
   description="Lär dig Medicinsk Qigong i Nyköping och Gnesta. Minska stress, stärk immunförsvaret och öka din livsenergi med enkla, lugna rörelser.">
-    <!-- ======================================= -->
-    <!-- Sektion 1: Hero                         -->
-    <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
-            <!-- Bildförslag: En person som utövar Qigong i naturen, mjukt ljus -->
             <Image quality={imageQuality.standard} priority src={qigong_bamboo15Image} alt="Medicinsk Qigong för inre balans och energi" class="hero-bg-image" />
         </div>
         <div class="hero-content">
@@ -49,9 +43,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 2: För Vem? (Expanderbar)       -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white">
         <div class="container-base">
             <div class="max-w-4xl mx-auto text-center mb-16">
@@ -67,10 +58,8 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                 </p>
             </div>
 
-            <!-- Content Grid: Side-by-Side on Desktop -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start max-w-7xl mx-auto">
 
-                <!-- Left: Fysiska tillstånd (Accent path) -->
                 <div class="bg-brand-accent/10 rounded-3xl p-6 md:p-8 border border-brand-accent/25 shadow-sm">
                     <div class="flex items-center mb-10 pb-6 border-b border-brand-accent/30">
                         <div class="h-20 w-20 rounded-full bg-brand-accent/10 flex items-center justify-center mr-6">
@@ -149,7 +138,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Right: Energi- & Stressrelaterade tillstånd (Sky path) -->
                 <div class="bg-brand-sky/5 rounded-3xl p-6 md:p-8 border border-brand-sky/10 shadow-sm">
                     <div class="flex items-center mb-10 pb-6 border-b border-brand-sky/20">
                         <div
@@ -232,15 +220,8 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                 </div>
             </div>
         </div>
-        <!-- Korslänk Tai Chi -->
-        <!-- 1. YTTRE WRAPPER: Samma bredd som boxen ovan (3xl) och centrerad (mx-auto). 
-        Rör inte dessa klasser – de håller "spåret" på plats. -->
         <div class="max-w-3xl mx-auto mt-6 w-full px-4 md:px-0">
 
-            <!-- 2. INRE BOX: Här bestämmer vi storleken på själva rutan.
-            max-w-md  = Gör den smal (ca 450px).
-            Ingen mx-auto = Den lägger sig till vänster i spåret. 
-            text-left = Texten justerad till vänster. -->
             <div class="max-w-xl p-4 bg-brand-earth/5 rounded-lg border border-brand-earth/10 text-left">
                 <p class="text-sm italic text-neutral-600">
                     <strong>Tips:</strong> När du är redo att utmana din koordination, är <a href="/kurser/tai-chi/"
@@ -253,9 +234,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 3: Kursformer                   -->
-    <!-- ======================================= -->
     <section class="section-standard bg-brand-earth-lightest">
         <div class="container-base">
             <div class="text-center mb-12 max-w-3xl mx-auto">
@@ -269,13 +247,10 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
 
-                <!-- Helgkurser -->
                 <div
                     class="content-box flex flex-col items-center hover:-translate-y-1 transition-transform duration-300">
-                    <!-- Cirkulär bakgrund -->
                     <div
                         class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mb-4 mx-auto">
-                        <!-- Ikon: Kalender/Vecka (Justerad storlek och färg) -->
                         <svg class="h-12 w-12 text-brand-accent-dark" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -296,7 +271,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Veckokurser -->
                 <div
                     class="content-box flex flex-col items-center hover:-translate-y-1 transition-transform duration-300">
                     <div
@@ -319,13 +293,10 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Privatundervisning -->
                 <div
                     class="content-box flex flex-col items-center hover:-translate-y-1 transition-transform duration-300">
-                    <!-- Cirkulär bakgrund -->
                     <div
                         class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-accent/20 mb-4 mx-auto">
-                        <!-- Ikon: Person/Fokus (Justerad storlek och färg) -->
                         <svg class="h-12 w-12 text-brand-accent-dark" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -349,14 +320,10 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 4: Metod & Team                 -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white overflow-hidden">
         <div class="container-base">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 
-                <!-- Text -->
                 <div class="order-2 lg:order-1">
                     <h2 class="text-brand-earth mb-6">Lätt att Börja – Kraftfulla Resultat</h2>
                     <p class="mb-6">
@@ -413,7 +380,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                         </p>
                     </div>
 
-                    <!-- Team Link with Thumbnails -->
                     <div class="flex items-center gap-4">
                         <div class="flex -space-x-3">
                             <Image quality={imageQuality.standard} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
@@ -429,9 +395,7 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Bild -->
                 <div class="order-1 lg:order-2 relative">
-                    <!-- Dekorativ ram/skugga -->
                     <div
                         class="absolute inset-0 bg-brand-accent transform translate-x-3 translate-y-3 rounded-lg opacity-20">
                     </div>
@@ -445,9 +409,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 5: Kursstarter / Fallback       -->
-    <!-- ======================================= -->
     <section class="section-standard bg-brand-earth-lightest" id="kursanmalan">
         <div class="container-base">
             <h2 class="text-brand-earth text-center mb-10">Kursstarter för Medicinsk Qigong</h2>
@@ -467,12 +428,10 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-4 min-[890px]:gap-8">
 
-                    <!-- Väg 1: Intresseanmälan -->
                     <div
                         class="bg-gradient-to-br from-brand-sky/5 to-brand-accent/5 p-8 md:p-4 min-[890px]:p-8 rounded-lg shadow-sm border-2 border-brand-sky/20 hover:-translate-y-1 transition-transform duration-300">
                         <div
                             class="flex items-center justify-center h-12 w-12 rounded-full bg-brand-sky text-white mb-4 shadow-md">
-                            <!-- Calendar with Star Icon -->
                             <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M8 7V3m8 4V3M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
@@ -493,12 +452,10 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                             &rarr;</a>
                     </div>
 
-                    <!-- Väg 2: Privatundervisning -->
                     <div
                         class="bg-gradient-to-br from-brand-sky/5 to-brand-accent/5 p-8 md:p-4 min-[890px]:p-8 rounded-lg shadow-sm border-2 border-brand-sky/20 hover:-translate-y-1 transition-transform duration-300">
                         <div
                             class="flex items-center justify-center h-12 w-12 rounded-full bg-brand-sky text-white mb-4 shadow-md">
-                            <!-- Magnifying Glass on Person Icon -->
                             <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                     d="M21 21l-4.8-4.8m1.3-5.7a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -520,12 +477,10 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                             mer &rarr;</a>
                     </div>
 
-                    <!-- Väg 3: Egen Grupp -->
                     <div
                         class="bg-gradient-to-br from-brand-sky/5 to-brand-accent/5 p-8 md:p-4 min-[890px]:p-8 rounded-lg shadow-sm border-2 border-brand-sky/20 hover:-translate-y-1 transition-transform duration-300">
                         <div
                             class="flex items-center justify-center h-12 w-12 rounded-full bg-brand-sky text-white mb-4 shadow-md">
-                            <!-- Group of People Icon -->
                             <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
@@ -548,13 +503,9 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 6: Anmälan & Info (CTA)         -->
-    <!-- ======================================= -->
     <section id="kursanmalan" class="bg-brand-earth-light section-standard text-center">
         <div class="container-base max-w-4xl">
 
-            <!-- Huvud CTA -->
             <div class="max-w-3xl mx-auto mb-16">
                 <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Redo att börja din resa mot mer energi och lugn?</h2>
                 <p class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10">
@@ -571,10 +522,8 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                 </a>
             </div>
 
-            <!-- Trust & Info Row (Discrete boxes with icon containers) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10">
 
-                <!-- Column 1: Platser -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -597,7 +546,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     <a href="/kontakt/#mottagningar" class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Se alla adresser &rarr;</a>
                 </div>
 
-                <!-- Column 2: Friskvård -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -615,7 +563,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                         mer &rarr;</a>
                 </div>
 
-                <!-- Column 3: Presentkort -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -637,16 +584,12 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 7: FAQ (Accordion)              -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white">
         <div class="container-base max-w-3xl">
             <h2 class="text-brand-earth text-center mb-12">Vanliga frågor om Medicinsk Qigong</h2>
 
             <div class="space-y-4" x-data="{ active: null }">
 
-                <!-- Fråga 1 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 1 ? active = null : active = 1"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -669,7 +612,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Fråga 2 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 2 ? active = null : active = 2"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -692,7 +634,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Fråga 3 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 3 ? active = null : active = 3"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -715,7 +656,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Fråga 4 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 4 ? active = null : active = 4"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -744,7 +684,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Fråga 5 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 5 ? active = null : active = 5"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -773,7 +712,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Fråga 6 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 6 ? active = null : active = 6"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -798,7 +736,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Fråga 7 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 7 ? active = null : active = 7"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -821,7 +758,6 @@ const activeCourses = coursesQigong.filter(course => new Date(course.lastDate) >
                     </div>
                 </div>
 
-                <!-- Fråga 8 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 8 ? active = null : active = 8"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">

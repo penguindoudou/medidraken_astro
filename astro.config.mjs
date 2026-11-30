@@ -6,9 +6,8 @@ import sitemap from '@astrojs/sitemap';
 import { EnumChangefreq } from 'sitemap';
 import cloudflare from '@astrojs/cloudflare';
 
-// https://astro.build/config
 export default defineConfig({
-  output: 'server', // Changed from 'static'
+  output: 'server',
   adapter: cloudflare(),
   trailingSlash: 'always',
   redirects: {
@@ -34,28 +33,25 @@ export default defineConfig({
     '/index2.html':       '/',
 
     // Pages that no longer exist → closest relevant destination
-    '/ansikte':           '/',          // ansiktsbehandling discontinued → home
+    '/ansikte':           '/',
     '/ansikte.html':      '/',
-    '/zon':               '/',          // zonterapi discontinued → home
+    '/zon':               '/',
     '/zon.html':          '/',
-    '/privat':            '/kurser/',   // no general privatundervisning page → courses index
+    '/privat':            '/kurser/',   // no general privatundervisning page
     '/privat.html':       '/kurser/',
 
     // Old top-level WP slugs that moved or were restructured
-    '/qigong':            '/kurser/medicinsk-qigong/',   // top-level qigong → course page
+    '/qigong':            '/kurser/medicinsk-qigong/',
     '/qigong.html':       '/kurser/medicinsk-qigong/',
-    '/akupunktur':        '/behandling/akupunktur/',     // top-level → treatment page
+    '/akupunktur':        '/behandling/akupunktur/',
     '/akupunktur.html':   '/behandling/akupunktur/',
-    '/helg':              '/kurser/',                    // generic helgkurs → courses index (both tai-chi & qigong have helgkurser)
+    '/helg':              '/kurser/',                    // both tai chi and qigong have helgkurser
     '/helg.html':         '/kurser/',
-    '/forelasningar':     '/for-foretag/',                    // lectures discontinued → corporate services
+    '/forelasningar':     '/for-foretag/',               // lectures discontinued
     '/forelasningar.html':'/for-foretag/',
 
-    // Remaining .html ghosts without a mapping
     '/kontakt.html':      '/kontakt/',
-    '/404.html':          '/',          // 404 page has no canonical slug → home
-  
-  
+    '/404.html':          '/',
   },
   // Downloaded at build time and self-hosted, so pages make no render-blocking request to fonts.googleapis.com.
   fonts: [
@@ -118,22 +114,18 @@ export default defineConfig({
   integrations: [sitemap({
     filter: (page) => !page.includes('/legal/'),
     serialize(item) {
-      // Home page — highest priority, weekly
       if (item.url === 'https://www.medidraken.com/') {
         item.changefreq = EnumChangefreq.WEEKLY;
         item.priority = 1.0;
       }
-      // Symptom & health goal pages — monthly
       else if (item.url.includes('/symtom/') || item.url.includes('/na-dina-halsomal/')) {
         item.changefreq = EnumChangefreq.MONTHLY;
         item.priority = 0.8;
       }
-      // Course pages — weekly (schedule may change)
       else if (item.url.includes('/kurser/')) {
         item.changefreq = EnumChangefreq.WEEKLY;
         item.priority = 0.7;
       }
-      // Everything else
       else {
         item.changefreq = EnumChangefreq.MONTHLY;
         item.priority = 0.6;

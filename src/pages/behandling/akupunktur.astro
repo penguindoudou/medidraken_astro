@@ -4,22 +4,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 
-// Images
 import acupuncture_zoomImage from '../../assets/images/hero_aku8.png';
 import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg';
 ---
 
 <BaseLayout title="Akupunktur i Nyköping & Gnesta mot Smärta & Stress" description="Professionell akupunktur i Nyköping & Gnesta. Vi hjälper dig mot smärta, stress, sömnbesvär och obalanser med traditionell kinesisk medicin (TCM).">
-    <!-- ======================================= -->
-    <!-- Sektion 1: Toppsektion (Hero)           -->
-    <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
             <Image quality={imageQuality.standard} priority src={acupuncture_zoomImage} alt="Akupunktur behandling av Linnéa Mao"
                 class="hero-bg-image opacity-100" />
         </div>
         <div class="hero-content">
-            <!-- <div class="bg-brand-earth-light/100 p-8 md:p-12 rounded-3xl max-w-3xl mx-auto backdrop-blur-sm border border-brand-earth-light/20 shadow-2xl"> -->
             <h1 class="hero-title text-brand-earth-lighter">Akupunktur</h1>
             <div class="hero-text bg-brand-earth-dark/80 p-4 md:p-6 rounded-lg backdrop-blur-sm border border-white/10">
                 <h2 class="hero-subtitle font-semibold">Minska Smärta, Stress & Återfå Balans
@@ -43,13 +38,9 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 4: Symtom & Tillstånd           -->
-    <!-- ======================================= -->
     <section class="bg-white border-t border-neutral-100">
         <div class="section-standard">
             <div class="container-base">
-                <!-- Unified Header -->
                 <div class="text-center max-w-3xl mx-auto mb-16 px-4">
                     <h2 class="text-brand-earth mb-4 uppercase tracking-wide">Fysiska & Stressrelaterade Tillstånd</h2>
                     <p class="text-lg text-neutral-700">
@@ -61,10 +52,8 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </p>
                 </div>
 
-                <!-- Content Grid: Side-by-Side on Desktop -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start max-w-5xl mx-auto">
 
-                    <!-- Left: Fysiska tillstånd (Accent path) -->
                     <div class="bg-brand-accent/10 rounded-3xl p-6 md:p-8 border border-brand-accent/25 shadow-sm">
                         <div class="flex items-center mb-10 pb-6 border-b border-brand-accent/30">
                             <div
@@ -147,7 +136,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </div>
                     </div>
 
-                    <!-- Right: Energi- & Stressrelaterade tillstånd (Sky path) -->
                     <div class="bg-brand-sky/5 rounded-3xl p-6 md:p-8 border border-brand-sky/10 shadow-sm">
                         <div class="flex items-center mb-10 pb-6 border-b border-brand-sky/20">
                             <div
@@ -225,9 +213,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 2: Hur Fungerar Akupunktur?     -->
-    <!-- ======================================= -->
     <section class="section-standard bg-brand-earth-lightest">
         <div class="container-base max-w-5xl">
             <div class="text-center mb-10 md:mb-14">
@@ -238,13 +223,10 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                 </p>
             </div>
 
-            <!-- Unified Container for Context & Coherence -->
             <div class="relative">
 
-                <!-- Visual 3-Step Journey -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-6 md:mb-10 relative z-10">
 
-                    <!-- Step 1: Blockage -->
                     <div
                         class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-transform hover:-translate-y-1">
                         <div
@@ -257,7 +239,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </p>
                     </div>
 
-                    <!-- Step 2: Signal -->
                     <div
                         class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-md transform md:-translate-y-6 transition-transform hover:-translate-y-1 md:hover:-translate-y-7">
                         <div
@@ -271,7 +252,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         </p>
                     </div>
 
-                    <!-- Step 3: Flow -->
                     <div
                         class="relative z-10 flex flex-col items-center text-center p-6 md:p-8 bg-brand-accent/5 rounded-3xl border border-brand-accent/20 shadow-sm transition-transform hover:-translate-y-1">
                         <div
@@ -287,7 +267,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </div>
 
-                <!-- Tightly Integrated Foldable Section: Additional Methods -->
                 <div x-data="{ expanded: false }"
                     class="max-w-4xl mx-auto rounded-2xl transition-all duration-300 relative z-20"
                     :class="expanded ? 'bg-white shadow-md border border-brand-earth/10' : 'bg-transparent border border-transparent hover:bg-brand-accent/5 hover:shadow-sm'">
@@ -325,7 +304,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     <div x-show="expanded" x-collapse x-cloak>
                         <div class="p-4 md:p-6 lg:p-8 pt-0 border-t border-neutral-100 mt-2">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-                                <!-- Kort 1: Öronakupunktur -->
                                 <div class="bg-brand-accent/10 rounded-2xl p-5 border border-neutral-100 shadow-sm">
                                     <div class="flex items-center mb-3">
                                         <div
@@ -341,7 +319,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                                     </p>
                                 </div>
 
-                                <!-- Kort 2: Moxa -->
                                 <div class="bg-brand-accent/10 rounded-2xl p-5 border border-neutral-100 shadow-sm">
                                     <div class="flex items-center mb-3">
                                         <div
@@ -368,9 +345,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
 
 
 
-    <!-- ======================================= -->
-    <!-- Sektion 4.5: Din Akupunktör             -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white pt-16 pb-8">
         <div class="container-base max-w-4xl text-center">
             <h2 class="text-brand-earth mb-4">Möt din Akupunktör</h2>
@@ -411,7 +385,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
     <section class="bg-brand-earth-light section-standard text-center">
         <div class="container-base max-w-4xl">
 
-            <!-- Huvud CTA -->
             <div class="max-w-3xl mx-auto mb-16">
                 <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Redo att ta första steget?</h2>
                 <p class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10">
@@ -425,10 +398,8 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                 </a>
             </div>
 
-            <!-- Trust & Info Row (Discrete boxes with icon containers) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10">
 
-                <!-- Column 1: Platser (With Availability Ping) -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -454,7 +425,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         alla mottagningar &rarr;</a>
                 </div>
 
-                <!-- Column 2: Friskvård -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -472,7 +442,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                         mer &rarr;</a>
                 </div>
 
-                <!-- Column 3: Presentkort -->
                 <div
                     class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
                     <div class="flex items-center mb-4">
@@ -494,16 +463,12 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
         </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- Sektion 6: Vanliga Frågor               -->
-    <!-- ======================================= -->
     <section class="section-standard bg-white">
         <div class="container-base max-w-3xl">
             <h2 class="text-brand-earth text-center mb-12">Vanliga Frågor om Akupunktur</h2>
 
             <div class="space-y-4" x-data="{ active: null }">
 
-                <!-- Fråga 1 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 1 ? active = null : active = 1"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -523,7 +488,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </div>
 
-                <!-- Fråga 2 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 2 ? active = null : active = 2"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -544,7 +508,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </div>
 
-                <!-- Fråga 3 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 3 ? active = null : active = 3"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
@@ -565,7 +528,6 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                     </div>
                 </div>
 
-                <!-- Fråga 4 -->
                 <div class="border border-neutral-200 rounded-lg overflow-hidden">
                     <button @click="active === 4 ? active = null : active = 4"
                         class="w-full flex justify-between items-center p-5 bg-neutral-50 hover:bg-neutral-100 transition-colors focus:outline-none focus:bg-brand-accent/30">
