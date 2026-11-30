@@ -21,6 +21,63 @@ Older entries have only a measure-after date, counted from the day the log was u
 ---
 
 <!-- WORK-LOG-START -->
+## 2026-11-30
+<!-- hash:de57a7b09a0c8c0124311aba1dd4011cb8190e8f -->
+- [refactor(images): name the image quality levels, trim comments] | measure after: 2026-12-14 | full check: 2026-12-30
+  - `src/pages/behandling/akupunktur.astro`
+  - `src/pages/behandling/index.astro`
+  - `src/pages/behandling/medicinsk-kinesisk-massage.astro`
+  - `src/pages/behandling/oljemassage.astro`
+  - `src/pages/for-foretag/foretagsevent-aktiviteter.astro`
+  - `src/pages/for-foretag/halsa-pa-arbetsplatsen.astro`
+  - `src/pages/for-foretag/index.astro`
+  - `src/pages/for-foretag/kontakt-offert.astro`
+  - `src/pages/for-foretag/samarbeten-halsoforetag.astro`
+  - `src/pages/friskvardsbidrag.astro`
+  - `src/pages/index.astro`
+  - `src/pages/kontakt.astro`
+  - `src/pages/kurser/index.astro`
+  - `src/pages/kurser/instruktorsutbildning.astro`
+  - `src/pages/kurser/medicinsk-qigong/helgkurser.astro`
+  - `src/pages/kurser/medicinsk-qigong/index.astro`
+  - `src/pages/kurser/medicinsk-qigong/privatundervisning.astro`
+  - `src/pages/kurser/medicinsk-qigong/veckokurser.astro`
+  - `src/pages/kurser/tai-chi/helgkurser.astro`
+  - `src/pages/kurser/tai-chi/index.astro`
+  - `src/pages/kurser/tai-chi/privatundervisning.astro`
+  - `src/pages/kurser/tai-chi/veckokurser.astro`
+  - `src/pages/legal/anvandarvillkor.astro`
+  - `src/pages/legal/cookie-policy.astro`
+  - `src/pages/legal/integritetspolicy.astro`
+  - `src/pages/na-dina-halsomal/forbattra-balans-rorlighet-kroppskontroll.astro`
+  - `src/pages/na-dina-halsomal/minska-stress-hitta-inre-lugn.astro`
+  - `src/pages/na-dina-halsomal/oka-energi-livskraft.astro`
+  - `src/pages/na-dina-halsomal/stark-fokus-mental-styrka.astro`
+  - `src/pages/na-dina-halsomal/starka-motstandskraften.astro`
+  - `src/pages/om-oss.astro`
+  - `src/pages/presentkort.astro`
+  - `src/pages/symtom/huvudvark/balansproblem.astro`
+  - `src/pages/symtom/huvudvark/index.astro`
+  - `src/pages/symtom/huvudvark/migran.astro`
+  - `src/pages/symtom/huvudvark/spanningshuvudvark-stresshuvudvark.astro`
+  - `src/pages/symtom/ledvark-idrottsskador/index.astro`
+  - `src/pages/symtom/ledvark-idrottsskador/ont-i-hofter-hoftbesvar.astro`
+  - `src/pages/symtom/ledvark-idrottsskador/ont-i-knan-knabesvar.astro`
+  - `src/pages/symtom/ledvark-idrottsskador/tennisarmbage-musarm.astro`
+  - `src/pages/symtom/nacke-axlar-skuldror/index.astro`
+  - `src/pages/symtom/nacke-axlar-skuldror/nacksparr-stel-nacke.astro`
+  - `src/pages/symtom/nacke-axlar-skuldror/ont-i-axlar-skuldror.astro`
+  - `src/pages/symtom/ofta-forkyld.astro`
+  - `src/pages/symtom/rygg-landrygg/akut-ryggont.astro`
+  - `src/pages/symtom/rygg-landrygg/index.astro`
+  - `src/pages/symtom/rygg-landrygg/ischias.astro`
+  - `src/pages/symtom/rygg-landrygg/langvarig-vark-stelhet-landrygg.astro`
+  - `src/pages/symtom/somnproblem.astro`
+  - `src/pages/symtom/utbrandhet-trotthet.astro`
+  - `src/pages/upplevelser/halsoresor.astro`
+  - `src/pages/upplevelser/index.astro`
+  - `src/pages/upplevelser/skraddarsydda-halsodagar.astro`
+  - `src/pages/upplevelser/workshops-gruppaktiviteter.astro`
 ## 2026-11-29
 <!-- hash:12cc6f62aad6b4dabde487290e268f421aad721f -->
 - [perf: fix mobile LCP and image weight] | measure after: 2026-12-13 | full check: 2026-12-29
