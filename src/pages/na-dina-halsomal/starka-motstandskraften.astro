@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { imageQuality } from '../../data/image-quality.ts';
 import SymptomHero from '../../components/symptom/SymptomHero.astro';
 import SymptomMethodsThreeCol from '../../components/symptom/SymptomMethodsThreeCol.astro';
 import SymptomCTA from '../../components/symptom/SymptomCTA.astro';
@@ -8,7 +9,6 @@ import SymptomFAQ from '../../components/symptom/SymptomFAQ.astro';
 // Images
 import heroImage from '../../assets/images/hero_immune.png';
 import treatmentImage from '../../assets/images/tuina_girl_wide2.png';
-// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import qigongImage from '../../assets/images/qigong_johannes_instructing_group_all_facing_camera_on_green_grass_in_front_of_lake_murky_weather_white_sky_almost_white_looking_lake.jpg';
 import taichiImage from '../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 
@@ -17,7 +17,7 @@ const methods = [
         title: 'Akupunktur & Medicinsk Kinesisk Massage (TuiNa)',
         desc: 'Stärkande behandlingar som optimerar kroppens funktioner och hjälper till att bygga upp din inre sköld, det vi inom traditionell kinesisk medicin kallar Wei Qi.',
         image: treatmentImage,
-        quality: 95,
+        quality: imageQuality.fineDetail,
         alt: 'Behandling med Akupunktur och Medicinsk Kinesisk Massage (TuiNa) för starkare motståndskraft',
         url: '/behandling/',
         linkText: '→ Läs mer om våra behandlingar',

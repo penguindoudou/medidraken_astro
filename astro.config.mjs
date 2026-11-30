@@ -57,8 +57,7 @@ export default defineConfig({
   
   
   },
-  // Self-hosted fonts: Astro downloads Inter and Lora at build time and serves them from /_astro/fonts/,
-  // so there is no render-blocking request to fonts.googleapis.com. Same weights as the old Google Fonts link.
+  // Downloaded at build time and self-hosted, so pages make no render-blocking request to fonts.googleapis.com.
   fonts: [
     {
       provider: fontProviders.google(),
@@ -69,8 +68,8 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['sans-serif'],
     },
-    // Lora is split in two entries (Astro merges them) so italic stays at weight 400 only, exactly like
-    // the old Google Fonts link. Adding bold italic would change how the `italic font-bold` headings look.
+    // Two Lora entries (Astro merges them) keep italic at weight 400 only. A bold italic file would change
+    // how the `italic font-bold` headings render.
     {
       provider: fontProviders.google(),
       name: 'Lora',

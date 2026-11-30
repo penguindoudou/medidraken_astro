@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 import { siteConfig } from '../../data/site.ts';
 
@@ -13,7 +14,7 @@ import heroImage from '../../assets/images/ancient_modern_bridge.png';
     <!-- Hero Section -->
     <section class="hero-section !py-16 !md:py-24 !min-h-0">
         <div class="hero-background bg-brand-earth">
-            <Image quality={80} priority 
+            <Image quality={imageQuality.standard} priority 
                 src={heroImage} 
                 alt="Medidraken - Användarvillkor" 
                 class="hero-bg-image opacity-50" 

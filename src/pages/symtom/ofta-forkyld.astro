@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { imageQuality } from '../../data/image-quality.ts';
 import SymptomHero from '../../components/symptom/SymptomHero.astro';
 import SymptomMethodsThreeCol from '../../components/symptom/SymptomMethodsThreeCol.astro';
 import SymptomCTA from '../../components/symptom/SymptomCTA.astro';
@@ -9,7 +10,6 @@ import SymptomFAQ from '../../components/symptom/SymptomFAQ.astro';
 import heroImage from '../../assets/images/hero_immune.png';
 import acupunctureImage from '../../assets/images/aku_doll6.png';
 import tuinaManImage from '../../assets/images/tuina_girl_wide2.png';
-// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import taichiImage from '../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 
 const methods = [
@@ -17,7 +17,7 @@ const methods = [
         title: 'Medicinsk Kinesisk Massage (TuiNa)',
         desc: 'Medicinsk Kinesisk Massage löser upp inre spänningar som hindrar kroppens naturliga förmåga till återhämtning. Genom att minska stress och främja cirkulation stödjer vi kroppens balans och återhämtningsförmåga.',
         image: tuinaManImage,
-        quality: 95,
+        quality: imageQuality.fineDetail,
         alt: 'Medicinsk Kinesisk Massage (TuiNa) stärker kroppens vitalitet',
         url: '/behandling/medicinsk-kinesisk-massage/',
         linkText: '→ Läs mer om Medicinsk Kinesisk Massage (TuiNa)',

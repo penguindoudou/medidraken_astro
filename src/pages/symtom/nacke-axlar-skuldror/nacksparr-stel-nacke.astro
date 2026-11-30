@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { imageQuality } from '../../../data/image-quality.ts';
 import SymptomHero from '../../../components/symptom/SymptomHero.astro';
 import SymptomMethods from '../../../components/symptom/SymptomMethods.astro';
 import SymptomCTA from '../../../components/symptom/SymptomCTA.astro';
@@ -7,9 +8,7 @@ import SymptomFAQ from '../../../components/symptom/SymptomFAQ.astro';
 
 // Images
 import heroImage from '../../../assets/images/nackOCHaxelvark2.png';
-// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import tuinaManImage from '../../../assets/images/tuina_man2.png';
-// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import acupunctureImage from '../../../assets/images/aku_doll6.png';
 
 const methods = [
@@ -17,7 +16,7 @@ const methods = [
         title: 'Medicinsk Kinesisk Massage (TuiNa)',
         desc: 'Medicinsk Kinesisk Massage mjukar varsamt upp stela muskler i nacke och axlar, ökar energi- och blodcirkulationen i området vilket ger de goda förutsättningar för minskad smärta och förbättrad rörlighet.',
         image: tuinaManImage,
-        quality: 95,
+        quality: imageQuality.fineDetail,
         alt: 'Medicinsk Kinesisk Massage (TuiNa) för stela muskler',
         url: '/behandling/medicinsk-kinesisk-massage/',
         linkText: '→ Läs mer om Medicinsk Kinesisk Massage (TuiNa)',
@@ -53,7 +52,7 @@ const faqs = [
         title="Nackspärr & Stel Nacke"
         subtitle="Minska Smärta & Förbättra Rörlighet"
         image={heroImage}
-        quality={95}
+        quality={imageQuality.fineDetail}
         imageAlt="Behandling av Nackspärr och Stel Nacke"
         buttonText="Behandla Nacke"
         buttonLink="/kontakt?subject=nacksparr-stel-nacke"

@@ -1,8 +1,8 @@
 ---
 import { Image } from 'astro:assets';
+import { imageQuality } from '../data/image-quality.ts';
 import { primaryMenu } from '../data/menu.ts';
-// Copy of public/assets/images/medidraken-logo_white_background.png (the public one is kept for the
-// favicon and schema.org URL). Imported so Astro can resize it: the source is 1024px / 345 KiB.
+// Copy of the public/ logo, which stays for the schema.org logo URL. Imported so Astro resizes the 1024px source.
 import logoImage from '../assets/images/medidraken-logo_white_background.png';
 ---
 <header id="masthead" class="site-header sticky top-0 z-50 shadow-md" x-data="{ mobileMenuOpen: false, activeMenu: null, activeSubMenu: null }">
@@ -11,7 +11,7 @@ import logoImage from '../assets/images/medidraken-logo_white_background.png';
             
             <div class="flex items-center flex-shrink-0 z-10">
                 <a href="/" rel="home" class="flex items-center space-x-2 nav-md:space-x-2 nav-lg:space-x-4">
-                    <Image src={logoImage} width={64} height={64} densities={[2, 3]} quality={80} loading="eager" alt="Medidraken Logo" class="h-12 nav-md:h-10 nav-lg:h-16 w-auto rounded-full" />
+                    <Image src={logoImage} width={64} height={64} densities={[2, 3]} quality={imageQuality.standard} loading="eager" alt="Medidraken Logo" class="h-12 nav-md:h-10 nav-lg:h-16 w-auto rounded-full" />
                     <span class="site-logo-text">
                         Medidraken
                     </span>

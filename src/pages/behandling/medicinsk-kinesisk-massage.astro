@@ -1,11 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 
 // Images
 import tuina_girlImage from '../../assets/images/tuina_girl_wide2.png';
-// q95 for this image: at q80 Cloudflare visibly smooths the hair detail (checked 2026-11-29).
 import johannes_mao_profileImage from '../../assets/images/johannes_mao_profile.jpg';
 import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg';
 ---
@@ -16,7 +16,7 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
     <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image quality={95} priority src={tuina_girlImage} alt="Medicinsk Kinesisk Massage (TuiNa)"
+            <Image quality={imageQuality.fineDetail} priority src={tuina_girlImage} alt="Medicinsk Kinesisk Massage (TuiNa)"
                 class="hero-bg-image object-[30%_60%] opacity-80" />
         </div>
         <div class="hero-content text-center">
@@ -390,7 +390,7 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                 <article
                     class="team-card flex-row items-start bg-brand-accent/5 border border-brand-earth/10 text-left overflow-hidden shadow-sm">
                     <div class="relative w-36 md:w-48 shrink-0 aspect-[4/5] overflow-hidden">
-                        <Image quality={80} src={linnea_mao_profileImage} alt="Linnéa Mao"
+                        <Image quality={imageQuality.standard} src={linnea_mao_profileImage} alt="Linnéa Mao"
                             class="absolute inset-0 h-full w-full object-cover object-top" />
                     </div>
                     <div class="team-content justify-center py-4 pl-5">
@@ -408,7 +408,7 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                 <article
                     class="team-card flex-row items-start bg-brand-accent/5 border border-brand-earth/10 text-left overflow-hidden shadow-sm">
                     <div class="relative w-36 md:w-48 shrink-0 aspect-[4/5] overflow-hidden">
-                        <Image quality={80} src={johannes_mao_profileImage} alt="Johannes Mao"
+                        <Image quality={imageQuality.standard} src={johannes_mao_profileImage} alt="Johannes Mao"
                             class="absolute inset-0 h-full w-full object-cover object-top" />
                     </div>
                     <div class="team-content justify-center py-4 pl-5">

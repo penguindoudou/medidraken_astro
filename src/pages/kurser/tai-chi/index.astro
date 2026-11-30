@@ -1,11 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { imageQuality } from '../../../data/image-quality.ts';
 import Icon from '../../../components/Icon.astro';
 
 // Images
 import taichi_hero6Image from '../../../assets/images/taichi_hero6.png';
-// q95 for this image: at q80 Cloudflare visibly smooths fine detail (checked 2026-11-29).
 import johannes_mao_profileImage from '../../../assets/images/johannes_mao_profile.jpg';
 import maria_morris_profileImage from '../../../assets/images/maria_morris_profile.jpg';
 import magnus_rooth_profileImage from '../../../assets/images/magnus_rooth_profile.jpg';
@@ -25,7 +25,7 @@ const activeCourses = coursesTaiChi.filter(course => new Date(course.lastDate) >
 <section class="hero-section">
     <div class="hero-background">
         <!-- Bild: Tai Chi i gryningsljus/natur -->
-        <Image quality={95} priority src={taichi_hero6Image} alt="Harmonisk Tai Chi rörelse i naturen"
+        <Image quality={imageQuality.fineDetail} priority src={taichi_hero6Image} alt="Harmonisk Tai Chi rörelse i naturen"
             class="hero-bg-image" />
     </div>
 
@@ -381,11 +381,11 @@ const activeCourses = coursesTaiChi.filter(course => new Date(course.lastDate) >
                 <!-- Team Link with Thumbnails -->
                 <div class="flex items-center gap-4">
                     <div class="flex -space-x-3">
-                        <Image quality={80} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
+                        <Image quality={imageQuality.standard} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
                             src={johannes_mao_profileImage} alt="Johannes" />
-                        <Image quality={80} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
+                        <Image quality={imageQuality.standard} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
                             src={maria_morris_profileImage} alt="Maria" />
-                        <Image quality={80} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
+                        <Image quality={imageQuality.standard} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
                             src={magnus_rooth_profileImage} alt="Magnus" />
                     </div>
                     <a href="/om-oss/#team" class="btn-tertiary">
@@ -401,7 +401,7 @@ const activeCourses = coursesTaiChi.filter(course => new Date(course.lastDate) >
                     class="absolute inset-0 bg-brand-accent transform translate-x-3 translate-y-3 rounded-lg opacity-20">
                 </div>
                 <div class="relative rounded-lg overflow-hidden bg-brand-accent shadow-xl">
-                    <Image quality={80} src={taichi_in_a_circle_several_students_parting_the_wild_horses_mane_on_green_grass_sunny_weatherImage}
+                    <Image quality={imageQuality.standard} src={taichi_in_a_circle_several_students_parting_the_wild_horses_mane_on_green_grass_sunny_weatherImage}
                         alt="Tai Chi instruktion i grupp"
                         class="w-full object-cover h-[560px] opacity-85" />
                 </div>

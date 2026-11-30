@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { imageQuality } from '../../../data/image-quality.ts';
 import Icon from '../../../components/Icon.astro';
 
 import { siteConfig } from '../../../data/site.ts';
@@ -28,7 +29,7 @@ const activeCourses = coursesQigong
     <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image quality={80} priority src={qigong_bamboo15Image} alt="Helgkurs i Medicinsk Qigong - Djupgående intensivkurs"
+            <Image quality={imageQuality.standard} priority src={qigong_bamboo15Image} alt="Helgkurs i Medicinsk Qigong - Djupgående intensivkurs"
                 class="hero-bg-image" />
         </div>
 
@@ -280,7 +281,7 @@ const activeCourses = coursesQigong
                     <!-- Dekorativ ram/skugga -->
                     <div class="absolute inset-0 bg-brand-accent transform -translate-x-3 translate-y-3 rounded-lg opacity-20"></div>
                     <div class="relative rounded-lg overflow-hidden bg-brand-accent shadow-xl">
-                        <Image quality={80} src={qigong_johannes_instructing_groupImage}
+                        <Image quality={imageQuality.standard} src={qigong_johannes_instructing_groupImage}
                             alt="Elever som övar Qigong med Johannes vid en sjö"
                             class="w-full object-cover h-[480px] opacity-90 hover:scale-[1.02] transition-transform duration-500" />
                     </div>
@@ -337,11 +338,11 @@ const activeCourses = coursesQigong
                     <!-- Team Link with Thumbnails -->
                     <div class="flex items-center gap-4">
                         <div class="flex -space-x-3">
-                            <Image quality={80} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
+                            <Image quality={imageQuality.standard} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
                                 src={johannes_mao_profileImage} alt="Johannes" />
-                            <Image quality={80} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
+                            <Image quality={imageQuality.standard} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
                                 src={maria_morris_profileImage} alt="Maria" />
-                            <Image quality={80} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
+                            <Image quality={imageQuality.standard} class="inline-block h-10 w-10 rounded-full ring-2 ring-brand-earth bg-neutral-800"
                                 src={magnus_rooth_profileImage} alt="Magnus" />
                         </div>
                         <a href="/om-oss/#team" class="btn-tertiary">

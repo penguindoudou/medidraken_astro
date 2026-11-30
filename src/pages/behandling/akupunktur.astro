@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { imageQuality } from '../../data/image-quality.ts';
 import Icon from '../../components/Icon.astro';
 
 // Images
@@ -14,7 +15,7 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
     <!-- ======================================= -->
     <section class="hero-section">
         <div class="hero-background">
-            <Image quality={80} priority src={acupuncture_zoomImage} alt="Akupunktur behandling av Linnéa Mao"
+            <Image quality={imageQuality.standard} priority src={acupuncture_zoomImage} alt="Akupunktur behandling av Linnéa Mao"
                 class="hero-bg-image opacity-100" />
         </div>
         <div class="hero-content">
@@ -383,7 +384,7 @@ import linnea_mao_profileImage from '../../assets/images/linnea_mao_profile.jpg'
                 <article
                     class="team-card flex-row items-start bg-brand-accent/5 border border-brand-accent/20 text-left overflow-hidden">
                     <div class="relative w-36 md:w-64 shrink-0 aspect-[4/5] overflow-hidden">
-                        <Image quality={80} src={linnea_mao_profileImage} alt="Linnéa Mao"
+                        <Image quality={imageQuality.standard} src={linnea_mao_profileImage} alt="Linnéa Mao"
                             class="absolute inset-0 h-full w-full object-cover object-top" />
                     </div>
                     <div class="team-content justify-center py-4 md:py-6 pl-5 md:pl-6">

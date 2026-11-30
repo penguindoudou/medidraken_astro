@@ -3,8 +3,8 @@ import { footerMenu } from '../data/menu.ts';
 import { siteConfig } from '../data/site.ts';
 import { getPublishedArticles } from '../data/articles.ts';
 
-// Hide "Artiklar" until at least one article is published.
-const hasArticles = (await getPublishedArticles()).length > 0;const footerItems = footerMenu.items.filter((item) => hasArticles || item.link !== '/artiklar/');
+const hasArticles = (await getPublishedArticles()).length > 0;
+const footerItems = footerMenu.items.filter((item) => hasArticles || item.link !== '/artiklar/');
 
 const currentYear = new Date().getFullYear();
 

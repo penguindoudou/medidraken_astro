@@ -106,8 +106,8 @@ const organizationSchema = {
   "logo": {
     "@type": "ImageObject",
     "url": `${siteConfig.url}/assets/images/medidraken-logo_white_background.png`,
-    "width": 400,
-    "height": 400
+    "width": 1024,
+    "height": 1024
   },
   "image": ogImageURL.toString(),
   "description": baseDescription,
@@ -356,7 +356,6 @@ const localBusinessSchema = [
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={ogImageURL} />
 
-    <!-- Fonts (self-hosted via the Astro Fonts API, see astro.config.mjs). Only the upright latin files are preloaded. -->
     <Font cssVariable="--font-inter" preload={[{ style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--font-lora" preload={[{ style: 'normal', subset: 'latin' }]} />
     <!-- Cloudflare Web Analytics -->
