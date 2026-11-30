@@ -5,6 +5,36 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { EnumChangefreq } from 'sitemap';
 import cloudflare from '@astrojs/cloudflare';
+import { appendFile } from 'node:fs/promises';
+
+// With trailingSlash: 'always', the Cloudflare adapter writes each redirect source to _redirects with a
+// slash appended ('/taiji.html' becomes '/taiji.html/'). The URLs people actually request, such as
+// '/taiji.html', then never match: middleware skips dotted paths and the router 404s them. Extensionless
+// ones only reached their target via a second hop (/taiji → /taiji/ → target). This adds each source
+// without a trailing slash exactly as written, so Cloudflare answers it with one 301 before the worker runs.
+function exactRedirectSources() {
+  /** @type {Record<string, any>} */
+  let redirectMap = {};
+  return {
+    name: 'exact-redirect-sources',
+    hooks: {
+      /** @param {{ config: import('astro').AstroConfig }} options */
+      'astro:config:done': ({ config }) => {
+        redirectMap = config.redirects;
+      },
+      /** @param {{ dir: URL, logger: import('astro').AstroIntegrationLogger }} options */
+      'astro:build:done': async ({ dir, logger }) => {
+        const lines = Object.entries(redirectMap)
+          .filter(([from]) => !from.endsWith('/'))
+          .map(([from, to]) =>
+            typeof to === 'string' ? `${from} ${to} 301` : `${from} ${to.destination} ${to.status ?? 301}`,
+          );
+        await appendFile(new URL('./_redirects', dir), `\n${lines.join('\n')}\n`);
+        logger.info(`Added ${lines.length} slash-less redirect sources to _redirects.`);
+      },
+    },
+  };
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -115,7 +145,7 @@ export default defineConfig({
   },
 
   site: 'https://www.medidraken.com',
-  integrations: [sitemap({
+  integrations: [exactRedirectSources(), sitemap({
     filter: (page) => !page.includes('/legal/'),
     serialize(item) {
       // Home page — highest priority, weekly
