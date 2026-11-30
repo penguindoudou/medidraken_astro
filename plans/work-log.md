@@ -9,14 +9,83 @@
 
 ## How to read this file
 
-Each entry: `path/to/file.astro — what changed | measure after: YYYY-MM-DD`
+Each entry: `path/to/file.astro — what changed | measure after: YYYY-MM-DD | full check: YYYY-MM-DD`
 
-The measure-after date is commit date + 14 days (minimum GSC lag for content changes).
-Wait until that date before treating any GSC signal for that page as actionable.
+Entries are grouped by deploy date (the day the commit was pushed to main).
+
+- **measure after** = deploy date + 14 days (minimum GSC lag for content changes). Wait until then before treating any GSC signal for that page as actionable.
+- **full check** = deploy date + 30 days. Snapshots cover the last 30 days, so a fetch on this date holds no pre-change data. Compare it with a snapshot fetched on deploy day.
+
+Older entries have only a measure-after date, counted from the day the log was updated.
 
 ---
 
 <!-- WORK-LOG-START -->
+## 2026-11-29
+<!-- hash:12cc6f62aad6b4dabde487290e268f421aad721f -->
+- [perf: fix mobile LCP and image weight] | measure after: 2026-12-13 | full check: 2026-12-29
+  - `src/pages/behandling/akupunktur.astro`
+  - `src/pages/behandling/index.astro`
+  - `src/pages/behandling/medicinsk-kinesisk-massage.astro`
+  - `src/pages/behandling/oljemassage.astro`
+  - `src/pages/for-foretag/foretagsevent-aktiviteter.astro`
+  - `src/pages/for-foretag/halsa-pa-arbetsplatsen.astro`
+  - `src/pages/for-foretag/index.astro`
+  - `src/pages/for-foretag/kontakt-offert.astro`
+  - `src/pages/for-foretag/samarbeten-halsoforetag.astro`
+  - `src/pages/friskvardsbidrag.astro`
+  - `src/pages/index.astro`
+  - `src/pages/kontakt.astro`
+  - `src/pages/kurser/index.astro`
+  - `src/pages/kurser/instruktorsutbildning.astro`
+  - `src/pages/kurser/medicinsk-qigong/helgkurser.astro`
+  - `src/pages/kurser/medicinsk-qigong/index.astro`
+  - `src/pages/kurser/medicinsk-qigong/privatundervisning.astro`
+  - `src/pages/kurser/medicinsk-qigong/veckokurser.astro`
+  - `src/pages/kurser/tai-chi/helgkurser.astro`
+  - `src/pages/kurser/tai-chi/index.astro`
+  - `src/pages/kurser/tai-chi/privatundervisning.astro`
+  - `src/pages/kurser/tai-chi/veckokurser.astro`
+  - `src/pages/legal/anvandarvillkor.astro`
+  - `src/pages/legal/cookie-policy.astro`
+  - `src/pages/legal/integritetspolicy.astro`
+  - `src/pages/na-dina-halsomal/forbattra-balans-rorlighet-kroppskontroll.astro`
+  - `src/pages/na-dina-halsomal/minska-stress-hitta-inre-lugn.astro`
+  - `src/pages/na-dina-halsomal/oka-energi-livskraft.astro`
+  - `src/pages/na-dina-halsomal/stark-fokus-mental-styrka.astro`
+  - `src/pages/na-dina-halsomal/starka-motstandskraften.astro`
+  - `src/pages/om-oss.astro`
+  - `src/pages/presentkort.astro`
+  - `src/pages/symtom/huvudvark/balansproblem.astro`
+  - `src/pages/symtom/huvudvark/index.astro`
+  - `src/pages/symtom/huvudvark/migran.astro`
+  - `src/pages/symtom/huvudvark/spanningshuvudvark-stresshuvudvark.astro`
+  - `src/pages/symtom/ledvark-idrottsskador/index.astro`
+  - `src/pages/symtom/ledvark-idrottsskador/ont-i-hofter-hoftbesvar.astro`
+  - `src/pages/symtom/ledvark-idrottsskador/ont-i-knan-knabesvar.astro`
+  - `src/pages/symtom/ledvark-idrottsskador/tennisarmbage-musarm.astro`
+  - `src/pages/symtom/nacke-axlar-skuldror/index.astro`
+  - `src/pages/symtom/nacke-axlar-skuldror/nacksparr-stel-nacke.astro`
+  - `src/pages/symtom/nacke-axlar-skuldror/ont-i-axlar-skuldror.astro`
+  - `src/pages/symtom/ofta-forkyld.astro`
+  - `src/pages/symtom/rygg-landrygg/akut-ryggont.astro`
+  - `src/pages/symtom/rygg-landrygg/index.astro`
+  - `src/pages/symtom/rygg-landrygg/ischias.astro`
+  - `src/pages/symtom/rygg-landrygg/langvarig-vark-stelhet-landrygg.astro`
+  - `src/pages/symtom/somnproblem.astro`
+  - `src/pages/symtom/utbrandhet-trotthet.astro`
+  - `src/pages/upplevelser/halsoresor.astro`
+  - `src/pages/upplevelser/index.astro`
+  - `src/pages/upplevelser/skraddarsydda-halsodagar.astro`
+  - `src/pages/upplevelser/workshops-gruppaktiviteter.astro`
+<!-- hash:68aad026cb4e3a47c413d50c7020e0e4c1cdf13f -->
+- `src/pages/kontakt.astro` — fix(kontakt): accessible interest cards, map titles, readable hint text | measure after: 2026-12-13 | full check: 2026-12-29
+<!-- hash:aa9fc386193c1cdcdf21340dce5ca13ff71f7fb3 -->
+- [fix(artiklar): hide footer link and noindex list while no article is published] | measure after: 2026-12-13 | full check: 2026-12-29
+  - `src/pages/artiklar.astro`
+  - `src/pages/artiklar/[slug].astro`
+<!-- hash:980a0f467242bfc2e9c6d45fcfafc3e9e57f0c6d -->
+- `src/pages/artiklar/[slug].astro` — fix(artiklar): skip draft articles in production build | measure after: 2026-12-13 | full check: 2026-12-29
 ## 2026-11-16
 <!-- hash:0916244e55f43aca81716ee5e14c841b8b27f837 -->
 - `src/pages/symtom/nacke-axlar-skuldror/nacksparr-stel-nacke.astro` — fix(nacksparr): update hero CTA button text to Behandla Nacke | measure after: 2026-12-13

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Decides q80 vs q95 for an image (rule: q95 if q80 keeps under 85% of the detail of the no-q version).
+// Decides q80 vs q95 for an image: q95 when q80 keeps less than MIN_DETAIL_PERCENT of the no-q version's detail.
 // Usage: node scripts/image-detail-check.cjs '<image URL>' [more URLs...]
 // Pass the /_image/?href=...&w=... URL an <Image> renders, on the live site or a Cloudflare preview
 // (astro preview doesn't use Cloudflare Images). The script fetches it without q and with q=80, at the
 // same width, and compares edge energy (Laplacian) plus PSNR.
 const sharp = require('sharp');
+
+const MIN_DETAIL_PERCENT = 85;
 
 async function grey(url) {
   const res = await fetch(url, { headers: { Accept: 'image/webp,*/*' } });
@@ -39,6 +41,6 @@ function edgeEnergy({ data, info }) {
     const psnr = se ? 10 * Math.log10((255 * 255) / (se / n)) : Infinity;
     const detail = (100 * edgeEnergy(q80)) / edgeEnergy(ref);
     const name = decodeURIComponent(u.searchParams.get('href') || '').split('/').pop();
-    console.log(`${detail < 85 ? 'q95' : 'q80'}  detail ${detail.toFixed(0)}%  PSNR ${psnr.toFixed(1)} dB  w=${u.searchParams.get('w')}  ${name}`);
+    console.log(`${detail < MIN_DETAIL_PERCENT ? 'q95' : 'q80'}  detail ${detail.toFixed(0)}%  PSNR ${psnr.toFixed(1)} dB  w=${u.searchParams.get('w')}  ${name}`);
   }
 })().catch((e) => { console.error(e.message); process.exit(1); });

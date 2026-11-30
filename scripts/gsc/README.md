@@ -36,8 +36,8 @@ npm run gsc:draft -- --keyword "massage nyköping"
 ```
 
 > **Work-log check:** `gsc:action-plan` automatically reads `plans/work-log.md` and warns you if the
-> ranking page has a pending measure-after date, or if the log itself is stale. The log is kept
-> current by a `post-push` git hook that runs `npm run gsc:log` automatically on every `git push`.
+> ranking page has a pending measure-after date, or if the log itself is stale. A git hook runs
+> `gsc:log` after every push (see `update-work-log.js` below).
 
 ### After making a change to a page
 
@@ -72,8 +72,8 @@ npm run gsc:prune
 # Actually delete old snapshots:
 npm run gsc:prune:run
 
-# Keep only the N most recent (default: 12):
-node scripts/gsc/prune-snapshots.js --keep 8 --confirm
+# Keep daily snapshots for 60 days instead of 90:
+node scripts/gsc/prune-snapshots.js --recent-days 60 --confirm
 ```
 
 > Data is saved to `plans/gsc-data/` as dated JSON files so snapshots accumulate over time. Tracked experiments live in `plans/gsc-tracked.json`.
@@ -371,18 +371,23 @@ npm run gsc:log                         # last 30 commits
 npm run gsc:log -- --since 2026-07-01   # commits since a date
 npm run gsc:log -- --n 50               # last N commits
 npm run gsc:log -- --dry-run            # print what would be added, no write
-npm run gsc:log -- --measure-days 7     # use 7-day window instead of default 14
+npm run gsc:log -- --measure-days 7     # early check 7 days after deploy instead of 14
 ```
 
-Run this at the start of any GSC session so you know which pages are too fresh to measure.
+It runs automatically after every push from `.git/hooks/reference-transaction` (git has no post-push hook, but a push updates `refs/remotes/origin/main`, which fires that hook). It also fires on fetch and pull, which only re-checks the log. The hook lives in `.git/` and is not versioned, so a fresh clone needs it copied in. Unpushed commits are skipped until they are pushed.
+
+The hook updates `plans/work-log.md` after the push, so the new entries are left uncommitted and go out with the next commit.
 
 **File filtering:** `.astro` files are logged from anywhere in `src/`. `.md`/`.mdx` files are only logged if they live under `src/` — root-level files like `README.md` or `CHANGELOG.md` have no GSC relevance and are skipped. Paths under `plans/`, `scripts/`, `src/layouts/`, `src/components/`, and `src/styles/` are also skipped.
 
 **Multi-file commits:** Single-file commits are logged as a flat line. Multi-file commits list the commit subject as a header with each changed file indented below, so related changes stay grouped rather than generating noisy duplicate entries.
 
-**`measure after` date:** The measure-after date is calculated from today (the push/deploy date), not from the commit date. This matters if commits were batched and pushed days after they were written — the 14-day GSC measurement window starts when Google can actually see the changes, not when git recorded the commit.
+**Dates:** Entries are grouped by deploy date: the day the commit was first pushed to `origin/main`, since Cloudflare deploys about a minute after each push. The script reads push times from git's reflog of `origin/main`, so it only knows pushes made from this checkout. The repo has `gc.reflogExpire never` set so that history is kept. A commit with no push record falls back to today.
 
-**Auto-run on push:** A `post-push` git hook (`.git/hooks/post-push`) runs `npm run gsc:log` automatically on every `git push`. You don't need to run it manually unless you want to update the log mid-session before pushing.
+Each entry gets two dates:
+
+- **`measure after`** (deploy + 14 days): Google has likely reacted, so GSC signals for the page start to mean something.
+- **`full check`** (deploy + 30 days): snapshots cover the last 30 days, so a fetch on this date holds no pre-change days. Compare it with a snapshot fetched on deploy day for a clean before/after.
 
 ---
 
@@ -434,9 +439,12 @@ Prefer this over the terminal script (`gsc:redirects`) when you have many redire
 
 Cleans up old `gsc-keywords-*.json` snapshots from `plans/gsc-data/` to prevent unbounded growth.
 
-**Keep set** — the N most recent snapshots (default: 12) plus any file dated the 1st of a month (monthly checkpoints). Everything else is deleted.
+Each snapshot holds the previous 30 days of data, so snapshots a few days apart are nearly identical. **Keep set:**
 
-Dry-run by default — nothing is deleted unless you pass `--confirm`.
+- **Last 90 days:** the last fetch of each day.
+- **Older:** a chain of checkpoints at least 28 days apart, so each one covers its own month and together they form a continuous history. (28 rather than 30 so a fetch on the same date every month always qualifies.)
+
+Dry-run by default — nothing is deleted unless you pass `--confirm`. `plans/gsc-data/` is git-ignored, so deleted snapshots cannot be restored.
 
 ```bash
 # Preview what would be pruned (safe — no deletes)
@@ -445,8 +453,8 @@ npm run gsc:prune
 # Actually delete old snapshots
 npm run gsc:prune:run
 
-# Keep only the 8 most recent instead of the default 12
-node scripts/gsc/prune-snapshots.js --keep 8 --confirm
+# Keep daily snapshots for 60 days instead of 90
+node scripts/gsc/prune-snapshots.js --recent-days 60 --confirm
 ```
 
 Run this once the pipeline has been stable for a few months and `plans/gsc-data/` starts getting cluttered. Don't run it until you have at least a couple of months of snapshots — `compare-snapshots.js` needs a "before" to diff against.

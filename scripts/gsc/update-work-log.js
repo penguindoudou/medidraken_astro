@@ -8,12 +8,17 @@
  * Only processes commits not already present in the work-log (deduplication by
  * commit hash stored in a comment on each date-group header).
  *
+ * Entries are dated by when the commit was first pushed to origin/main, which is
+ * when Cloudflare deploys it. Push times come from git's reflog of origin/main,
+ * so only pushes made from this checkout are known. Unpushed commits are skipped
+ * until they are pushed.
+ *
  * Usage:
  *   npm run gsc:log                              # last 30 commits (14-day measure window)
  *   npm run gsc:log -- --since 2026-07-01        # commits since a date
  *   npm run gsc:log -- --n 50                    # last N commits
  *   npm run gsc:log -- --dry-run                 # print what would be added, no write
- *   npm run gsc:log -- --measure-days 7          # use 7-day window instead of default 14
+ *   npm run gsc:log -- --measure-days 7          # early check 7 days after deploy instead of 14
  */
 
 import fs            from 'node:fs';
@@ -52,8 +57,13 @@ const DRY_RUN = hasFlag('dry-run');
 const SINCE   = getFlag('since');        // e.g. "2026-07-01"
 const N       = parseInt(getFlag('n') ?? '30', 10);
 
-/** Days to add to the push date for the "measure after" date. Override with --measure-days. */
+const DEPLOY_REF = 'origin/main';
+
+/** Days after deploy for the "measure after" date (early signal). Override with --measure-days. */
 const MEASURE_DAYS  = parseInt(getFlag('measure-days') ?? '14', 10);
+
+/** Snapshots cover the last 30 days, so from deploy + 30 a fresh fetch holds no pre-change days. */
+const FULL_CHECK_DAYS = 30;
 
 if (isNaN(MEASURE_DAYS) || MEASURE_DAYS < 1 || MEASURE_DAYS > 90) {
   console.error('--measure-days must be a number between 1 and 90');
@@ -85,11 +95,9 @@ function isContentFile(filePath) {
  *   { hash, date, subject, files: string[] }
  */
 function getCommits() {
-  // Build the git log command
   const limit  = SINCE ? '' : `-${N}`;
   const sinceFlag = SINCE ? `--since="${SINCE}"` : '';
 
-  // Get commit metadata: hash|date|subject
   const metaCmd = `git log ${limit} ${sinceFlag} --pretty=format:"%H|%as|%s"`.trim();
   const metaOut = execSync(metaCmd, { encoding: 'utf8' }).trim();
 
@@ -101,7 +109,6 @@ function getCommits() {
     const [hash, date, ...subjectParts] = line.split('|');
     const subject = subjectParts.join('|').trim();
 
-    // Get files changed in this commit
     const filesOut = execSync(
       `git show --name-only --format="" ${hash}`,
       { encoding: 'utf8' }
@@ -116,6 +123,48 @@ function getCommits() {
   }
 
   return commits;
+}
+
+/**
+ * Map of commit hash → local date (YYYY-MM-DD) of the push that first put it on DEPLOY_REF.
+ * Commits pushed before the oldest reflog entry, or from another machine, are absent.
+ */
+function getPushDates() {
+  let out;
+  try {
+    out = execSync(
+      `git reflog show --date=format-local:%Y-%m-%d --format="%H|%gd|%gs" ${DEPLOY_REF}`,
+      { encoding: 'utf8' }
+    ).trim();
+  } catch {
+    return new Map();
+  }
+
+  const pushes = out.split('\n')
+    .map(line => {
+      const [hash, selector, ...msg] = line.split('|');
+      return { hash, date: selector.match(/@\{(.+)\}$/)?.[1], isPush: msg.join('|').startsWith('update by push') };
+    })
+    .reverse(); // reflog lists newest first
+
+  const pushDates = new Map();
+  for (let i = 1; i < pushes.length; i++) {
+    if (!pushes[i].isPush) continue;
+    const published = execSync(`git rev-list ${pushes[i - 1].hash}..${pushes[i].hash}`, { encoding: 'utf8' })
+      .split('\n').filter(Boolean);
+    for (const hash of published) {
+      if (!pushDates.has(hash)) pushDates.set(hash, pushes[i].date);
+    }
+  }
+  return pushDates;
+}
+
+function getUnpushedHashes() {
+  try {
+    return new Set(execSync(`git rev-list ${DEPLOY_REF}..HEAD`, { encoding: 'utf8' }).split('\n').filter(Boolean));
+  } catch {
+    return new Set();
+  }
 }
 
 // ─── Work-log helpers ─────────────────────────────────────────────────────────
@@ -149,40 +198,33 @@ function extractKnownHashes(content) {
  * Build the new markdown block to insert, grouped by date (newest first).
  * Returns null if nothing new.
  */
-function buildNewBlock(commits, knownHashes) {
-  // Filter to only new commits that actually touched content files
-  const newCommits = commits.filter(
-    c => !knownHashes.has(c.hash) && c.files.length > 0
-  );
-
+function buildNewBlock(newCommits) {
   if (newCommits.length === 0) return null;
 
-  // Group by date
-  const byDate = new Map();
+  const pushDates = getPushDates();
+  // A pushed commit with no push record was pushed elsewhere or long ago: today is the safe guess.
+  const today = new Date().toISOString().slice(0, 10);
+
+  const byDeployDate = new Map();
   for (const c of newCommits) {
-    if (!byDate.has(c.date)) byDate.set(c.date, []);
-    byDate.get(c.date).push(c);
+    const deployDate = pushDates.get(c.hash) ?? today;
+    if (!byDeployDate.has(deployDate)) byDeployDate.set(deployDate, []);
+    byDeployDate.get(deployDate).push(c);
   }
 
-  // Sort dates newest first
-  const sortedDates = [...byDate.keys()].sort((a, b) => b.localeCompare(a));
-
-  // measure-after is based on push/deploy date, not commit date
-  const today = new Date().toISOString().slice(0, 10);
-  const measureAfter = addDays(today, MEASURE_DAYS);
+  const sortedDates = [...byDeployDate.keys()].sort((a, b) => b.localeCompare(a));
 
   const lines = [];
   for (const date of sortedDates) {
     lines.push(`## ${date}`);
+    const dates = `measure after: ${addDays(date, MEASURE_DAYS)} | full check: ${addDays(date, FULL_CHECK_DAYS)}`;
 
-    for (const c of byDate.get(date)) {
+    for (const c of byDeployDate.get(date)) {
       lines.push(`<!-- hash:${c.hash} -->`);
       if (c.files.length === 1) {
-        // Single-file commit — flat line, unchanged format
-        lines.push(`- \`${c.files[0]}\` — ${c.subject} | measure after: ${measureAfter}`);
+        lines.push(`- \`${c.files[0]}\` — ${c.subject} | ${dates}`);
       } else {
-        // Multi-file commit — subject as header, files indented below
-        lines.push(`- [${c.subject}] | measure after: ${measureAfter}`);
+        lines.push(`- [${c.subject}] | ${dates}`);
         for (const file of c.files) {
           lines.push(`  - \`${file}\``);
         }
@@ -206,18 +248,22 @@ function run() {
   const knownHashes = extractKnownHashes(content);
   console.log(`Already logged: ${knownHashes.size} commit hash(es).\n`);
 
-  const newBlock = buildNewBlock(commits, knownHashes);
+  const unpushed = getUnpushedHashes();
+  const pending = commits.filter(c => !knownHashes.has(c.hash) && c.files.length > 0);
+  const newCommits = pending.filter(c => !unpushed.has(c.hash));
+  const notYetPushed = pending.length - newCommits.length;
+  if (notYetPushed > 0) {
+    console.log(`Skipping ${notYetPushed} unpushed commit(s) — they are not live yet.`);
+  }
+
+  const newBlock = buildNewBlock(newCommits);
 
   if (!newBlock) {
     console.log('✅ Nothing new to add — work-log is up to date.\n');
     return;
   }
 
-  // Count new entries
-  const newCommitsCount = commits.filter(
-    c => !knownHashes.has(c.hash) && c.files.length > 0
-  ).length;
-  console.log(`New commits with content changes: ${newCommitsCount}`);
+  console.log(`New commits with content changes: ${newCommits.length}`);
 
   if (DRY_RUN) {
     console.log('\n─── DRY RUN — would insert ──────────────────────────────────────────\n');
@@ -227,7 +273,6 @@ function run() {
     return;
   }
 
-  // Insert new block just after ANCHOR_START
   const startIdx = content.indexOf(ANCHOR_START);
   const endIdx   = content.indexOf(ANCHOR_END);
 
@@ -240,7 +285,6 @@ function run() {
   const before = content.slice(0, startIdx + ANCHOR_START.length);
   const after  = content.slice(endIdx);
 
-  // Get existing content between anchors (trim leading newline)
   const existing = content.slice(startIdx + ANCHOR_START.length, endIdx).replace(/^\n/, '');
 
   const updated = before + '\n' + newBlock + (existing ? existing : '') + after;
@@ -252,7 +296,8 @@ function run() {
   console.log(newBlock);
   console.log('─────────────────────────────────────────────────────────────────────');
   console.log('\n⚠️  Remember: wait until the "measure after" date before treating');
-  console.log('   GSC data for these pages as actionable.\n');
+  console.log('   GSC data for these pages as actionable, and until "full check" for a');
+  console.log('   clean before/after (fetch on deploy day and again on the full-check date).\n');
 }
 
 run();

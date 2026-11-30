@@ -94,7 +94,7 @@ function assert(label, condition, detail = '') {
 // ─── Scenario 1: New queries appear → should NOT fire ────────────────────────
 // Existing queries: stable CTR ~5 %
 // New queries in "after": 300 impressions at 0 % CTR
-// Without intersection fix this would pull aggregate CTR below threshold.
+// Counted in the aggregate, they would pull CTR below the threshold.
 
 console.log('\nScenario 1: new queries in "after" — no false positive');
 
@@ -172,7 +172,7 @@ console.log('\nScenario 4: shared impressions below CTR_MIN_IMPRESSIONS floor �
   // Only 2 shared queries, low impressions each
   const beforeRows = [row('q1', 5, 100), row('q2', 5, 100)];
   const afterRows  = [row('q1', 0, 100), row('q2', 0, 100),
-                      // lots of new queries to inflate the after-total if fix wasn't applied
+                      // new queries must not count toward the impressions floor
                       ...Array.from({ length: 50 }, (_, i) => row(`new-${i}`, 0, 20))];
 
   const result = checkCtr(beforeRows, afterRows);

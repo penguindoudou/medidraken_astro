@@ -27,11 +27,9 @@ function assert(condition, message) {
 
 console.log('— redirects-map canary —\n');
 
-// 1. Map must not be empty
 const entryCount = Object.keys(map).length;
 assert(entryCount > 0, `Map is non-empty (got ${entryCount} entries)`);
 
-// 2. Spot-check known redirect sources
 const knownSources = [
   '/taiji.html',
   '/taiji',
@@ -43,7 +41,6 @@ for (const from of knownSources) {
   assert(from in map, `Known redirect source "${from}" is present`);
 }
 
-// 3. Spot-check known target values (full absolute URLs)
 assert(
   map['/taiji.html'] === 'https://www.medidraken.com/kurser/tai-chi/',
   '/taiji.html → https://www.medidraken.com/kurser/tai-chi/',
@@ -57,7 +54,6 @@ assert(
   '/qigong → https://www.medidraken.com/kurser/medicinsk-qigong/',
 );
 
-// 4. All targets must be non-empty strings starting with https://
 const badTargets = Object.entries(map).filter(
   ([, v]) => !v || typeof v !== 'string' || !v.startsWith('https://'),
 );
@@ -70,7 +66,7 @@ assert(
   }`,
 );
 
-// 5. All targets end with a trailing slash (Astro trailingSlash: 'always')
+// astro.config.mjs sets trailingSlash: 'always'
 const noTrailingSlash = Object.entries(map).filter(([, v]) => !v.endsWith('/'));
 assert(
   noTrailingSlash.length === 0,
@@ -81,6 +77,5 @@ assert(
   }`,
 );
 
-// Summary
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

@@ -37,40 +37,35 @@ function loadPendingEntries() {
   const dataDir = path.resolve(process.cwd(), 'plans/gsc-data');
   if (!fs.existsSync(dataDir)) return [];
 
-  // Find the most recent canon-audit file
-  const files = fs.readdirSync(dataDir)
+  const latestAudit = fs.readdirSync(dataDir)
     .filter(f => f.startsWith('canon-audit-') && f.endsWith('.json'))
     .sort()
-    .reverse();
+    .at(-1);
 
-  if (files.length === 0) return [];
+  if (!latestAudit) return [];
 
   let report;
   try {
-    report = JSON.parse(fs.readFileSync(path.join(dataDir, files[0]), 'utf8'));
+    report = JSON.parse(fs.readFileSync(path.join(dataDir, latestAudit), 'utf8'));
   } catch {
     return [];
   }
 
-  // Only .html ghosts with needsReview=true — these are the ones that need
-  // an explicit redirect entry. http:// and non-www variants are handled by
-  // Cloudflare and never need an astro.config.mjs entry.
+  // Only .html ghosts need a redirect entry: Cloudflare already handles http:// and non-www variants.
   const pending = (report.htmlGhosts || []).filter(e => e.needsReview);
 
   return pending.map(e => {
-    // Extract just the path from the bad URL for use as the redirect key
     let fromPath;
     try {
       fromPath = new URL(e.badUrl).pathname;
     } catch {
       fromPath = e.badUrl.replace(/^https?:\/\/[^/]+/, '') || '/';
     }
-    // Strip www prefix duplicates — the redirect key is just the path
     return {
       fromPath,
       badUrl: e.badUrl,
       suggestedTarget: e.canonical,
-      source: files[0],
+      source: latestAudit,
     };
   });
 }
@@ -80,29 +75,25 @@ function loadPendingEntries() {
 function addEntry(from, to) {
   let config = fs.readFileSync(CONFIG_PATH, 'utf8');
 
-  // Normalise: ensure target starts with / or is a full URL
-  const target = to.startsWith('http') ? to : (to.startsWith('/') ? to : '/' + to);
+  const target = to.startsWith('http') || to.startsWith('/') ? to : '/' + to;
 
-  // Find the closing brace of the redirects block and insert before it
-  // Matches the pattern:   redirects: { ... }
   const redirectsBlockRe = /(redirects\s*:\s*\{[^}]*)(})/s;
   const match = redirectsBlockRe.exec(config);
   if (!match) {
     throw new Error('Could not locate redirects block in astro.config.mjs');
   }
 
-  // Check if the from path already exists
   const escapedFrom = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (new RegExp(`['"]${escapedFrom}['"]`).test(match[1])) {
     throw new Error(`Entry for '${from}' already exists`);
   }
 
   const newLine = `\n    '${from}':      '${target}',`;
-  // Ensure the closing brace sits on its own line
   const insertAt = match.index + match[1].length;
   const before   = config.slice(0, insertAt);
-  const after    = config.slice(insertAt); // starts with '}'
-  const updated  = before + newLine + (before.endsWith('\n') ? '' : '\n  ') + after;
+  const fromClosingBrace = config.slice(insertAt);
+  const newlineBeforeBrace = before.endsWith('\n') ? '' : '\n  ';
+  const updated  = before + newLine + newlineBeforeBrace + fromClosingBrace;
 
   fs.writeFileSync(CONFIG_PATH, updated);
 }
@@ -562,7 +553,6 @@ function buildPage(rows, pending = []) {
         const data = await res.json();
 
         if (data.ok) {
-          // Replace the row with a success indicator, then fade it out
           tr.querySelector('.status').innerHTML = '<span class="badge-ok">✅ added</span>';
           tr.querySelector('td.actions').innerHTML = '';
           input.disabled = true;

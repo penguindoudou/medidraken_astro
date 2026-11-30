@@ -4,117 +4,105 @@
  *
  * Prunes old gsc-keywords-*.json snapshots from plans/gsc-data/.
  *
- * Keep set = (N most recent by filename) ∪ (any file dated YYYY-MM-01)
- * Delete set = all gsc-keywords-*.json NOT in the keep set
+ * Each snapshot holds the previous 30 days of GSC data, so snapshots taken a few
+ * days apart are nearly identical. The keep set is:
+ *   - last RECENT_DAYS (default 90): the last fetch of each day
+ *   - older: a chain of snapshots at least CHECKPOINT_GAP_DAYS apart, so each one
+ *     covers its own month and together they form a continuous history
  *
- * Runs as dry-run by default.  Pass --confirm to actually delete.
- * Pass --keep N to override the default of 12 kept files.
+ * Runs as dry-run by default. Pass --confirm to actually delete.
+ * plans/gsc-data/ is git-ignored, so deleted snapshots cannot be restored.
  *
  * Usage:
- *   node scripts/gsc/prune-snapshots.js              # dry run
- *   node scripts/gsc/prune-snapshots.js --confirm    # delete
- *   node scripts/gsc/prune-snapshots.js --keep 8     # keep only 8 most recent
+ *   node scripts/gsc/prune-snapshots.js                    # dry run
+ *   node scripts/gsc/prune-snapshots.js --confirm          # delete
+ *   node scripts/gsc/prune-snapshots.js --recent-days 60   # keep daily snapshots for 60 days instead of 90
  */
 
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-// ---------------------------------------------------------------------------
-// Config
-// ---------------------------------------------------------------------------
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
 
-const DATA_DIR    = path.resolve(__dirname, '../../plans/gsc-data');
-const FILE_GLOB   = /^gsc-keywords-(.+)\.json$/;
+const DATA_DIR = path.resolve(__dirname, '../../plans/gsc-data');
 
-// Parse CLI args
-const args       = process.argv.slice(2);
-const DRY_RUN    = !args.includes('--confirm');
-const KEEP_INDEX = args.indexOf('--keep');
-const KEEP_N     = KEEP_INDEX !== -1 ? parseInt(args[KEEP_INDEX + 1], 10) : 12;
+// The first fetch of a day is gsc-keywords-YYYY-MM-DD.json, later ones get a -HHMMSS suffix.
+const SNAPSHOT_RE = /^gsc-keywords-(\d{4}-\d{2}-\d{2})(?:-(\d{6}))?\.json$/;
 
-if (Number.isNaN(KEEP_N) || KEEP_N < 1) {
-  console.error('Error: --keep requires a positive integer.');
+// 28, not 30, so fetching on the same date every month always qualifies, February included.
+const CHECKPOINT_GAP_DAYS = 28;
+
+const args        = process.argv.slice(2);
+const DRY_RUN     = !args.includes('--confirm');
+const DAYS_INDEX  = args.indexOf('--recent-days');
+const RECENT_DAYS = DAYS_INDEX !== -1 ? parseInt(args[DAYS_INDEX + 1], 10) : 90;
+
+if (Number.isNaN(RECENT_DAYS) || RECENT_DAYS < 1) {
+  console.error('Error: --recent-days requires a positive integer.');
   process.exit(1);
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/**
- * Extract the date portion from a snapshot filename.
- * Handles both:
- *   gsc-keywords-2026-07-31.json          → "2026-07-31"
- *   gsc-keywords-2026-08-04-015747.json   → "2026-08-04"  (timestamp suffix stripped)
- *
- * Returns null if the filename doesn't match the expected pattern.
- */
-function extractDate(filename) {
-  const match = filename.match(/^gsc-keywords-(\d{4}-\d{2}-\d{2})/);
-  return match ? match[1] : null;
+function daysBetween(fromDate, toDate) {
+  return Math.round((Date.parse(toDate) - Date.parse(fromDate)) / 86_400_000);
 }
 
-/**
- * Given the full list of snapshot filenames (sorted ascending),
- * returns a Set of the earliest file per calendar month.
- * e.g. if July has 2026-07-03 and 2026-07-31, only 2026-07-03 is kept.
- */
-function monthlyCheckpoints(files) {
-  const seen = new Map(); // "YYYY-MM" → first filename encountered
-  for (const f of files) {
-    const dateStr = extractDate(f);
-    if (!dateStr) continue;
-    const month = dateStr.slice(0, 7); // "YYYY-MM"
-    if (!seen.has(month)) seen.set(month, f);
+function readSnapshots() {
+  return fs.readdirSync(DATA_DIR)
+    .map(file => {
+      const m = file.match(SNAPSHOT_RE);
+      return m && { file, date: m[1], time: m[2] ?? '' };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+}
+
+/** Last fetch of each day, oldest day first. Expects `snapshots` sorted by date and time. */
+function lastFetchPerDay(snapshots) {
+  const byDate = new Map();
+  for (const s of snapshots) byDate.set(s.date, s);
+  return [...byDate.values()];
+}
+
+function checkpointChain(dailySnapshots) {
+  const chain = [];
+  for (const s of dailySnapshots) {
+    const previous = chain.at(-1);
+    if (!previous || daysBetween(previous.date, s.date) >= CHECKPOINT_GAP_DAYS) chain.push(s);
   }
-  return new Set(seen.values());
+  return chain;
 }
-
-// ---------------------------------------------------------------------------
-// Main
-// ---------------------------------------------------------------------------
 
 function main() {
-  // 1. Collect all gsc-keywords-*.json files
-  let allFiles;
+  let snapshots;
   try {
-    allFiles = fs.readdirSync(DATA_DIR)
-      .filter(f => FILE_GLOB.test(f))
-      .sort(); // lexicographic = chronological for YYYY-MM-DD prefixes
+    snapshots = readSnapshots();
   } catch (err) {
     console.error(`Error reading data directory: ${DATA_DIR}\n${err.message}`);
     process.exit(1);
   }
 
-  if (allFiles.length === 0) {
+  if (snapshots.length === 0) {
     console.log('No gsc-keywords-*.json files found. Nothing to prune.');
     return;
   }
 
-  // 2. Build keep set
-  //    a) N most recent (last N when sorted ascending)
-  const nMostRecent = new Set(allFiles.slice(-KEEP_N));
+  const today  = new Date().toISOString().slice(0, 10);
+  const daily  = lastFetchPerDay(snapshots);
+  const recent = daily.filter(s => daysBetween(s.date, today) < RECENT_DAYS);
+  const checkpoints = checkpointChain(daily.filter(s => daysBetween(s.date, today) >= RECENT_DAYS));
 
-  //    b) Earliest fetch per calendar month (monthly checkpoints)
-  const monthlyCheckpointSet = monthlyCheckpoints(allFiles);
+  const keepSet  = new Set([...recent, ...checkpoints].map(s => s.file));
+  const checkpointFiles = new Set(checkpoints.map(s => s.file));
+  const toDelete = snapshots.filter(s => !keepSet.has(s.file));
 
-  const keepSet = new Set([...nMostRecent, ...monthlyCheckpointSet]);
-
-  // 3. Delete set = everything not in keepSet
-  const toDelete = allFiles.filter(f => !keepSet.has(f));
-
-  // 4. Report
   const label = DRY_RUN ? '[DRY RUN] ' : '';
 
   console.log(`\n${label}gsc:prune — snapshot pruner`);
   console.log(`  Data dir : ${DATA_DIR}`);
-  console.log(`  Total    : ${allFiles.length} gsc-keywords-*.json files`);
-  console.log(`  Keep N   : ${KEEP_N} most recent`);
-  console.log(`  Keep set : ${keepSet.size} files (${nMostRecent.size} recent + ${monthlyCheckpointSet.size} monthly checkpoints)\n`);
+  console.log(`  Total    : ${snapshots.length} gsc-keywords-*.json files`);
+  console.log(`  Keep set : ${keepSet.size} files (${recent.length} daily from the last ${RECENT_DAYS} days + ${checkpoints.length} checkpoints ≥${CHECKPOINT_GAP_DAYS} days apart)\n`);
 
   if (toDelete.length === 0) {
     console.log('✅  Nothing to prune — all files are in the keep set.');
@@ -122,37 +110,31 @@ function main() {
   }
 
   console.log(`Files that ${DRY_RUN ? 'would be' : 'will be'} deleted (${toDelete.length}):`);
-  for (const f of toDelete) {
-    const dateStr = extractDate(f) ?? '?';
-    console.log(`  🗑  ${f}  (${dateStr})`);
+  for (const s of toDelete) {
+    console.log(`  🗑  ${s.file}`);
   }
 
   console.log('\nFiles that will be kept:');
-  for (const f of [...keepSet].sort()) {
-    const tag = monthlyCheckpointSet.has(f) && !nMostRecent.has(f)
-      ? '  📅 monthly checkpoint'
-      : '';
-    console.log(`  ✅  ${f}${tag}`);
+  for (const file of [...keepSet].sort()) {
+    console.log(`  ✅  ${file}${checkpointFiles.has(file) ? '  📅 checkpoint' : ''}`);
   }
 
-  // 5. Execute (if not dry run)
   if (DRY_RUN) {
     console.log('\n⚠️  Dry run — nothing deleted.');
-    console.log('   Run `npm run gsc:prune:run` to actually delete.');
+    console.log('   Run `npm run gsc:prune:run` to actually delete. Deleted snapshots cannot be restored.');
     return;
   }
 
   let deleted = 0;
   let errors  = 0;
 
-  for (const f of toDelete) {
-    const fullPath = path.join(DATA_DIR, f);
+  for (const s of toDelete) {
     try {
-      fs.unlinkSync(fullPath);
-      console.log(`  ✔  Deleted: ${f}`);
+      fs.unlinkSync(path.join(DATA_DIR, s.file));
+      console.log(`  ✔  Deleted: ${s.file}`);
       deleted++;
     } catch (err) {
-      console.error(`  ✖  Failed to delete ${f}: ${err.message}`);
+      console.error(`  ✖  Failed to delete ${s.file}: ${err.message}`);
       errors++;
     }
   }

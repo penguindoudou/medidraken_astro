@@ -63,14 +63,13 @@ const MIN_POS_DELTA = flags['min-pos-delta'] ?? 1;   // only show moves ≥ this
 const MIN_IMP      = flags['min-imp']       ?? 0;    // only show queries with ≥ this impressions (in "after")
 const TOP_N        = flags['top']           ?? 30;   // max rows per section
 
-// ─── Disappeared / dropped thresholds ────────────────────────────────────────
-// Low-volume queries (<10 impressions in a 30-day window) disappear all the
-// time due to natural variance, GSC data lag, and sparse search demand — not
-// because rankings actually dropped. We only flag a query as "disappeared"
-// when it had enough impressions to be statistically meaningful.
+// ─── Disappeared thresholds ──────────────────────────────────────────────────
+// Low-volume queries vanish from a 30-day window all the time through sparse
+// demand and GSC data lag, not because rankings dropped.
 const MIN_GHOST_IMP    = flags['min-ghost-imp']    ?? 10;  // min impressions in "before" to flag as disappeared
 const MIN_GHOST_CLICKS = flags['min-ghost-clicks'] ?? 1;   // OR if it had real clicks, always flag it
 
+const LOW_VOLUME_IMP   = 20;                               // flagged but below this → marked "may be noise"
 // ─── Load snapshots ───────────────────────────────────────────────────────────
 
 const dataDir = path.resolve(process.cwd(), 'plans/gsc-data');
@@ -199,12 +198,9 @@ for (const query of allQueries) {
     continue;
   }
   if (b && !a) {
-    // Only flag as disappeared if it had meaningful volume in the before window.
-    // A query with <10 impressions can vanish from any 30-day window due to
-    // sparse search demand or GSC data lag — that's noise, not a ranking drop.
     const isSignificant = b.impressions >= MIN_GHOST_IMP || b.clicks >= MIN_GHOST_CLICKS;
     if (isSignificant) {
-      disappeared.push({ query, ...b, likelyCause: b.impressions < 20 ? 'low-volume' : 'investigate' });
+      disappeared.push({ query, ...b, likelyCause: b.impressions < LOW_VOLUME_IMP ? 'low-volume' : 'investigate' });
     }
     continue;
   }
