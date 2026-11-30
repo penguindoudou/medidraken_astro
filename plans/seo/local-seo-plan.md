@@ -165,7 +165,7 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 ### Phase 2: Behandling (worktree `local-seo/behandling`)
 - [ ] **B1** medicinsk-kinesisk-massage: variants plus the unchecked steps from `massage-nykoping-ranking-fix.md` (the H1/intro work now belongs on `/nykoping/`; anchor-text changes point to the location pages)
 - [ ] **B2** oljemassage variants (only the towns where it's offered)
-- [ ] **B3** `/behandling/` index: LocalAvailability and switcher
+- [ ] **B3** `/behandling/` index: LocalAvailability and switcher. Also give it a real title: today it renders as just "Behandling | Medidraken". An older note in the page suggested "Behandlingar i Nyköping & Gnesta | Akupunktur & Medicinsk Kinesisk Massage | Medidraken". Before using it, shorten it (87 characters; the playbook says ~60) and check it against the "X i Stad" rule in `cannibalization-playbook.md`, since this is a general page.
 - [ ] **B4** Stage-2 title change for akupunktur, if GSC supports it
 
 ### Phase 2b: Nyköping-first symptom pages (small, can run right after the pilot)
