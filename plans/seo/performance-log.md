@@ -1,6 +1,6 @@
 # Performance log
 
-Keep one row per measured page and date: the numbers worth keeping from a Lighthouse run. Delete the raw reports (about 700 KB each) afterwards. To measure, use the web-perf skill: Lighthouse 13 through `npx`, with agent-browser's Chrome, summarized with `~/.claude/skills/web-perf/scripts/lh-summary.py`. Run Lighthouse from a scratch directory: on WSL each run leaves a `C:\Users\...\lighthouse.*` folder in the current directory.
+Keep one row per measured page and date: the numbers worth keeping from a Lighthouse run. Delete the raw reports (about 700 KB each) afterwards. To measure, use the page-speed skill: Lighthouse 13 through `npx`, with agent-browser's Chrome, summarized with `~/.agents/skills/page-speed/scripts/lh-summary.py`. Run Lighthouse from a scratch directory: on WSL each run leaves a `C:\Users\...\lighthouse.*` folder in the current directory.
 
 **Only compare rows measured the same way.** Every row is lab mobile (Lighthouse default: Moto G-class device, simulated slow 4G), median of 3 runs, against one of:
 - **Live:** https://www.medidraken.com
