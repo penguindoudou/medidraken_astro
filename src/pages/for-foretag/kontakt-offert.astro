@@ -8,131 +8,119 @@ import Icon from '../../components/Icon.astro';
 
 import heroImage from '../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 import { siteConfig } from '../../data/site.ts';
+import { guardSubmission, sendToTelegram, TURNSTILE_SITE_KEY } from '../../lib/form-guard.ts';
+import type { FormRules } from '../../lib/form-spam-rules.ts';
+
+const serviceGroups = [
+  { parent: "Friskvård på Arbetsplatsen", subs: ["Medicinsk Qigong & Tai Chi", "Behandlingar på Plats"] },
+  { parent: "Event & Aktivitet", subs: ["Workshop: Introduktion till Stresshantering", "Uppvisning & Prova-på"] },
+  { parent: "Samarbeten", subs: ["Samarbete: Boka Kurser", "Samarbete: Boka Behandlingar", "Samarbete: Boka Instruktörsutbildning"] },
+  { parent: "Specialförfrågan", subs: [] }
+];
+
+const formRules: FormRules = {
+  required: ['companyName', 'contactPerson', 'email', 'phone', 'message'],
+  textFields: ['message', 'specialRequest'],
+  nameFields: ['companyName', 'contactPerson'],
+  phoneField: 'phone',
+  checkboxGroups: [{ field: 'services[]', options: serviceGroups.flatMap((group) => [group.parent, ...group.subs]) }],
+  requireOneOf: [],
+};
 
 let formStatus = Astro.url.searchParams.get('skickat') === '1' ? 'success' : '';
 
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
-    
-    if (data.get("website")) {
-      return Astro.redirect('/for-foretag/kontakt-offert?skickat=1', 302);
+    const guard = await guardSubmission('foretag', data, Astro.request, formRules);
+
+    if (guard.outcome === 'honeypot') {
+      return Astro.redirect('/for-foretag/kontakt-offert/?skickat=1', 302);
     }
+    if (guard.outcome === 'accepted') {
+      const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    let botToken = import.meta.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || (Astro.locals as any).runtime?.env?.TELEGRAM_BOT_TOKEN;
-    const chatId = import.meta.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_CHAT_ID || (Astro.locals as any).runtime?.env?.TELEGRAM_CHAT_ID;
-    
-    // Tolerates a token pasted with quotes or with the URL's 'bot' prefix.
-    if (botToken) {
-      botToken = botToken.trim().replace(/^['"]|['"]$/g, '').replace(/^bot/i, '');
-    }
+      const now = new Date();
+      const timestamp = now.toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-    const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const clinicMap: Record<string, string> = {
+        'gnesta': 'Gnesta',
+        'nykoping': 'Nyköping',
+        'oxelosund': 'Oxelösund',
+      };
 
-    const now = new Date();
-    const timestamp = now.toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      let text = `💼 <b>Ny Offertförfrågan (Företag)</b>  <i>${esc(timestamp)}</i>\n`;
+      text += `━━━━━━━━━━━━━━━━━━\n`;
+      text += `🏢 <b>Kontaktuppgifter</b>\n`;
+      text += `<b>Företag:</b> ${esc(data.get("companyName") || "–")}\n`;
+      text += `<b>Kontaktperson:</b> ${esc(data.get("contactPerson") || "–")}\n`;
+      text += `<b>E-post:</b> ${esc(data.get("email") || "–")}\n`;
+      text += `<b>Telefon:</b> ${esc(data.get("phone") || "–")}\n`;
 
-    const clinicMap: Record<string, string> = {
-      'gnesta': 'Gnesta',
-      'nykoping': 'Nyköping',
-      'oxelosund': 'Oxelösund',
-    };
-
-    let text = `💼 <b>Ny Offertförfrågan (Företag)</b>  <i>${esc(timestamp)}</i>\n`;
-    text += `━━━━━━━━━━━━━━━━━━\n`;
-    text += `🏢 <b>Kontaktuppgifter</b>\n`;
-    text += `<b>Företag:</b> ${esc(data.get("companyName") || "–")}\n`;
-    text += `<b>Kontaktperson:</b> ${esc(data.get("contactPerson") || "–")}\n`;
-    text += `<b>E-post:</b> ${esc(data.get("email") || "–")}\n`;
-    text += `<b>Telefon:</b> ${esc(data.get("phone") || "–")}\n`;
-
-    text += `\n━━━━━━━━━━━━━━━━━━\n`;
-    text += `🎯 <b>Önskade Tjänster</b>\n`;
-
-    const services = data.getAll("services[]") as string[];
-    if (services.length > 0) {
-      const groups = [
-        { parent: "Friskvård på Arbetsplatsen", subs: ["Medicinsk Qigong & Tai Chi", "Behandlingar på Plats"] },
-        { parent: "Event & Aktivitet", subs: ["Workshop: Introduktion till Stresshantering", "Uppvisning & Prova-på"] },
-        { parent: "Samarbeten", subs: ["Samarbete: Boka Kurser", "Samarbete: Boka Behandlingar", "Samarbete: Boka Instruktörsutbildning"] },
-        { parent: "Specialförfrågan", subs: [] }
-      ];
-
-      groups.forEach(group => {
-        const hasParent = services.includes(group.parent);
-        const selectedSubs = group.subs.filter(s => services.includes(s));
-        if (hasParent || selectedSubs.length > 0) {
-          text += `▸ <b>${esc(group.parent)}</b>\n`;
-          selectedSubs.forEach(sub => text += `  – ${esc(sub)}\n`);
-        }
-      });
-    } else {
-      text += `<i>Inga tjänster valda</i>\n`;
-    }
-
-    const specialRequest = data.get("specialRequest");
-    if (specialRequest && services.includes("Specialförfrågan")) {
-      text += `<b>Specialförfrågan detaljer:</b> ${esc(specialRequest)}\n`;
-    }
-
-    text += `\n━━━━━━━━━━━━━━━━━━\n`;
-    text += `📋 <b>Detaljer & Genomförande</b>\n`;
-
-    const participants = data.get("participants");
-    const period = data.get("period");
-    const sessions = data.get("sessions");
-    const budget = data.get("budget");
-
-    if (participants) text += `<b>Deltagare:</b> ${esc(participants)}\n`;
-    if (period) text += `<b>Önskad period:</b> ${esc(period)}\n`;
-    if (sessions) text += `<b>Omfattning:</b> ${esc(sessions)}\n`;
-    if (budget) text += `<b>Budget:</b> ${esc(budget)}\n`;
-
-    if (!participants && !period && !sessions && !budget) {
-      text += `<i>Inga detaljer angivna</i>\n`;
-    }
-
-    text += `\n━━━━━━━━━━━━━━━━━━\n`;
-    text += `📍 <b>Plats för Genomförande</b>\n`;
-
-    const locationType = data.get("locationType");
-    if (locationType === 'hos_er') {
-      text += `<b>Plats:</b> Hos företaget\n`;
-      const address = data.get("address");
-      if (address) text += `<b>Adress:</b> ${esc(address)}\n`;
-    } else {
-      text += `<b>Plats:</b> Hos Medidraken\n`;
-      const clinic = data.get("clinic") as string | null;
-      if (clinic) text += `<b>Mottagning:</b> ${esc(clinicMap[clinic] || clinic)}\n`;
-    }
-
-    const message = data.get("message");
-    if (message) {
       text += `\n━━━━━━━━━━━━━━━━━━\n`;
-      text += `💬 <b>Meddelande</b>\n${esc(message)}`;
-    }
+      text += `🎯 <b>Önskade Tjänster</b>\n`;
 
-    // Telegram rejects messages over 4096 characters.
-    if (text.length > 4000) {
-      text = text.substring(0, 4000) + '... [Klippt]';
-    }
+      const services = data.getAll("services[]") as string[];
+      if (services.length > 0) {
+        serviceGroups.forEach(group => {
+          const hasParent = services.includes(group.parent);
+          const selectedSubs = group.subs.filter(s => services.includes(s));
+          if (hasParent || selectedSubs.length > 0) {
+            text += `▸ <b>${esc(group.parent)}</b>\n`;
+            selectedSubs.forEach(sub => text += `  – ${esc(sub)}\n`);
+          }
+        });
+      } else {
+        text += `<i>Inga tjänster valda</i>\n`;
+      }
 
-    if (botToken && chatId) {
-       const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-         method: 'POST',
-         headers: { 'Content-Type': 'application/json' },
-         body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: 'HTML' })
-       });
-       if (response.ok) {
-         return Astro.redirect('/for-foretag/kontakt-offert?skickat=1', 302);
-       } else {
-         formStatus = 'error';
-         console.error("Telegram API Error:", await response.text());
-       }
-    } else {
-      console.error("Missing telegram credentials");
-      formStatus = 'error';
+      const specialRequest = data.get("specialRequest");
+      if (specialRequest && services.includes("Specialförfrågan")) {
+        text += `<b>Specialförfrågan detaljer:</b> ${esc(specialRequest)}\n`;
+      }
+
+      text += `\n━━━━━━━━━━━━━━━━━━\n`;
+      text += `📋 <b>Detaljer & Genomförande</b>\n`;
+
+      const participants = data.get("participants");
+      const period = data.get("period");
+      const sessions = data.get("sessions");
+      const budget = data.get("budget");
+
+      if (participants) text += `<b>Deltagare:</b> ${esc(participants)}\n`;
+      if (period) text += `<b>Önskad period:</b> ${esc(period)}\n`;
+      if (sessions) text += `<b>Omfattning:</b> ${esc(sessions)}\n`;
+      if (budget) text += `<b>Budget:</b> ${esc(budget)}\n`;
+
+      if (!participants && !period && !sessions && !budget) {
+        text += `<i>Inga detaljer angivna</i>\n`;
+      }
+
+      text += `\n━━━━━━━━━━━━━━━━━━\n`;
+      text += `📍 <b>Plats för Genomförande</b>\n`;
+
+      const locationType = data.get("locationType");
+      if (locationType === 'hos_er') {
+        text += `<b>Plats:</b> Hos företaget\n`;
+        const address = data.get("address");
+        if (address) text += `<b>Adress:</b> ${esc(address)}\n`;
+      } else {
+        text += `<b>Plats:</b> Hos Medidraken\n`;
+        const clinic = data.get("clinic") as string | null;
+        if (clinic) text += `<b>Mottagning:</b> ${esc(clinicMap[clinic] || clinic)}\n`;
+      }
+
+      const message = data.get("message");
+      if (message) {
+        text += `\n━━━━━━━━━━━━━━━━━━\n`;
+        text += `💬 <b>Meddelande</b>\n${esc(message)}`;
+      }
+
+      if (await sendToTelegram(text, guard.flags)) {
+        return Astro.redirect('/for-foretag/kontakt-offert/?skickat=1', 302);
+      }
     }
+    formStatus = 'error';
   } catch (e) {
     console.error("Form processing error:", e);
     formStatus = 'error';
@@ -186,7 +174,8 @@ if (Astro.request.method === "POST") {
                                 Något gick fel när förfrågan skulle skickas. Vänligen försök igen eller kontakta oss via telefon eller e-post.
                             </div>
                         )}
-                <form action="/for-foretag/kontakt-offert" method="POST" class="space-y-8"
+                <form action="/for-foretag/kontakt-offert/" method="POST" class="space-y-8"
+                    @submit="if (!$root.querySelector('[name=cf-turnstile-response]')?.value) { validationError = 'Verifieringen är inte klar än. Vänta en sekund, eller klicka i rutan ovanför knappen, och försök igen.'; $event.preventDefault(); }"
                     x-data="{ 
                         locationType: 'hos_er',
                         companyName: '',
@@ -201,6 +190,7 @@ if (Astro.request.method === "POST") {
                         clinic: '',
                         message: '',
                         selectedServices: [],
+                        validationError: '',
                         init() {
                             const params = new URLSearchParams(window.location.search);
                             const type = params.get('type');
@@ -236,6 +226,7 @@ if (Astro.request.method === "POST") {
                     
                     {/* Honeypot: bots fill this hidden field, people do not */}
                     <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
+                    <input type="hidden" name="form_started" value={Date.now()} />
 
                     <div class="space-y-5">
                         <h3 class="text-xl font-bold text-brand-earth-dark flex items-center">
@@ -514,6 +505,13 @@ if (Astro.request.method === "POST") {
                             <textarea id="message" name="message" x-model="message" rows="5" required
                                 class="w-full border-neutral-300 rounded-md shadow-sm focus:border-brand-sky focus:ring focus:ring-brand-sky/20 transition-all p-3 border bg-neutral-50/50"></textarea>
                         </div>
+                    </div>
+
+                    <div class="cf-turnstile mt-8" data-sitekey={TURNSTILE_SITE_KEY} data-action="foretag" data-language="sv" data-theme="light"></div>
+                    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+                    <div x-show="validationError" x-cloak class="bg-red-50 text-red-600 p-4 rounded-lg border border-red-200 text-sm font-medium mt-4">
+                        <span x-text="validationError"></span>
                     </div>
 
                     <button type="submit" class="w-full btn btn-primary-on-dark mt-8 text-center justify-center py-4 text-lg">
