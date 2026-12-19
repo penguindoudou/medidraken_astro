@@ -56,7 +56,7 @@ const serviceSchema = townServiceSchema({
     <Breadcrumbs items={[{ name: loc.name, path: hubHref(town) }, { name: 'Akupunktur', path: townHref(BASE_PATH, town) }]} />
 
     <AkupunkturPractitioner>
-        <SectionHeader align="left" eyebrow={`Akupunktur ${loc.inName}`} title={page.introHeading} class="mb-0">
+        <SectionHeader align="left" eyebrow={`Akupunktur ${loc.inName}`} title={page.introHeading} flush>
             <div class="mt-5 space-y-4 text-lg text-neutral-700 [&_p]:text-lg">
                 <Content />
             </div>

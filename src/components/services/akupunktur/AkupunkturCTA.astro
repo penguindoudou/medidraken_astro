@@ -16,12 +16,12 @@ const loc = town ? locations[town] : undefined;
 const links = [
     loc
         ? { icon: 'pin', title: `Mottagningen ${loc.inName}`, text: 'Allt vi erbjuder här', href: hubHref(loc.slug) }
-        : { icon: 'pin', title: 'Tre mottagningar', text: 'Nyköping, Gnesta och Oxelösund', href: '/kontakt/#mottagningar' },
+        : { icon: 'pin', title: 'Tre mottagningar', text: 'Nyköping, Gnesta och Oxelösund', href: '#mottagningar' },
     { icon: 'shield_health', title: 'Friskvårdsbidrag', text: 'Alla våra behandlingar är godkända', href: '/friskvardsbidrag/' },
     { icon: 'present', title: 'Presentkort', text: 'Ge bort en behandling', href: '/presentkort/' },
 ];
 ---
-<BookingBand title={loc ? `Boka akupunktur ${loc.inName}` : 'Redo att ta första steget?'} href={ctaHref} eyebrow={loc ? 'Redo att ta första steget?' : 'Boka tid'}>
+<BookingBand title={loc ? `Boka akupunktur ${loc.inName}` : 'Redo att ta första steget?'} href={ctaHref} eyebrow={loc ? 'Nästa steg' : 'Boka tid'}>
     <p>
         Vi hjälper dig att hitta rätt behandling för just dig. Många av våra klienter upplever tydlig
         skillnad i smärta och funktion efter cirka 3 behandlingar.

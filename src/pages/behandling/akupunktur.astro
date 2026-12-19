@@ -20,7 +20,7 @@ const serviceSchema = generalServiceSchema({
     name: 'Akupunktur',
     serviceType: 'Acupuncture',
     pageUrl: `${siteConfig.url}/behandling/akupunktur/`,
-    description,
+    description: 'Akupunktur mot smärta, stress, sömnbesvär och obalanser med traditionell kinesisk medicin (TCM), på våra mottagningar i Nyköping, Gnesta och Oxelösund.',
     towns: townsFor('/behandling/akupunktur/'),
 });
 ---
@@ -30,7 +30,7 @@ const serviceSchema = generalServiceSchema({
         eyebrow="Traditionell kinesisk medicin" title="Akupunktur" subtitle="Minska smärta, stress & återfå balans"
         lead="Vill du hitta tillbaka till kroppens naturliga balans och potential? Oavsett om det handlar om att minska smärta och stress, eller att proaktivt stärka din energi och motståndskraft, så är akupunktur en tusenårig läkekonst där specifika punkter stimuleras för att återställa kroppens naturliga energiflöde (Qi) och läkningsförmåga."
         bookingHref={ctaHref}
-        trust={['Linnéa Mao, läkare i traditionell kinesisk medicin', 'Linnéa har hjälpt patienter i Sverige sedan 2007', 'Godkänt för friskvårdsbidrag']} />
+        trust={['Linnéa Mao, läkare i traditionell kinesisk medicin', 'Godkänt för friskvårdsbidrag', 'Tider alla dagar efter överenskommelse']} />
     <LocationSwitcher basePath="/behandling/akupunktur/" />
     <AkupunkturPractitioner />
     <AkupunkturConditions />

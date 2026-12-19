@@ -15,16 +15,18 @@ const { id, src, fallbackHref, title, teaser } = Astro.props;
 const panelId = `${id}-innehall`;
 ---
 <div class="fetch-fold" data-fetch-fold data-src={src}>
+    <h3 class="m-0 font-body font-normal text-base">
     <a href={fallbackHref} data-no-localize data-fold-toggle aria-controls={panelId}
         class="group flex items-center gap-4 md:gap-6 card-v2 p-5 md:p-7 no-underline transition-all duration-300 ease-calm hover:shadow-lift hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
         <span class="flex-1 min-w-0">
             <span id={id} class="block font-heading text-xl md:text-2xl font-bold text-brand-earth-dark leading-snug">{title}</span>
             <span class="block text-sm md:text-base text-neutral-600 mt-1">{teaser}</span>
         </span>
-        <span class="h-10 w-10 shrink-0 rounded-full bg-brand-sky text-white flex items-center justify-center transition-transform duration-300 ease-calm group-aria-expanded:rotate-180" aria-hidden="true">
+        <span class="h-10 w-10 shrink-0 rounded-full bg-brand-sky text-white flex items-center justify-center transition-transform duration-300 ease-calm group-aria-expanded:rotate-180 group-aria-busy:animate-pulse" aria-hidden="true">
             <svg data-fold-icon class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" /></svg>
         </span>
     </a>
+    </h3>
     <div id={panelId} data-fold-panel role="region" aria-labelledby={id} hidden class="mt-4"></div>
     <div data-fold-close-row hidden class="text-center mt-6">
         <button type="button" data-fold-close class="btn btn-ghost-on-light mb-0 inline-flex items-center gap-2 px-6 py-3 text-base shadow-none">
@@ -48,16 +50,22 @@ const panelId = `${id}-innehall`;
         toggle.addEventListener('keydown', (event) => {
             if (event.key !== ' ') return;
             event.preventDefault();
-            toggle.click();
+            if (!event.repeat) toggle.click();
         });
 
         let request: Promise<string> | null = null;
         // Start loading on hover/focus/touch, so the content is usually there by the time of the click.
+        // A failed request is forgotten, so the next attempt fetches again.
         const load = () =>
-            (request ??= fetch(src).then((r) => {
-                if (!r.ok) throw new Error(String(r.status));
-                return r.text();
-            }));
+            (request ??= fetch(src)
+                .then((r) => {
+                    if (!r.ok) throw new Error(String(r.status));
+                    return r.text();
+                })
+                .catch((error) => {
+                    request = null;
+                    throw error;
+                }));
         ['pointerenter', 'focus', 'touchstart'].forEach((type) => toggle.addEventListener(type, () => load().catch(() => {}), { once: true, passive: true }));
 
         const setOpen = (open: boolean) => {
@@ -67,12 +75,15 @@ const panelId = `${id}-innehall`;
         };
 
         toggle.addEventListener('click', async (event) => {
+            // Ctrl/Cmd/Shift/middle click keeps the link's own behaviour (open the general page in a new tab).
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
             event.preventDefault();
+            if (toggle.hasAttribute('aria-busy')) return;
             if (toggle.getAttribute('aria-expanded') === 'true') return setOpen(false);
             if (!panel.childElementCount) {
                 toggle.setAttribute('aria-busy', 'true');
                 try {
-                    panel.innerHTML = await load();
+                    panel.innerHTML = await load().catch(() => load());
                 } catch {
                     window.location.href = toggle.href;
                     return;

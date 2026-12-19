@@ -57,7 +57,7 @@ const groups: { title: string; note?: string; items: Service[] }[] = [
 
     <section class="section-standard bg-white">
         <div class="container-base max-w-6xl">
-            <SectionHeader eyebrow={`Medidraken ${loc.inName}`} title={page.introHeading}>
+            <SectionHeader eyebrow="Behandlingar, kurser och företag" title={page.introHeading}>
                 {entry.body?.trim() && <div class="mt-4 space-y-4 [&_p]:text-lg"><Content /></div>}
             </SectionHeader>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
@@ -81,7 +81,7 @@ const groups: { title: string; note?: string; items: Service[] }[] = [
         </div>
     </section>
 
-    <BookingBand title={`Boka tid ${loc.inName}`} href={ctaHref} eyebrow="Boka tid">
+    <BookingBand title={`Boka tid ${loc.inName}`} href={ctaHref} eyebrow="Alla dagar efter överenskommelse">
         <p>Alla besök sker efter tidsbokning. Hör av dig, så hittar vi tillsammans en tid som passar dig.</p>
     </BookingBand>
 

@@ -98,7 +98,7 @@ const modes = [
 
                 {routes.length > 0 && (
                     <div class="mt-10">
-                        <h4 class="font-heading text-xl font-bold text-brand-earth-dark m-0 mb-4">Gå hit från tåg eller buss</h4>
+                        <h4 class="font-heading text-xl font-bold text-brand-earth-dark m-0 mb-4">Promenadvägar från tåg och buss</h4>
                         <div class="space-y-3">
                             {primaryRoutes.map((r) => (
                                 <details name={`gangvagar-${town}`} class="group card-v2 open:shadow-lift transition-shadow">
@@ -143,7 +143,7 @@ const modes = [
                                 <details name={`gangvagar-${town}`} class="group rounded-card border border-brand-earth/10 bg-brand-earth-lightest/60 open:bg-white open:shadow-soft transition-shadow">
                                     <summary class="flex items-center gap-4 p-4 md:p-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
                                         <span class="flex-1 min-w-0">
-                                            <span class="block font-semibold text-brand-earth-dark">Närmare hållplatser</span>
+                                            <span class="block font-semibold text-brand-earth-dark">Hållplatser närmare mottagningen</span>
                                             <span class="block text-sm text-neutral-600 mt-0.5">{nearbyRoutes.map((r) => `${r.from.replace(/^Från hållplats /, '')} (${r.minutes} min)`).join(' · ')}</span>
                                         </span>
                                         <span class="h-8 w-8 shrink-0 rounded-full border border-brand-earth/20 text-brand-earth flex items-center justify-center transition-transform duration-300 ease-calm group-open:rotate-180" aria-hidden="true">
