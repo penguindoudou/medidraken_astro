@@ -1,0 +1,15 @@
+---
+// Hidden form field with the path of the page the visitor came from (same site only), so lead
+// counting can tell which page brought the enquiry. Read by guardSubmission in src/lib/form-guard.ts.
+---
+<input type="hidden" name="lead_page" value="" data-lead-page />
+<script>
+  for (const field of document.querySelectorAll<HTMLInputElement>('input[data-lead-page]')) {
+    try {
+      const from = new URL(document.referrer);
+      if (from.host === location.host && from.pathname !== location.pathname) field.value = from.pathname;
+    } catch {
+      // No referrer: the visitor came directly or from another site.
+    }
+  }
+</script>
