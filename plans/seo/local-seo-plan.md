@@ -191,6 +191,7 @@ One worktree each, same recipe as Phase 2. For courses, create only the towns wh
 
 ## 7. Backlog (later, when the owner is ready)
 - [ ] **DataForSEO rank tracking.** Today we can't see what a searcher **in Nyköping** sees: the owner's Chrome is placed in Gnesta, and headless tools get a captcha. DataForSEO works pay-as-you-go (no subscription, $50 minimum deposit, about $0.0006 per organic results page; Maps and Local Finder are billed separately, so check current prices). Its `location_name` gives a true Nyköping, Gnesta or Oxelösund view. Plan: a small `scripts/serp/` tracker for the queries in `plans/gsc-tracked.json`, recording organic top 10 plus the map pack per town, stored next to the GSC data. Pricing and test notes: `plans/tooling/web-research-review.md` and `web-research-tests.md`.
+  - 2026-12-19: account live (credentials in `~/.config/secrets.env`, $5 credit). Test call `serp/google/organic/live/regular` for "akupunktur nyköping" (location_code 2752, sv) returned real results incl. `local_pack` and `ai_overview`, $0.002. Caveat for the tracker: organic `url`/`domain` came back as Google `google.com/goto?url=…` redirect links, so match our results by title or `breadcrumb`, or test whether a specific `location_name` (e.g. Nyköping) / the advanced endpoint returns plain URLs. Balance check: `GET /v3/appendix/user_data` (free).
 
 ## 8. Open questions
 None blocking. P0.2b (parking, transit, landmarks), P0.3b (profile hours) and P0.4 (reviews) can arrive during the pilot.

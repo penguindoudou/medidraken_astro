@@ -3,10 +3,10 @@
 Claude does everything it can itself; these are only what needs a person. Ticked when done.
 
 ## Simon: one setup sitting (Claude walks you through it), in this order
-1. [ ] **Business Profile API access**: request it first, because Google's approval takes days to weeks. Free. Then one sign-in consent so Claude can manage all 3 profiles (posts, photos, review replies, numbers) and build a small dashboard.
-2. [ ] **Cloud environment** for `penguindoudou/medidraken_astro` in the Claude app, with `PUBLIC_COURSES_SHEET_URL`. Moves the heavy work off this PC.
-3. [ ] **Cloudflare: builds for non-production branches** (Workers & Pages → medidraken → Settings → Build → Branch control). Every pushed branch then gets a preview built on Cloudflare, not on this PC.
-4. [ ] **DataForSEO**: sign up with the affiliate link; put `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in `~/.config/secrets.env`.
+1. [x] **Business Profile API access**: requested 2026-12-19, case 2-0116000042249, waiting on Google (7–10 business days; see `gbp-api.md`). Request it first, because Google's approval takes days to weeks. Free. Then one sign-in consent so Claude can manage all 3 profiles (posts, photos, review replies, numbers) and build a small dashboard.
+2. [x] **Cloud environment** `medidraken` (default, Full network) for `penguindoudou/medidraken_astro`, with `PUBLIC_COURSES_SHEET_URL` (2026-12-19). Moves the heavy work off this PC.
+3. [x] **Cloudflare: builds for non-production branches**, on 2026-12-19 via the API (token `CLOUDFLARE_BUILDS_TOKEN`; trigger "Deploy non-production branches": `*` except `main`, `npx wrangler versions upload`, same env vars). Production stays `main`. Every pushed branch then gets a preview built on Cloudflare, not on this PC.
+4. [x] **DataForSEO**: account set up 2026-12-19, `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in `~/.config/secrets.env`, $5 starting credit (no top-up needed yet; minimum top-up $50).
 5. [ ] **End of a day:** double-click `Komprimera WSL-disken.bat` on the desktop (about 15 GB back on C:; it stops WSL).
 - [ ] Company email address for the QR codes and SMS texts.
 - [ ] Optional, later: photos of the clinics (Gnesta behandlingsstuga, Oxelösund entrance).
