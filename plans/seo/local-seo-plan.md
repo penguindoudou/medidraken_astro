@@ -138,10 +138,11 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 - [x] **A1** Split into `src/components/services/akupunktur/*` (Hero, Conditions, HowItWorks, Practitioner, CTA, FAQ). Normalised HTML diff vs. before: identical apart from entity encoding, comments and the new script tag.
 - [x] **A2** General page: `LocationSwitcher` under the hero, `LocationPicker` cards above the CTA
 - [x] **A2b** Minimal hubs `src/pages/[town]/index.astro`: hero, switcher, offers grouped (behandlingar/kurser/företag), LocationInfo
-- [x] **A3** `src/pages/[town]/behandling/akupunktur.astro` (skips "Hur fungerar" to stay shorter; links to the general page instead)
+- [x] **A3** `src/pages/[town]/behandling/akupunktur.astro`. "Hur fungerar akupunktur?" is a fold-out whose content is fetched from `/fragment/akupunktur-hur-fungerar/` when opened (`ui/FetchFold`; without JS it links to the general page), so the shared text isn't in each town page's HTML.
 - [~] **A4** Local copy written (Nyköping most depth) for the 3 akupunktur pages and 3 hubs. **Owner: Swedish tone review still to do.**
 - [ ] **A5** QA (done 2026-11-27 except Rich Results Test, which needs the live URL): `npm run build`; check each of the 4 pages for a unique title/description/H1, self canonical, valid JSON-LD (Rich Results Test), the switcher keeps you in your town when navigating, links from a location page stay in that town, the kontakt form preselects the town, mobile layout
 - [ ] **A6** Deploy, run `gsc:request-index` for the 3 new URLs, add a work-log entry
+- [~] **A8** Design v2 pilot (2026-12-19, waiting for owner review): reusable parts in `src/components/ui/` and tokens in `global.css`, used only on the 7 akupunktur/hub pages. Site-wide rollout after the owner approves the look.
 - [ ] **A7** Retro: what was awkward in the foundation? Fix it before the next section. Write a short "how to localize a page" checklist at the bottom of this file
 
 ### Phase 2: Behandling (worktree `local-seo/behandling`)
@@ -186,7 +187,7 @@ None blocking. Owner inputs that improve the pages: Gnesta/Oxelösund entrance p
 1. **Split** the general page into section components under `src/components/services/<service>/`. Sections that differ per town take props (`ctaHref`, `town?`). Diff the general page's HTML before/after (normalised whitespace): it must be unchanged.
 2. **Register** the path and towns in `src/data/localized/<section>.ts` (create the file and spread it into `localized-pages.ts` for a new section).
 3. **Write copy** in `src/content/local/<service>/<town>.md` (title, description ≤170 chars, h1, heroSubtitle, heroText, introHeading, faq, body). Only verified local facts; no person or weekday tied to the town (P0.2).
-4. **Town route** `src/pages/[town]/<same path>.astro`: `prerender = true`, `getStaticPaths()` from `townsFor(BASE_PATH)`, `BaseLayout location={town} extraSchema={[townServiceSchema(...)]}`. Order: hero → LocationSwitcher → Breadcrumbs (hub › page) → local intro + "Läs mer" link to the general page (`data-no-localize`) → LocationInfo → 2–3 shared sections → CTA with `town` → SymptomFAQ with the town FAQ.
+4. **Town route** `src/pages/[town]/<same path>.astro`: `prerender = true`, `getStaticPaths()` from `townsFor(BASE_PATH)`, `BaseLayout location={town} extraSchema={[townServiceSchema(...)]}`. Order (design v2): `ui/Hero` with `ClinicCard` aside → LocationSwitcher → Breadcrumbs (hub › page) → local intro beside the practitioner card → short shared sections (long shared text via `ui/FetchFold` + a `partial` page under `src/pages/fragment/`) → booking band with `town` → LocationInfo → `ui/Faq` with the town FAQ → `ui/StickyBooking`. Trust and booking come before directions.
 5. **General page**: add `LocationSwitcher` under the hero and `LocationPicker` near the CTA.
 6. **QA**: `npm run test:location`, build, check each town URL for unique title/description/H1, self canonical, JSON-LD (clinic + Service + BreadcrumbList + FAQPage), sitemap entry, mobile layout.
 7. **Launch**: deploy, `npm run gsc:request-index`, `npm run gsc:track -- --add "<service> <town>" --page "<url>"` on launch day, work-log entry.
