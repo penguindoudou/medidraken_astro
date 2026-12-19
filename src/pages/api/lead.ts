@@ -29,6 +29,6 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (!event) return new Response(null, { status: 400 });
 
   const page = cleanPath(body.page);
-  countLead(event, page, townFor(page, body.town), KNOWN_TARGETS.get(String(body.target ?? '')) ?? 'annan');
+  countLead(event, page, townFor(page, body.town), KNOWN_TARGETS.get(String(body.target ?? '')) ?? 'annan', url.host);
   return new Response(null, { status: 204 });
 };

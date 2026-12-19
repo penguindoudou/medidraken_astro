@@ -7,6 +7,8 @@ import 'dotenv/config';
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || '8de81d22b871621caa90f568d8fb4b2b';
 const TOKEN = process.env.CLOUDFLARE_LEADS_TOKEN;
+// Only the live site: preview builds write to the same dataset. LEADS_HOST=all includes every host.
+const HOST = process.env.LEADS_HOST || 'www.medidraken.com';
 const DAYS = Math.max(1, Math.min(90, Number(process.argv[2]) || 30)); // Analytics Engine keeps 90 days.
 
 if (!TOKEN) {
@@ -27,7 +29,7 @@ const EVENTS = Object.keys(LABELS);
 const sql = `
   SELECT blob1 AS event, blob2 AS page, blob3 AS town, SUM(_sample_interval) AS n
   FROM medidraken_leads
-  WHERE timestamp > NOW() - INTERVAL '${DAYS}' DAY
+  WHERE timestamp > NOW() - INTERVAL '${DAYS}' DAY${HOST === 'all' ? '' : ` AND blob5 = '${HOST.replace(/[^a-z0-9.-]/gi, '')}'`}
   GROUP BY event, page, town
   FORMAT JSON`;
 
@@ -66,7 +68,7 @@ function table(title, key) {
   for (const [name, g] of sorted) console.log(`${name.padEnd(width)}  ${EVENTS.map((e) => String(g[e]).padStart(8)).join('')}`);
 }
 
-console.log(`Leads, last ${DAYS} days (no personal data; page = where the visitor was, or came from for forms)`);
+console.log(`Leads on ${HOST === 'all' ? 'all hosts' : HOST}, last ${DAYS} days (no personal data; page = where the visitor was, or came from for forms)`);
 if (rows.length === 0) {
   console.log('\nNo events in this period.');
 } else {
