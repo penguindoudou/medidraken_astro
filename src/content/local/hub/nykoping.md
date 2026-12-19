@@ -5,5 +5,9 @@ h1: "Medidraken i Nyköping"
 heroSubtitle: "Östra Storgatan 2, mitt i centrum"
 heroText: "Akupunktur, medicinsk kinesisk massage, Tai Chi och Qigong ett par minuters promenad från Stora torget."
 introHeading: "Det här erbjuder vi i Nyköping"
+trustPoint: "Mitt i centrum, nära Stora torget"
+clinicNote: "Glasdörren mellan Rockbaren och Brovakten, vid Stadsbron."
 faq: []
 ---
+
+Mottagningen ligger på Östra Storgatan 2, direkt vid Stadsbron och ett par minuters promenad från Stora torget. Här får du akupunktur av Linnéa Mao, läkare i traditionell kinesisk medicin, och medicinsk kinesisk massage eller oljemassage. I Nyköping har vi också kurser i Tai Chi och Medicinsk Qigong. Medidraken drivs av Linnéa och Johannes Mao.

@@ -146,7 +146,7 @@ export default defineConfig({
 
   site: 'https://www.medidraken.com',
   integrations: [exactRedirectSources(), sitemap({
-    filter: (page) => !page.includes('/legal/'),
+    filter: (page) => !page.includes('/legal/') && !page.includes('/fragment/'),
     serialize(item) {
       if (item.url === 'https://www.medidraken.com/') {
         item.changefreq = EnumChangefreq.WEEKLY;

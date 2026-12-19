@@ -1,7 +1,8 @@
 ---
-// Booking CTA + trust row (clinics, friskvårdsbidrag, presentkort).
-// On town pages the clinics box names this town's clinic and links to its hub.
+// Booking band with the trust links underneath (clinics, friskvårdsbidrag, presentkort).
+// On town pages the first link goes to this town's hub instead of all clinics.
 import Icon from '../../Icon.astro';
+import BookingBand from '../../ui/BookingBand.astro';
 import { locations, type TownSlug } from '../../../data/locations.ts';
 import { hubHref } from '../../../lib/location.ts';
 
@@ -12,97 +13,33 @@ interface Props {
 
 const { ctaHref, town } = Astro.props;
 const loc = town ? locations[town] : undefined;
+const links = [
+    loc
+        ? { icon: 'pin', title: `Mottagningen ${loc.inName}`, text: 'Allt vi erbjuder här', href: hubHref(loc.slug) }
+        : { icon: 'pin', title: 'Tre mottagningar', text: 'Nyköping, Gnesta och Oxelösund', href: '/kontakt/#mottagningar' },
+    { icon: 'shield_health', title: 'Friskvårdsbidrag', text: 'Alla våra behandlingar är godkända', href: '/friskvardsbidrag/' },
+    { icon: 'present', title: 'Presentkort', text: 'Ge bort en behandling', href: '/presentkort/' },
+];
 ---
-    <section class="bg-brand-earth-light section-standard text-center">
-        <div class="container-base max-w-4xl">
-
-            <!-- Huvud CTA -->
-            <div class="max-w-3xl mx-auto mb-16">
-                <h2 class="text-brand-earth-dark mb-6 text-3xl md:text-5xl">Redo att ta första steget?</h2>
-                <p class="text-brand-earth-dark text-lg md:text-xl leading-relaxed mb-10">
-                    Vi hjälper dig att hitta rätt behandling för just dig. Många av våra klienter upplever tydlig
-                    skillnad i smärta och funktion efter cirka 3 behandlingar.
-                </p>
-
-                <a href={ctaHref}
-                    class="btn btn-primary-on-dark shadow-lg shadow-black/10 px-10 py-5 text-xl mb-0">
-                    Hör av dig och boka behandling
+<BookingBand title={loc ? `Boka akupunktur ${loc.inName}` : 'Redo att ta första steget?'} href={ctaHref} eyebrow={loc ? 'Redo att ta första steget?' : 'Boka tid'}>
+    <p>
+        Vi hjälper dig att hitta rätt behandling för just dig. Många av våra klienter upplever tydlig
+        skillnad i smärta och funktion efter cirka 3 behandlingar.
+    </p>
+    <ul slot="links" class="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+        {links.map((l) => (
+            <li>
+                <a href={l.href} data-no-localize={l.icon === 'pin' ? '' : undefined}
+                    class="group flex items-center gap-3 rounded-2xl p-3 text-white hover:bg-white/10 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+                    <span class="h-10 w-10 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-brand-accent-light">
+                        <Icon name={l.icon} class="h-5 w-5" />
+                    </span>
+                    <span>
+                        <span class="block font-semibold">{l.title}</span>
+                        <span class="block text-sm text-white/70">{l.text}</span>
+                    </span>
                 </a>
-            </div>
-
-            <!-- Trust & Info Row (Discrete boxes with icon containers) -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 pt-6 mt-0 border-t border-brand-earth-dark/10">
-
-                <!-- Column 1: Platser (With Availability Ping) -->
-                <div
-                    class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
-                    <div class="flex items-center mb-4">
-                        <div
-                            class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 mr-3">
-                            <div class="relative flex h-3 w-3 items-center justify-center">
-                                <span
-                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-accent opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-accent"></span>
-                            </div>
-                        </div>
-                        <span class="font-bold text-brand-earth-dark text-xl">{loc ? `Mottagningen ${loc.inName}` : 'Mottagningar'}</span>
-                    </div>
-                    {loc ? (
-                        <div class="text-neutral-700 leading-relaxed text-sm md:text-base flex-grow">
-                            Du hittar oss på {loc.address.full}. Alla besök sker efter tidsbokning.
-                        </div>
-                        <a href={hubHref(loc.slug)}
-                            class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Allt vi erbjuder {loc.inName} &rarr;</a>
-                    ) : (
-                    <div class="text-neutral-700 leading-relaxed text-sm md:text-base flex-grow">
-                        Vi erbjuder behandlingar i <a href="/kontakt/#mottagningar"
-                            class="text-brand-sky hover:text-brand-sky-dark font-medium underline decoration-brand-sky/20 underline-offset-4">Nyköping</a>, <a href="/kontakt/#mottagningar"
-                            class="text-brand-sky hover:text-brand-sky-dark font-medium underline decoration-brand-sky/20 underline-offset-4">Gnesta</a> och <a href="/kontakt/#mottagningar"
-                            class="text-brand-sky hover:text-brand-sky-dark font-medium underline decoration-brand-sky/20 underline-offset-4">Oxelösund</a>.
-                        Alla besök sker efter tidsbokning.
-                    </div>
-                    <a href="/kontakt/#mottagningar"
-                        class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Se
-                        alla mottagningar &rarr;</a>
-                    )}
-                </div>
-
-                <!-- Column 2: Friskvård -->
-                <div
-                    class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
-                    <div class="flex items-center mb-4">
-                        <div
-                            class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">
-                            <Icon name="shield_health" class="h-6 w-6" />
-                        </div>
-                        <span class="font-bold text-brand-earth-dark text-xl">Friskvårdsbidrag</span>
-                    </div>
-                    <div class="text-neutral-700 leading-relaxed text-sm md:text-base flex-grow">
-                        Använd ditt bidrag! Alla våra behandlingar är godkända.<br />
-                    </div>
-                    <a href="/friskvardsbidrag/"
-                        class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Läs
-                        mer &rarr;</a>
-                </div>
-
-                <!-- Column 3: Presentkort -->
-                <div
-                    class="group bg-brand-earth-dark/5 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 border-2 border-brand-earth-dark/10 flex flex-col items-start text-left">
-                    <div class="flex items-center mb-4">
-                        <div
-                            class="flex items-center justify-center h-10 w-10 rounded-full bg-brand-earth-dark/25 text-brand-accent mr-3">
-                            <Icon name="present" class="h-6 w-6" />
-                        </div>
-                        <span class="font-bold text-brand-earth-dark text-xl">Presentkort</span>
-                    </div>
-                    <div class="text-neutral-700 leading-relaxed text-sm md:text-base flex-grow">
-                        Ge bort en behandling med presentkort.<br />
-                    </div>
-                    <a href="/presentkort/"
-                        class="text-brand-sky hover:text-brand-sky-dark font-medium flex items-center mt-4 group-hover:translate-x-1 transition-transform">Läs
-                        mer &rarr;</a>
-                </div>
-
-            </div>
-        </div>
-    </section>
+            </li>
+        ))}
+    </ul>
+</BookingBand>

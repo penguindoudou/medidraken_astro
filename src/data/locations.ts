@@ -71,6 +71,9 @@ export interface WalkingRoute {
   map: ImageMetadata;
   mapAlt: string;
   directionsUrl: string;
+  /** Shown as its own fold-out with map. The rest share one compact "närmare hållplatser" fold.
+   *  Only the routes the owner walked through (centralstation, busstation; 2026-12) are primary. */
+  primary?: boolean;
 }
 
 export interface Location {
@@ -197,6 +200,7 @@ export const locations: Record<TownSlug, Location> = {
       },
       {
         from: 'Från Nyköpings busstation',
+        primary: true,
         minutes: 13,
         distance: '950 m',
         servedBy: 'Regionbussar, t.ex. från Oxelösund',
@@ -214,6 +218,7 @@ export const locations: Record<TownSlug, Location> = {
       },
       {
         from: 'Från Nyköpings centralstation',
+        primary: true,
         minutes: 19,
         distance: '1,4 km',
         servedBy: 'Tåg. Du kan också ta stadsbussen vidare till Gripsholmsparken.',

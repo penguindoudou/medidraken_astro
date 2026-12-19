@@ -1,11 +1,17 @@
 ---
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/ui/Hero.astro';
+import ClinicCard from '../../components/ui/ClinicCard.astro';
+import BookingBand from '../../components/ui/BookingBand.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import StickyBooking from '../../components/ui/StickyBooking.astro';
 import Breadcrumbs from '../../components/local/Breadcrumbs.astro';
 import LocationSwitcher from '../../components/local/LocationSwitcher.astro';
 import LocationInfo from '../../components/local/LocationInfo.astro';
 import { TOWN_SLUGS, locations, services, type Service, type TownSlug } from '../../data/locations.ts';
 import { bookingHref, hubHref, townHref, townsFor } from '../../lib/location.ts';
+import heroImage from '../../assets/images/tuina_girl_wide2.png';
 
 export const prerender = true;
 
@@ -40,47 +46,45 @@ const groups: { title: string; note?: string; items: Service[] }[] = [
 ---
 
 <BaseLayout title={page.title} description={page.description} location={town}>
-    <section class="bg-brand-earth-dark text-white">
-        <div class="container-base max-w-4xl py-16 md:py-24 text-center">
-            <h1 class="text-brand-earth-lighter mb-4">{page.h1}</h1>
-            <p class="text-xl md:text-2xl font-semibold text-white/90 mb-3">{page.heroSubtitle}</p>
-            <p class="text-lg text-white/80 max-w-2xl mx-auto">{page.heroText}</p>
-            <div class="mt-8">
-                <a href={ctaHref} class="btn btn-primary-on-dark shadow-lg shadow-black/10 px-8 py-4 text-lg mb-0 inline-block">
-                    Boka tid {loc.inName}
-                </a>
-            </div>
-        </div>
-    </section>
+    <Hero image={heroImage} imageAlt="Massagebehandling på britsen" imagePosition="70% center"
+        eyebrow={page.heroSubtitle} title={page.h1} lead={page.heroText} bookingHref={ctaHref}
+        trust={['Akupunktur av TCM-läkare Linnéa Mao', 'Godkänt för friskvårdsbidrag', ...(page.trustPoint ? [page.trustPoint] : [])]}>
+        <ClinicCard slot="aside" town={town} note={page.clinicNote} />
+    </Hero>
 
     <LocationSwitcher basePath="/" current={town} />
     <Breadcrumbs items={[{ name: loc.name, path: hubHref(town) }]} />
 
-    <section class="section-standard bg-brand-earth-lightest">
-        <div class="container-base max-w-5xl">
-            <div class="text-center max-w-2xl mx-auto mb-10">
-                <h2 class="text-brand-earth mb-4">{page.introHeading}</h2>
-                {entry.body?.trim() && <div class="text-lg text-neutral-700"><Content /></div>}
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <section class="section-standard bg-white">
+        <div class="container-base max-w-6xl">
+            <SectionHeader eyebrow={`Medidraken ${loc.inName}`} title={page.introHeading}>
+                {entry.body?.trim() && <div class="mt-4 space-y-4 [&_p]:text-lg"><Content /></div>}
+            </SectionHeader>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
                 {groups.map((g) => (
-                    <div class="bg-white rounded-2xl p-6 border border-brand-earth/10 shadow-sm">
-                        <h3 class="text-xl font-bold text-brand-earth-dark mb-4">{g.title}</h3>
-                        <ul class="space-y-3 list-none">
+                    <div class="card-v2 p-6 md:p-7 flex flex-col">
+                        <h3 class="font-heading text-2xl text-brand-earth-dark m-0 mb-4">{g.title}</h3>
+                        <ul class="list-none m-0 p-0 divide-y divide-brand-earth/10">
                             {g.items.map((s) => (
                                 <li>
-                                    <a href={hrefFor(s)} class="text-brand-sky hover:text-brand-sky-dark font-medium">
-                                        {s.name} {townsFor(s.path).includes(town) ? loc.inName : ''} &rarr;
+                                    <a href={hrefFor(s)} class="group flex items-center justify-between gap-3 py-3 font-medium text-brand-sky hover:text-brand-sky-dark">
+                                        <span>{s.name} {townsFor(s.path).includes(town) ? loc.inName : ''}</span>
+                                        <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
                                     </a>
                                 </li>
                             ))}
                         </ul>
-                        {g.note && <p class="text-sm text-neutral-600 mt-4">{g.note}</p>}
+                        {g.note && <p class="text-sm text-neutral-600 mt-4 mb-0">{g.note}</p>}
                     </div>
                 ))}
             </div>
         </div>
     </section>
 
+    <BookingBand title={`Boka tid ${loc.inName}`} href={ctaHref} eyebrow="Boka tid">
+        <p>Alla besök sker efter tidsbokning. Hör av dig, så hittar vi tillsammans en tid som passar dig.</p>
+    </BookingBand>
+
     <LocationInfo town={town} ctaHref={ctaHref} />
+    <StickyBooking href={ctaHref} />
 </BaseLayout>

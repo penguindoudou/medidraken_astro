@@ -1,0 +1,26 @@
+---
+// Closing booking section: heading, one or two sentences, the booking actions and optional small links.
+import BookingActions from './BookingActions.astro';
+
+interface Props {
+    title: string;
+    href: string;
+    label?: string;
+    eyebrow?: string;
+    id?: string;
+}
+
+const { title, href, label, eyebrow = 'Boka tid', id = 'boka' } = Astro.props;
+---
+<section id={id} data-booking-band class="relative isolate overflow-hidden bg-brand-sky-dark text-white">
+    <div class="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-accent/10 blur-3xl" aria-hidden="true"></div>
+    <div class="container-base max-w-4xl py-16 md:py-24 text-center">
+        <p class="eyebrow text-brand-accent-light m-0 mb-4 justify-center">{eyebrow}</p>
+        <h2 class="font-heading text-white text-3xl md:text-5xl leading-tight m-0">{title}</h2>
+        <div class="mt-5 text-lg md:text-xl text-white/85 max-w-2xl mx-auto [&_p]:text-white/85 [&_p]:text-lg [&_p]:md:text-xl space-y-3">
+            <slot />
+        </div>
+        <BookingActions href={href} label={label} tone="dark" class="mt-8 justify-center" />
+        {Astro.slots.has('links') && <div class="mt-10 pt-8 border-t border-white/10"><slot name="links" /></div>}
+    </div>
+</section>
