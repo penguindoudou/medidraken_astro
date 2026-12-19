@@ -15,3 +15,4 @@ Goal and way of working: `CLAUDE.md`.
 - **Homepage title** becomes descriptive (towns as a list, not "akupunktur i Nyköping", per `plans/seo/cannibalization-playbook.md`). Undo: one line in `src/pages/index.astro`.
 - **No review gating.** The review request goes to every client the same way, not only to those who score high. Google's review policy forbids selectively soliciting positive reviews (reviews removed, risk to the profile). We win on timing and ease instead.
 - **Bokadirekt: not now** (the owners won't pay for listings). Raise it again only if the data shows it's clearly worth it.
+- **`main` is protected** (Simon, 2026-12-19): GitHub ruleset "Protect main" lets only the repo admin update `main` (no deletion, no force push). Pushes from this PC run as Simon and still work; cloud sessions and GitHub apps push branches and open PRs. Undo: delete the ruleset in the repo's Settings → Rules.
