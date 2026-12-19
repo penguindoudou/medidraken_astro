@@ -249,7 +249,7 @@ export const locations: Record<TownSlug, Location> = {
     mapUrl: a.gnesta.mapUrl,
     embedUrl: a.gnesta.embedUrl,
     // Source: research 2026-11-27 (OSRM walking route, sormlandstrafiken.se); parking, door, stuga and trains from owner.
-    // Not said on purpose: that this is the owners' home.
+    // Copy describes only the behandlingsstuga.
     findUs:
       'Knacka på huvudentrén när du kommer. Behandlingarna ges oftast i vår egen behandlingsstuga på tomten, i en lugn och avskild miljö.',
     courseNote: 'När vädret är fint tränar vi gärna utomhus.',

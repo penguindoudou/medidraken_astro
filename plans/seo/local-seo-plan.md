@@ -111,7 +111,7 @@ The cost: the general page isn't the URL parent of its town versions. That's har
 - [x] **P0.2** People and days: don't tie a person or weekday to a town; nobody is fixed to one. Exception: Linnéa is the only one who gives akupunktur, so akupunktur pages name her in every town. Saying Linnea and Johannes run the clinics is fine (trust). Fixed dates only from dynamic data, e.g. course dates via `scripts/fetch-courses.js`.
 - [x] **P0.2a** Company services: at the 3 clinics; visits to workplaces can be arranged on request. No home visits for private customers. För-företag town pages lead with the clinic and mention on-site visits on request. They are not pages for a wider service area.
 - [x] **P0.5** Baseline saved: `plans/seo/local-seo-baseline-2026-11-27.md`
-- [x] **P0.2b** Per town: parking, transit, landmarks, how to find the door. Facts and sources are in `locations.ts`. Rules for all future copy: Nyköping has stairs, so never claim step-free access. Gnesta: pendeltåg to/from Stockholm means a change at Södertälje hamn. Gnesta: treatments are usually in the behandlingsstuga; don't mention that it's the owners' home.
+- [x] **P0.2b** Per town: parking, transit, landmarks, how to find the door. Facts and sources are in `locations.ts`. Rules for all future copy: Nyköping has stairs, so never claim step-free access. Gnesta: pendeltåg to/from Stockholm means a change at Södertälje hamn. Gnesta: treatments are usually in the behandlingsstuga; describe only the behandlingsstuga.
 - [x] **P0.3** Google Business Profile data (owner, 2026-11-27) is in the code: `gbpUrl` (cid link) and `geo` (profile pin) in `locations.ts`, `mapUrl`/`embedUrl` in `site.ts`. The owner's share links, not used in code:
 
   | Clinic | share.google | maps.app.goo.gl |
