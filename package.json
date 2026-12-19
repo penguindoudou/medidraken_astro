@@ -29,7 +29,8 @@
     "gsc:prune": "node scripts/gsc/prune-snapshots.js",
     "gsc:prune:run": "node scripts/gsc/prune-snapshots.js --confirm",
     "gsc:test:redirects": "node scripts/gsc/tests/test-redirects-map.js",
-    "gsc:test:alert": "node scripts/gsc/tests/test-alert-ctr.mjs"
+    "gsc:test:alert": "node scripts/gsc/tests/test-alert-ctr.mjs",
+    "review:capture": "node scripts/review/capture.mjs"
   },
   "overrides": {
     "vite": "^8.1.3"
