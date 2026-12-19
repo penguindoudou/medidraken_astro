@@ -1,6 +1,4 @@
-// Remembers the visitor's town and keeps them in it while browsing.
-// UX only: it never redirects and never changes page content, only link targets.
-// Google sees the static HTML, where each town page is its own URL.
+// UX only: never redirect or change page content, only link targets. Google sees the static HTML.
 import { isTownSlug, type TownSlug } from '../data/towns.ts';
 import { localizeHref, withLocationParam } from '../lib/location.ts';
 
@@ -30,7 +28,6 @@ if (isTownSlug(pageTown)) writeTown(pageTown);
 const town = isTownSlug(pageTown) ? pageTown : readTown();
 
 if (town) {
-  // Links marked data-no-localize (town switcher, picker, "read more" to the general page) keep their target.
   document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]:not([data-no-localize])').forEach((a) => {
     const href = a.getAttribute('href');
     if (!href) return;

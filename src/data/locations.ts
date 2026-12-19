@@ -1,5 +1,4 @@
-// Single source of truth per clinic town. Components, schema and town pages read from here.
-// Practitioners and fixed weekdays are deliberately left out: they are flexible and would go stale.
+// No practitioners or weekdays per town: nobody is fixed to one, and it would go stale.
 import type { ImageMetadata } from 'astro';
 import { siteConfig } from './site.ts';
 import { TOWN_SLUGS, TOWN_NAMES, type TownSlug } from './towns.ts';
@@ -54,13 +53,10 @@ export const services: Record<ServiceKey, Service> = {
   },
 };
 
-/**
- * Hours wording for the "Tider" box on town pages (owner, 2026-11-28): 09:00–20:00 is the usual guideline, framed as
- * "vanligtvis" like kontakt.astro, since other times can be arranged. Clock times only here and in the hours FAQ.
- */
+// Owner 2026-11-28: clock times only here and in the hours FAQ; other text says "efter överenskommelse".
 export const HOURS_TEXT = 'Vanligtvis alla dagar mellan kl. 09:00 och 20:00, men vi är flexibla och hittar en tid som passar dig.';
 
-/** A walking route shown as a fold-out under "Hitta till mottagningen". Map image: scripts/route-maps/. */
+/** Map images are rendered by scripts/route-maps/. */
 export interface WalkingRoute {
   /** "Från Nyköpings centralstation" */
   from: string;
@@ -74,7 +70,6 @@ export interface WalkingRoute {
   steps: string[];
   map: ImageMetadata;
   mapAlt: string;
-  /** Google Maps walking directions, opens the app on a phone. */
   directionsUrl: string;
 }
 
@@ -149,13 +144,11 @@ export const locations: Record<TownSlug, Location> = {
       'Närmast ligger hållplatserna Stadshuset, Gripsholmsparken och Stockholmsvägen, 5–7 minuters promenad bort. Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.',
     ],
     landmarks: ['Ett par minuters promenad från Stora torget och Sankt Nicolai kyrka.'],
-    // Owner 2026-11-28: times and routes as Google Maps walking directions show them (19 min / 1,4 km and 13 min / 950 m).
-    // Steps follow Google's directions for these routes and the streets drawn in the map images (scripts/route-maps/).
-    // The station link ends in !5i1 so Google opens the Brunnsgatan alternative, not its riverside default.
-    // Nearby stops: times and distances as Google Maps walking directions show them (owner checked 2026-11-28; links are
-    // the owner's, tracking params swapped for ?hl=sv); lines from Sörmlandstrafiken
+    // Times and distances as Google Maps walking directions show them (owner checked 2026-11-28); steps match the streets
+    // drawn in the map images. Nearby-stop links are the owner's, tracking params swapped for ?hl=sv. The station link
+    // ends in !5i1 so Google opens the Brunnsgatan alternative, not its riverside default. servedBy from Sörmlandstrafiken
     // sample trips 2026-11-28 (Stadshuset: city line 3; Gripsholmsparken: city line 1 + regional 525/554/759;
-    // Stockholmsvägen: city 1, 2 + regional 510/525/554/656/710/759). Ordered nearest first.
+    // Stockholmsvägen: city 1, 2 + regional 510/525/554/656/710/759).
     walkingRoutes: [
       {
         from: 'Från hållplats Stadshuset',
@@ -249,15 +242,13 @@ export const locations: Record<TownSlug, Location> = {
     gbpUrl: 'https://maps.google.com/?cid=1076983961258570872',
     mapUrl: a.gnesta.mapUrl,
     embedUrl: a.gnesta.embedUrl,
-    // Source: research 2026-11-27 (OSRM walking route, sormlandstrafiken.se); parking + stuga from owner 2026-11-27.
-    // Not claimed: a direct pendeltåg to Stockholm (line 48 only runs to Södertälje). Not said on purpose: that the
-    // owners live here, or that sessions sometimes happen in the main house or outdoors (varies, would confuse).
-    // Owner 2026-11-28: knock on the main door; treatments are usually in the cottage.
+    // Source: research 2026-11-27 (OSRM walking route, sormlandstrafiken.se); parking, door, stuga and trains from owner.
+    // Not said on purpose: that this is the owners' home.
     findUs:
       'Knacka på huvudentrén när du kommer. Behandlingarna ges oftast i vår egen behandlingsstuga på tomten, i en lugn och avskild miljö.',
     courseNote: 'När vädret är fint tränar vi gärna utomhus.',
     parking: ['Du parkerar direkt utanför mottagningen.'],
-    transit: ['Från Gnesta station (pendeltåg från Södertälje eller Mälartåg) är det cirka 1 km, ungefär 15 minuters promenad.'],
+    transit: ['Från Gnesta station (Mälartåg, eller pendeltåg från Stockholm med byte i Södertälje hamn) är det cirka 1 km, ungefär 15 minuters promenad.'],
     landmarks: ['Ett par hundra meter söder om Frejahallen och Frejaskolan.'],
     offers: allServices,
   },

@@ -11,7 +11,7 @@ faq:
   - question: "Kan jag parkera nära mottagningen?"
     answer: "Ja, du parkerar direkt utanför mottagningen. Knacka på huvudentrén när du kommer. Behandlingen sker oftast i vår egen behandlingsstuga på tomten."
   - question: "Kan jag ta tåget till mottagningen?"
-    answer: "Ja. Från Gnesta station, dit pendeltåget från Södertälje och Mälartåg går, är det cirka 1 km, ungefär 15 minuters promenad."
+    answer: "Ja. Från Gnesta station, dit du kommer med Mälartåg eller pendeltåg från Stockholm (byte i Södertälje hamn), är det cirka 1 km, ungefär 15 minuters promenad."
   - question: "Vilka tider kan jag komma?"
     answer: "Vi erbjuder vanligtvis tider alla dagar i veckan mellan kl. 09:00 och 20:00, alltid efter överenskommelse. Vi är flexibla, så hör av dig så hittar vi tillsammans en tid som passar dig."
 ---

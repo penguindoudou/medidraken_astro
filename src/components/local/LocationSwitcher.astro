@@ -1,13 +1,11 @@
 ---
-// Town pills: Alla orter · Nyköping · Gnesta · Oxelösund. Real links, so Google sees them too.
-// Clicking one also stores the choice (data-set-town) for the preference script.
+// Real links, not buttons, so Google finds the town pages through them.
 import { locationList, type TownSlug } from '../../data/locations.ts';
 import { townsFor, townHref, hubHref } from '../../lib/location.ts';
 
 interface Props {
     /** General page path, e.g. "/behandling/akupunktur/". */
     basePath: string;
-    /** Town of the current page, or undefined on the general page. */
     current?: TownSlug;
 }
 

@@ -1,12 +1,10 @@
 ---
-// "Var vill du bli behandlad?" — three clinic cards on a general page, linking to the town versions.
 import { Image } from 'astro:assets';
 import { locationList } from '../../data/locations.ts';
 import { townsFor, townHref } from '../../lib/location.ts';
 
 interface Props {
     basePath: string;
-    /** Service name used in card links, e.g. "Akupunktur". */
     serviceName: string;
     heading?: string;
     intro?: string;

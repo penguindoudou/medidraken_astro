@@ -16,8 +16,7 @@ const artiklar = defineCollection({
   }),
 });
 
-// Unique local copy for town pages: src/content/local/<service>/<town>.md (id "akupunktur/gnesta").
-// Frontmatter holds the SEO fields and FAQ; the markdown body is the local intro text.
+// Town page copy: src/content/local/<service>/<town>.md (id "akupunktur/gnesta"); the body is the local intro.
 const local = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/local' }),
   schema: z.object({
