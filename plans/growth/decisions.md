@@ -15,3 +15,6 @@ Goal and way of working: `CLAUDE.md`.
 - **Homepage title** becomes descriptive (towns as a list, not "akupunktur i Nyköping", per `plans/seo/cannibalization-playbook.md`). Undo: one line in `src/pages/index.astro`.
 - **No review gating.** The review request goes to every client the same way, not only to those who score high. Google's review policy forbids selectively soliciting positive reviews (reviews removed, risk to the profile). We win on timing and ease instead.
 - **Bokadirekt: not now** (the owners won't pay for listings). Raise it again only if the data shows it's clearly worth it.
+- **Hub pages get a visually hidden H1** (2026-12-19, technical audit): `/kurser/`, `/for-foretag/` and `/upplevelser/` open with image cards, so their H1 is `sr-only`. Undo: delete the `<h1 class="sr-only">` line in each file. A visible heading can replace it when those hubs are redesigned.
+- **Alpine.js loads with `defer`, pinned to 3.17.6** (2026-12-19, technical audit). Undo: one line in `src/components/Header.astro`. When upgrading, change the version number there.
+- **Old symptom slugs 301 to the current pages** (2026-12-19, technical audit), in `astro.config.mjs`. Undo: delete those lines.

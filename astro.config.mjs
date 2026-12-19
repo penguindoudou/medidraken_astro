@@ -59,6 +59,7 @@ export default defineConfig({
     '/halsoresor.html':   '/upplevelser/halsoresor/',
 
     // Old index2 test/staging page → home
+    '/index.html':        '/',
     '/index2':            '/',
     '/index2.html':       '/',
 
