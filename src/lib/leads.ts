@@ -2,7 +2,8 @@ import { env as workerEnv } from 'cloudflare:workers';
 
 // Lead counting in Workers Analytics Engine (dataset `medidraken_leads`, binding LEADS in wrangler.jsonc).
 // One row per event: no cookies, no IP, nothing about the person. `npm run leads` reads it.
-// Columns: blob1 event, blob2 page path, blob3 town, blob4 detail (form id, or which phone/email was clicked).
+// Columns: blob1 event, blob2 page path, blob3 town, blob4 detail (form id, or which phone/email was clicked),
+// blob5 the site's own host, so preview builds (which share the dataset) can be left out of the counts.
 export const LEAD_EVENTS = ['form_sent', 'form_flagged', 'form_blocked', 'tel_click', 'mail_click'] as const;
 export type LeadEvent = (typeof LEAD_EVENTS)[number];
 
@@ -28,11 +29,11 @@ export function townFor(path: string, hint?: unknown): string {
   return 'ingen';
 }
 
-export function countLead(event: LeadEvent, page: string, town: string, detail = ''): void {
+export function countLead(event: LeadEvent, page: string, town: string, detail: string, host: string): void {
   const dataset = (workerEnv as Record<string, unknown> | undefined)?.LEADS as AnalyticsEngineDataset | undefined;
-  if (import.meta.env.DEV) console.log('[leads]', { event, page, town, detail, binding: Boolean(dataset) });
+  if (import.meta.env.DEV) console.log('[leads]', { event, page, town, detail, host, binding: Boolean(dataset) });
   try {
-    dataset?.writeDataPoint({ blobs: [event, page, town, detail.slice(0, 40)], doubles: [1], indexes: [event] });
+    dataset?.writeDataPoint({ blobs: [event, page, town, detail.slice(0, 40), host.slice(0, 80)], doubles: [1], indexes: [event] });
   } catch (e) {
     console.error('Lead count failed:', e);
   }
