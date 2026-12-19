@@ -41,15 +41,7 @@ const websiteSchema = {
   "url": siteConfig.url,
   "name": siteConfig.name,
   "description": baseDescription,
-  "inLanguage": "sv-SE",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": {
-      "@type": "EntryPoint",
-      "urlTemplate": `${siteConfig.url}/?s={search_term_string}`
-    },
-    "query-input": "required name=search_term_string"
-  }
+  "inLanguage": "sv-SE"
 };
 
 const organizationSchema = {
@@ -88,8 +80,7 @@ const organizationSchema = {
       "telephone": siteConfig.phones.johannes.clean,
       "contactType": "reservations",
       "areaServed": "SE",
-      "availableLanguage": "Swedish",
-      "contactOption": "TollFree"
+      "availableLanguage": "Swedish"
     }
   ],
   "sameAs": [
