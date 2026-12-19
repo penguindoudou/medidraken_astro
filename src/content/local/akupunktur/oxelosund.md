@@ -4,7 +4,7 @@ description: "Akupunktur i Oxelösund hos TCM-läkare Linnéa Mao på Förenings
 h1: "Akupunktur i Oxelösund"
 heroSubtitle: "På Föreningsgatan 30"
 heroText: "I Oxelösund tar vi emot på Föreningsgatan 30. Här får du akupunktur av Linnéa Mao, läkare i traditionell kinesisk medicin, mot smärta, stress och obalanser – utan att behöva åka in till Nyköping."
-introHeading: "Akupunktur i Oxelösund"
+introHeading: "Akupunktur nära centrum i Oxelösund"
 trustPoint: "Gratis kundparkering precis utanför"
 clinicNote: "Busshållplatsen Trädgårdsgatan ligger cirka 100 meter bort."
 faq:
