@@ -14,5 +14,5 @@ Goal and way of working: `CLAUDE.md`.
 - **Preview hosts are noindex**: every host except www.medidraken.com sends `X-Robots-Tag: noindex`. Previews are per-branch preview URLs, not `medidraken.simonsaysautomate.workers.dev`, which always serves the production version.
 - **Homepage title** becomes descriptive (towns as a list, not "akupunktur i Nyköping", per `plans/seo/cannibalization-playbook.md`). Undo: one line in `src/pages/index.astro`.
 - **No review gating.** The review request goes to every client the same way, not only to those who score high. Google's review policy forbids selectively soliciting positive reviews (reviews removed, risk to the profile). We win on timing and ease instead.
-- **Bokadirekt: not now** (the owners won't pay for listings). Raise it again only if the data shows it's clearly worth it.
+- **Bokadirekt: not now** (paid listings aren't planned). Raise it again only if the data shows it's clearly worth it.
 - **`main` is protected** (Simon, 2026-12-19): GitHub ruleset "Protect main" lets only the repo admin update `main` (no deletion, no force push). Pushes from this PC run as Simon and still work; cloud sessions and GitHub apps push branches and open PRs. Undo: delete the ruleset in the repo's Settings → Rules.

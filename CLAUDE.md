@@ -19,6 +19,8 @@ Adapted from Simon's `recorder/CLAUDE.md`. The main difference: this is a live b
 
 ## Facts a session needs (cloud sessions have no local memory)
 
+- **The repo is public** (Simon, 19 Dec): it stays public because on GitHub Free the `main` ruleset only works on public repos. Never commit secrets, personal data or internal business notes (the owners' private life, what they will pay for, client details). Those go in `private/` (local only, excluded in `.git/info/exclude`). Write any rule that sessions need neutrally in public files.
+
 - Every `<Image>` gets `quality`: without it Cloudflare serves about 8× the bytes.
 - Orange text stays brand orange `#E89215` (Simon rejected a darker ochre).
 - Per-town copy rules (stairs in Nyköping, Gnesta trains, what not to mention): `local-seo-plan.md` P0.2/P0.2b.
