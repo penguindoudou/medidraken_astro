@@ -145,7 +145,7 @@ export function townServiceSchema(opts: {
   };
 }
 
-/** A service on a general (all towns) page: offered at every clinic that has it. */
+/** A service on a general (all towns) page. Provider is the organisation: clinic nodes are only output on town pages. */
 export function generalServiceSchema(opts: {
   name: string;
   serviceType: string;
@@ -161,7 +161,7 @@ export function generalServiceSchema(opts: {
     serviceType: opts.serviceType,
     description: opts.description,
     url: opts.pageUrl,
-    provider: opts.towns.map((t) => ({ '@id': clinicId(t) })),
+    provider: { '@type': 'Organization', '@id': organizationId, name: siteConfig.name, url },
     areaServed: opts.towns.map((t) => ({ '@type': 'City', name: locations[t].name })),
   };
 }

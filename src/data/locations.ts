@@ -144,7 +144,8 @@ export const locations: Record<TownSlug, Location> = {
     // Stops checked 2026-11-28 against Sörmlandstrafiken's planner (stop list + sample trips). "Östra Kvarngatan" and
     // "Källbrinken" are still in OpenStreetMap but are NOT stops any more: don't name them.
     transit: [
-      'Närmast ligger hållplatserna Stadshuset, Gripsholmsparken och Stockholmsvägen, 5–7 minuters promenad bort. Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.',
+      // The nearby stops themselves are listed in LocationInfo's "Hållplatser närmare mottagningen" fold.
+      'Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.',
     ],
     landmarks: ['Ett par minuters promenad från Stora torget och Sankt Nicolai kyrka.'],
     // Times and distances as Google Maps walking directions show them (owner checked 2026-11-28); steps match the streets

@@ -10,4 +10,4 @@ clinicNote: "Glasdörren mellan Rockbaren och Brovakten, vid Stadsbron."
 faq: []
 ---
 
-Mottagningen ligger på Östra Storgatan 2, direkt vid Stadsbron och ett par minuters promenad från Stora torget. Här får du akupunktur av Linnéa Mao, läkare i traditionell kinesisk medicin, och medicinsk kinesisk massage eller oljemassage. I Nyköping har vi också kurser i Tai Chi och Medicinsk Qigong. Medidraken drivs av Linnéa och Johannes Mao.
+Mottagningen ligger på Östra Storgatan 2, direkt vid Stadsbron och ett par minuters promenad från Stora torget. Här får du akupunktur hos Linnéa Mao, läkare i traditionell kinesisk medicin. Vi erbjuder också medicinsk kinesisk massage och oljemassage. I Nyköping har vi också kurser i Tai Chi och Medicinsk Qigong. Medidraken drivs av Linnéa och Johannes Mao.

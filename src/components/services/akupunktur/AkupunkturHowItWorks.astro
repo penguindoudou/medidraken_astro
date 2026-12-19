@@ -10,6 +10,9 @@ interface Props {
 
 const { embedded = false } = Astro.props;
 const Wrapper = embedded ? 'div' : 'section';
+// Embedded, the fold-out's title is the level-3 heading, so the steps sit one level below it.
+const StepHeading = embedded ? 'h4' : 'h3';
+const MethodHeading = embedded ? 'h5' : 'h4';
 
 const steps = [
     {
@@ -61,7 +64,7 @@ const methods = [
                     </span>
                     <span class="font-heading text-4xl font-bold text-brand-earth/15 leading-none" aria-hidden="true">0{i + 1}</span>
                 </div>
-                <h3 class="font-heading text-xl text-brand-earth-dark m-0 mb-2"><span class="sr-only">Steg {i + 1}: </span>{step.title}</h3>
+                <StepHeading class="font-heading text-xl font-bold text-brand-earth-dark m-0 mb-2"><span class="sr-only">Steg {i + 1}: </span>{step.title}</StepHeading>
                 <p class="text-neutral-700 text-[0.95rem] m-0">{step.text}</p>
             </li>
         ))}
@@ -84,7 +87,7 @@ const methods = [
                         <span class="h-14 w-14 shrink-0 rounded-full bg-white flex items-center justify-center">
                             <Icon name={m.icon} class="h-10 w-10 text-brand-accent-dark" />
                         </span>
-                        <h4 class="font-heading text-base md:text-lg font-semibold text-neutral-900 m-0">{m.title}</h4>
+                        <MethodHeading class="font-heading text-base md:text-lg font-semibold text-neutral-900 m-0">{m.title}</MethodHeading>
                     </div>
                     <p class="text-neutral-700 text-sm leading-relaxed m-0">{m.text}</p>
                 </div>

@@ -6,7 +6,7 @@ heroSubtitle: "Dalgatan 20, nära Frejahallen"
 heroText: "Akupunktur, medicinsk kinesisk massage, Tai Chi och Qigong på hemmaplan i Gnesta."
 introHeading: "Det här erbjuder vi i Gnesta"
 trustPoint: "Parkering direkt utanför"
-clinicNote: "Behandlingarna ges oftast i vår behandlingsstuga på tomten."
+clinicNote: "Knacka på huvudentrén när du kommer."
 faq: []
 ---
 

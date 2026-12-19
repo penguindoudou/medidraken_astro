@@ -33,6 +33,8 @@ const phone = siteConfig.phones.linnea;
             const show = onScreen.size === 0;
             bar.toggleAttribute('data-show', show);
             bar.setAttribute('aria-hidden', String(!show));
+            // Keep focused elements and scrolled-to anchors clear of the bar.
+            document.documentElement.style.scrollPaddingBottom = show ? '5rem' : '';
             bar.querySelectorAll('a').forEach((a) => (show ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
         };
         const io = new IntersectionObserver((entries) => {

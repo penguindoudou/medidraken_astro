@@ -4,12 +4,15 @@
 import linneaImage from '../../../assets/images/linnea_mao_profile.jpg';
 import PractitionerCard from '../../ui/PractitionerCard.astro';
 import SectionHeader from '../../ui/SectionHeader.astro';
+
+// The general text below already says "sedan 2007"; the card repeats it only beside a town's own intro.
+const hasIntro = Astro.slots.has('default');
 ---
 <section class="section-standard bg-white" id="din-akupunktor">
     <div class="container-base max-w-6xl grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] gap-10 lg:gap-16 items-start">
         <div>
-            {Astro.slots.has('default') ? <slot /> : (
-                <SectionHeader align="left" eyebrow="Din akupunktör" title="Möt din akupunktör" class="mb-0">
+            {hasIntro ? <slot /> : (
+                <SectionHeader align="left" eyebrow="Trygg behandling" title="Möt din akupunktör" flush>
                     <p class="text-lg text-neutral-700 m-0 mt-4">
                         Hos oss utförs alla akupunkturbehandlingar av Linnéa Mao, läkare i
                         traditionell kinesisk medicin. Hennes erfarenhet av att hjälpa patienter i Sverige sedan 2007
@@ -21,7 +24,7 @@ import SectionHeader from '../../ui/SectionHeader.astro';
         <PractitionerCard image={linneaImage} name="Linnéa Mao" role="Läkare i TCM, terapeut & akupunktör"
             href="/om-oss/#team" linkLabel="Läs mer om Linnéa">
             <p>Som TCM-läkare och akupunktör kombinerar Linnéa djup medicinsk kompetens med ett mjukt och inkännande bemötande i sina behandlingar.</p>
-            <p class="text-sm text-neutral-600">Behandlar patienter i Sverige sedan 2007.</p>
+            {hasIntro && <p class="text-sm text-neutral-600">Behandlar patienter i Sverige sedan 2007.</p>}
         </PractitionerCard>
     </div>
 </section>
