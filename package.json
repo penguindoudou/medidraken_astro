@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "preview:fresh": "npm run build && astro preview --force",
     "astro": "astro",
+    "leads": "node scripts/leads.mjs",
     "gsc:audit": "node scripts/gsc/audit-canonicalization.js",
     "gsc:audit:verify": "node scripts/gsc/audit-canonicalization.js --verify",
     "gsc:cleanup": "node scripts/gsc/submit-canonical-cleanup.js",

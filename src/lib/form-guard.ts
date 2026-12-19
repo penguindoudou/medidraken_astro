@@ -1,4 +1,5 @@
 import { env as workerEnv } from 'cloudflare:workers';
+import { cleanPath, countLead, townFor } from './leads.ts';
 import { FLAG_LABELS, flagReasons, rejectionReason, type Flag, type FormRules, type Rejection } from './form-spam-rules.ts';
 
 export const TURNSTILE_SITE_KEY = '0x4AAAAAAGptpRIWNK8lwY2p';
@@ -63,24 +64,34 @@ export async function guardSubmission(form: FormId, data: FormData, request: Req
   const started = Number(data.get('form_started'));
   const fillSeconds = Number.isFinite(started) && started > 0 ? Math.round((Date.now() - started) / 1000) : null;
 
+  // For lead counting: the page the visitor came from (hidden field set in the browser) and the chosen town(s).
+  const page = cleanPath(data.get('lead_page'));
+  const towns = data.getAll('location').map(String);
+  const town = townFor(page, towns.length > 1 ? 'flera' : towns[0]);
+  const host = new URL(request.url).host;
+
   if (data.get('website')) {
+    countLead('form_blocked', page, town, form, host);
     log(form, request, { outcome: 'honeypot', fill_seconds: fillSeconds });
     return { outcome: 'honeypot' };
   }
 
   const reason = rejectionReason(data, rules, Date.now());
   if (reason) {
+    countLead('form_blocked', page, town, form, host);
     log(form, request, { outcome: 'rejected', reason, fill_seconds: fillSeconds });
     return { outcome: 'rejected', reason };
   }
 
   const errors = await verifyTurnstile(String(data.get('cf-turnstile-response') ?? ''), form, request.headers.get('CF-Connecting-IP'));
   if (errors.length > 0) {
+    countLead('form_blocked', page, town, form, host);
     log(form, request, { outcome: 'rejected', reason: 'turnstile_failed', turnstile_errors: errors, fill_seconds: fillSeconds });
     return { outcome: 'rejected', reason: 'turnstile_failed' };
   }
 
   const flags = flagReasons(data, rules);
+  countLead(flags.length > 0 ? 'form_flagged' : 'form_sent', page, town, form, host);
   log(form, request, { outcome: flags.length > 0 ? 'flagged' : 'sent', flags, fill_seconds: fillSeconds });
   return { outcome: 'accepted', flags };
 }

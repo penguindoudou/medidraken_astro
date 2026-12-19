@@ -1,0 +1,20 @@
+---
+// Counts clicks on phone and email links (see src/lib/leads.ts). No cookies or personal data:
+// only the event, the page path, a town (from the path or the nearest data-town) and which business
+// number or address was clicked.
+---
+<script>
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest?.('a[href^="tel:"], a[href^="mailto:"]');
+    if (!(link instanceof HTMLAnchorElement)) return;
+    const href = link.getAttribute('href') ?? '';
+    const isTel = href.startsWith('tel:');
+    const payload = JSON.stringify({
+      type: isTel ? 'tel' : 'mail',
+      page: location.pathname,
+      town: link.closest<HTMLElement>('[data-town]')?.dataset.town ?? '',
+      target: isTel ? href.slice(4).replace(/[^+\d]/g, '') : href.slice(7).split('?')[0].toLowerCase(),
+    });
+    navigator.sendBeacon?.('/api/lead/', new Blob([payload], { type: 'text/plain' }));
+  });
+</script>
