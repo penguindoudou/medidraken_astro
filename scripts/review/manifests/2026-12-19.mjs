@@ -1,5 +1,5 @@
 // Review batch of 19 Dec 2026: PR #3 (akupunktur pages) and PR #2 (review kit + lead counting).
-// Schema: scripts/review/README.md. Card ids are the keys Simon's answers are saved under: keep them stable.
+// Schema: scripts/review/README.md. prRef = the numbers in the PR description, shown on each card. Card ids are the keys Simon's answers are saved under: keep them stable.
 
 const AKU = 'https://claude-akupunktur-vertical-04d28e-medidraken.simonsaysautomate.workers.dev';
 const KIT = 'https://claude-review-kit-leads-015ed2-medidraken.simonsaysautomate.workers.dev';
@@ -39,11 +39,13 @@ export default {
     // ---------------- PR #3: open questions first ----------------
     {
       id: 'q-design',
+      prRef: 'question 1 · item 1',
       group: 'pr3',
       impact: 'look',
       files: ["src/styles/global.css", "src/components/ui/Hero.astro"],
       kind: 'question',
       title: 'Roll this look out to the whole site?',
+      blocks: 'Rolling the new look out to the rest of the site.',
       why: 'Navy hero, Lora serif headings, calmer cards and a booking bar on phones. Today it is on the 7 akupunktur pages only, built from reusable parts so other pages can switch one at a time.',
       detail:
         'The big heading in the hero is pale orange (#FDCB82) so it reads on navy; brand orange #E89215 stays everywhere else.',
@@ -60,12 +62,14 @@ export default {
     },
     {
       id: 'q-boka',
+      prRef: 'question 2',
       group: 'pr3',
       impact: 'conversion',
       wording: true,
       files: ["src/components/ui/BookingActions.astro"],
       kind: 'question',
       title: '"Boka tid" instead of "Hör av dig och boka behandling"?',
+      blocks: 'Merging the akupunktur pages (PR #3).',
       why: 'Short, the same on every button, and it sits well next to the phone button. Your wording changes on these pages only.',
       link: GEN + '#boka',
       options: [
@@ -86,11 +90,13 @@ export default {
     },
     {
       id: 'q-stops',
+      prRef: 'question 4 · item 9',
       group: 'pr3',
       impact: 'conversion',
       files: ["src/data/locations.ts", "src/components/local/LocationInfo.astro"],
       kind: 'question',
       title: 'Do the three nearby Nyköping stops look right?',
+      blocks: 'Merging the akupunktur pages (PR #3).',
       why: 'Stadshuset, Gripsholmsparken and Stockholmsvägen were researched by Claude, not checked by you. They now share one compact fold-out under the walking routes.',
       link: NYK + '#hitta-hit',
       options: [
@@ -125,11 +131,13 @@ export default {
     },
     {
       id: 'q-photos',
+      prRef: 'question 3',
       group: 'pr3',
       impact: 'look',
       files: ["src/components/ui/PractitionerCard.astro", "src/pages/[town]/index.astro"],
       kind: 'question',
       title: 'Do you have better photos?',
+      blocks: 'Replacing the stand-in photos on the town pages and hubs.',
       why: 'A recent, larger photo of Linnéa, and entrance photos for Gnesta and Oxelösund, would replace the small portrait (shown at about 96 px) and the massage photo standing in on the hubs. The larger Linnéa photo on file isn’t suitable for the site, so it was not used.',
       link: '/gnesta/',
       options: [
@@ -145,6 +153,7 @@ export default {
     // ---------------- PR #3: design changes ----------------
     {
       id: 'hero',
+      prRef: 'item 2',
       group: 'pr3',
       impact: 'conversion',
       files: ["src/components/ui/Hero.astro", "src/components/ui/TrustList.astro"],
@@ -165,6 +174,7 @@ export default {
     },
     {
       id: 'sticky-bar',
+      prRef: 'item 3',
       group: 'pr3',
       impact: 'conversion',
       files: ["src/components/ui/StickyBooking.astro"],
@@ -190,6 +200,7 @@ export default {
     },
     {
       id: 'trust-early',
+      prRef: 'item 4',
       group: 'pr3',
       impact: 'conversion',
       files: ["src/pages/behandling/akupunktur.astro"],
@@ -210,6 +221,7 @@ export default {
     },
     {
       id: 'calm-sections',
+      prRef: 'item 5',
       group: 'pr3',
       impact: 'look',
       files: ["src/components/services/akupunktur/AkupunkturConditions.astro", "src/components/services/akupunktur/AkupunkturHowItWorks.astro", "src/components/ui/BookingBand.astro", "src/components/ui/Faq.astro"],
@@ -228,6 +240,7 @@ export default {
     // ---------------- PR #3: town pages and hubs (new) ----------------
     {
       id: 'town-order',
+      prRef: 'item 6',
       group: 'pr3',
       impact: 'conversion',
       files: ["src/pages/[town]/behandling/akupunktur.astro"],
@@ -239,6 +252,7 @@ export default {
     },
     {
       id: 'fetch-fold',
+      prRef: 'item 7',
       group: 'pr3',
       impact: 'seo',
       files: ["src/components/ui/FetchFold.astro", "src/pages/fragment/akupunktur-hur-fungerar.astro"],
@@ -262,6 +276,7 @@ export default {
     },
     {
       id: 'town-short',
+      prRef: 'item 8',
       group: 'pr3',
       impact: 'seo',
       wording: true,
@@ -281,6 +296,7 @@ export default {
     },
     {
       id: 'directions',
+      prRef: 'item 9',
       group: 'pr3',
       impact: 'conversion',
       files: ["src/components/local/LocationInfo.astro"],
@@ -296,6 +312,7 @@ export default {
     },
     {
       id: 'local-copy',
+      prRef: 'item 10',
       group: 'pr3',
       impact: 'seo',
       files: ["src/content/local/akupunktur/nykoping.md", "src/content/local/akupunktur/gnesta.md", "src/content/local/akupunktur/oxelosund.md"],
@@ -323,6 +340,7 @@ export default {
     },
     {
       id: 'practitioner-line',
+      prRef: 'wording list',
       group: 'pr3',
       impact: 'conversion',
       wording: true,
@@ -335,6 +353,7 @@ export default {
     },
     {
       id: 'hubs',
+      prRef: 'items 2, 10',
       group: 'pr3',
       impact: 'seo',
       files: ["src/pages/[town]/index.astro", "src/content/local/hub/nykoping.md", "src/content/local/hub/gnesta.md", "src/content/local/hub/oxelosund.md"],
@@ -352,6 +371,7 @@ export default {
     // ---------------- PR #3: wording ----------------
     {
       id: 'lowercase',
+      prRef: 'wording list',
       group: 'pr3',
       impact: 'look',
       wording: true,
@@ -384,6 +404,7 @@ export default {
     },
     {
       id: 'trust-boxes',
+      prRef: 'wording list',
       group: 'pr3',
       impact: 'look',
       wording: true,
@@ -411,6 +432,7 @@ export default {
     // ---------------- PR #3: fixes and SEO (not visible) ----------------
     {
       id: 'broken-links',
+      prRef: 'item 11',
       group: 'pr3',
       impact: 'fix',
       files: ["src/components/services/akupunktur/AkupunkturConditions.astro"],
@@ -426,6 +448,7 @@ export default {
     },
     {
       id: 'sideways',
+      prRef: 'item 12',
       group: 'pr3',
       impact: 'fix',
       files: [],
@@ -443,6 +466,7 @@ export default {
     },
     {
       id: 'home-title',
+      prRef: 'item 13',
       group: 'pr3',
       impact: 'seo',
       files: ["src/pages/index.astro"],
@@ -456,6 +480,7 @@ export default {
     },
     {
       id: 'noindex',
+      prRef: 'item 14',
       group: 'pr3',
       impact: 'seo',
       files: ["public/_headers", "src/middleware.ts"],
@@ -470,6 +495,7 @@ export default {
     },
     {
       id: 'schema',
+      prRef: 'item 15',
       group: 'pr3',
       impact: 'seo',
       files: ["src/lib/location-schema.ts", "src/components/ui/Faq.astro"],
@@ -481,6 +507,7 @@ export default {
     },
     {
       id: 'alt-text',
+      prRef: 'item 16',
       group: 'pr3',
       impact: 'seo',
       files: ["src/pages/behandling/akupunktur.astro"],
@@ -500,10 +527,11 @@ export default {
     // ---------------- PR #2 ----------------
     {
       id: 'review-links',
+      prRef: 'item 1 · check (a)',
       group: 'pr2',
       impact: 'seo',
       files: ["src/data/reviews.ts", "astro.config.mjs"],
-      kind: 'question',
+      kind: 'phone',
       title: 'Do the 3 review links open the right clinic?',
       why: 'Short links for QR cards and SMS that open Google’s "write a review" box for each clinic. Please open each one on your phone while logged in to Google, and check the name and address.',
       detail:
@@ -524,7 +552,24 @@ export default {
       ],
     },
     {
+      id: 'phone-aku',
+      prRef: 'items 2, 3, 5, 12',
+      group: 'pr3',
+      impact: 'conversion',
+      kind: 'phone',
+      files: ['src/components/ui/StickyBooking.astro', 'src/components/ui/BookingActions.astro', 'src/components/ui/Faq.astro'],
+      title: 'The akupunktur page on your own phone',
+      why: 'Screenshots come from a simulated phone. Open the preview on yours and scroll once: the booking bar appears after the hero, "Ring" opens the dialler, a question opens when tapped, and the page can’t be dragged sideways.',
+      link: GEN,
+      links: [{ label: 'A town page (Nyköping)', url: AKU + NYK }],
+      options: [
+        { id: 'ok', label: 'Looks and works right', rec: true },
+        { id: 'off', label: 'Something is off (comment)' },
+      ],
+    },
+    {
       id: 'kontakt-links',
+      prRef: 'item 3 · check (b)',
       group: 'pr2',
       impact: 'seo',
       files: ["src/components/reviews/ReviewLinks.astro", "src/pages/kontakt.astro"],
@@ -544,6 +589,7 @@ export default {
     },
     {
       id: 'omdome-noindex',
+      prRef: 'item 2',
       group: 'pr2',
       impact: 'seo',
       files: ["public/_headers", "src/components/reviews/ReviewLinks.astro"],
@@ -555,6 +601,7 @@ export default {
     },
     {
       id: 'leads',
+      prRef: 'items 4, 5, 7',
       group: 'pr2',
       impact: 'conversion',
       files: ["src/lib/leads.ts", "src/pages/api/lead.ts", "src/components/LeadClicks.astro", "src/components/LeadPageField.astro", "src/lib/form-guard.ts", "scripts/leads.mjs"],
@@ -570,6 +617,7 @@ export default {
     },
     {
       id: 'tel-fix',
+      prRef: 'item 8',
       group: 'pr2',
       impact: 'fix',
       files: ["src/pages/friskvardsbidrag.astro", "src/pages/presentkort.astro"],

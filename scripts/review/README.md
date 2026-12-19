@@ -1,44 +1,100 @@
 # Review page tooling
 
-Builds the page where Simon goes through a batch of changes: each change is a card with
-before/after screenshots or a short recording, a one-line why, and Accept / Reject (or one-tap
-answers to a question) plus a comment. His answers are saved in the artifact's db, where the main
-session reads them.
+Builds Simon's standing **"Waiting for you"** page: one bookmarked claude.ai artifact holding
+everything that waits for him, in this order:
+
+1. **Choices that hold up work**: `question` cards, Claude's pick marked, "Accept Claude's pick" for all.
+2. **Site changes** to accept or reject (`change`, `new`, `wording`), grouped per PR, "Accept all" per PR.
+3. **Routine technical fixes** (`fix`) in one card with "Accept all".
+4. **Phone checks** (`phone`): things to look at on a real phone; no bulk accept.
+5. **To-dos** with a done toggle, for Simon and for Linnea/Johannes, from `plans/growth/todos.md`.
+
+Every answer saves as it is given ("Saved ✓" on the card, or a red note if it failed; answers wait
+in the browser and are sent once the db is back). On a phone: swipe a card right to accept (or take
+Claude's pick), left to reject; "Undo" undoes the last tap or bulk accept. On a computer: before
+and after side by side, keys `A` `R` `1`–`4` `C` `F` `H` `U` `←` `→`. Answered cards fold to one
+line; cards added since the last visit say "New"; the bar shows "N open · ~M min".
 
 ## Run it
 
 ```bash
-free -h   # this PC is weak: one Chrome at a time, nothing else heavy running
+free -h   # on Simon's PC: one Chrome at a time, nothing else heavy running
 npm run review:capture -- scripts/review/manifests/<batch>.mjs
 ```
 
-It writes `_review/review-page/<batch>/` (git-ignored): `index.html` (the page, copied from
-`page/index.html`), `data.json` and `img/*.webp`. Re-capture some cards only with
-`--only card-id,card-id` (the rest are kept). Needs system Chrome (or `CHROME=/path`) and Python
-Pillow for recordings; no npm packages. About 15 s per screenshot pair on this PC.
+It captures that batch into `_review/board/` and rebuilds the page from `board.mjs` (which batches are
+on it, in order) and the to-do list:
 
-Publish that folder with the claude-artifacts `publish_files` tool: every file in it, served at the
-same relative path (`index.html`, `data.json`, `img/…`). A new artifact then needs
-`declare_capabilities` once with
-`{ "db": { "rules": [{ "path": "", "read": "view", "write": "admin" }] } }` (only Simon as owner,
-and editors, can save answers). For a new batch, republish into the same artifact
-(`mode: "replace"`, so old images go) or make a new one.
+- `batches/<batch>.json`: that batch's cards, image paths, evidence, and the PR commit each card was
+  captured from.
+- `img/<batch>-*.webp`: screenshots (each under 150 KB: a bigger one is retaken at lower quality,
+  then smaller), recordings, and "what changed" overlays.
+- `data.json`, `index.html` (copied from `page/index.html`) and `publish.json`: the exact files the
+  page uses, as `{as, path}` for `publish_files`.
+
+Options: `--only card,card` re-captures those cards; `--all` re-captures everything; `--out dir`
+writes elsewhere (in a cloud session, outside the repo). `npm run review:board` rebuilds the page
+only (after to-dos changed, or to check for outdated cards). Needs Chrome (or `CHROME=/path`) and
+Python with Pillow; no npm packages. In a cloud session behind the agent proxy, run node with
+`NODE_USE_ENV_PROXY=1` so its fetches use the proxy. The site needs `www.medidraken.com`, the
+preview hosts and `cdn.jsdelivr.net` (Alpine.js).
+
+**Commits, reuse and outdated cards.** Each card records the PR head commit (`sha`) it was captured
+from, read from the public GitHub API (`GITHUB_TOKEN` or `GH_TOKEN` raise the rate limit). A re-run
+reuses a card's shots when its shot definition is unchanged and the PR's newer commits touch none of
+its `files` nor a shared file (`src/styles/`, `src/layouts/`, `src/components/ui/`, `astro.config.*`,
+`src/middleware.*`, `public/_headers`, `package.json`); a card with no `files` is retaken on any site
+change. When the page is built, a card whose files changed since its `sha` gets `outdated` (the files):
+the page says so, leaves it out of "Accept all", and doesn't count its Accept as answered. The build
+prints the `--only` command that re-captures exactly those. Without GitHub (offline, limit hit)
+nothing is reused and nothing is marked outdated.
+
+**Highlight what changed.** For each before/after shot, both sides are also captured lossless and
+unmarked, and `diff-shots.py` lines up the pixel rows (so an inserted line doesn't mark everything
+below it) and writes pink overlays of the differing pixels. The toggle is offered only when at least
+60 % of the after shot's content rows are unchanged from the before shot (a text or button change;
+a redesign keeps almost none); `diff: true | false` on a shot forces it. When the change covers less than 60 % of the shot's height, the shot opens cropped
+to it, with "Whole shot" to see all of it (`crop: false` turns that off).
+
+**Leftovers.** At start, capture.mjs deletes folders in the OS temp dir named exactly
+`review-chrome-XXXXXX` or `review-frames-XXXXXX` (its own temp folders, left by an interrupted run)
+that are older than 2 days, and nothing else. Ctrl-C or a kill also stops its Chrome.
+
+## Publish
+
+The page is one standing artifact (slug in the main session's notes; Simon bookmarks it). Publish
+`_review/board/` with the claude-artifacts `publish_files` tool, every file in `publish.json` at its
+`as` path, into that artifact with `mode: "replace"` (old images go). A new artifact needs
+`declare_capabilities` once, after its first publish, with
+`{ "db": { "rules": [{ "path": "", "read": "view", "write": "admin" }] } }` (only Simon as owner, and
+editors, can save answers). Never commit `_review/`.
 
 ## Read Simon's answers
 
-The 19 Dec batch lives in artifact `36bf2aaf-5ed2-47d6-a3ae-a672a3667465`
-(https://claude.ai/artifact/7m6ree8U4joXfw2W6vbNz8).
+`db_query` with the page's slug, collection `decisions`, `where: {"batch": "<batch id>"}`. One document
+per card, id `<batch>--<card id>` (the same as the old per-batch pages, so answers carry over by copying
+the documents):
+`{ batch, card, n, ref, title, group, kind, impact, choice, choiceLabel, reason, reasonLabel, comment, sha, outdated, at }`.
 
-`db_query` with the artifact's slug, collection `decisions`, `where: {"batch": "<batch id>"}`.
-One document per card, id `<batch>--<card id>`:
-`{ batch, card, n, title, group, kind, choice, choiceLabel, comment, at }`. `choice` is `accept`,
-`reject`, one of the card's option ids, or null (undecided again).
+- `choice`: `accept`, `reject`, one of the card's option ids, or null (unanswered again).
+- `reason` (Reject only, optional): `wording` | `looks` | `wrong-info` | `not-now`.
+- `ref`: the PR description's numbers, e.g. `PR #3 · item 7`, so chat, PR and page agree.
+- `sha`: the commit the card's shots show. If `outdated` is true, or `sha` is older than a commit that
+  touched the card's files, treat an Accept as not yet given: re-capture and ask again.
 
-When Simon taps Done on the summary, `db_get` path `reviews/<batch id>` returns
-`{ batch, done, at, total, decided, rejected, undecided }`; `done: false` means he reopened it. If the db was unreachable, the
-page keeps answers in his browser, sends them once it connects, and offers "Copy all answers as text".
+`db_list` collection `todos`: `{ id, who, text, done, at }` per ticked to-do. Tick it in
+`plans/growth/todos.md`; the next build drops it (only open items are shown).
+
+When Simon taps Done, `db_get` path `reviews/<batch id>` returns
+`{ batch, done, at, total, decided, rejected, undecided }` for each batch on the page; `done: false`
+means he reopened it. If the db was unreachable, the page keeps answers in his browser, sends them once
+it connects, and offers "Copy all answers as text".
 
 ## Manifest
+
+`board.mjs`: `title`, `intro`, `batches` (ids of `manifests/<id>.mjs`, in page order; take a batch out
+once its answers are acted on), `todos` (the public to-do file; open items under people's headings, not
+"Claude", are shown).
 
 One `.mjs` per batch in `manifests/`, default-exporting:
 
@@ -46,26 +102,32 @@ One `.mjs` per batch in `manifests/`, default-exporting:
   of "before", normally `https://www.medidraken.com`).
 - `hideInShots`: CSS selectors hidden in still shots (not in recordings), e.g. fixed bars.
 - `groups`: `{ id, title, pr, after, intro, before? }`, one per PR. `after` is the preview base URL.
-- `cards`, in the order Simon sees them (most important first, open questions at the top):
+- `cards`, in the order Simon sees them within their section (most important first):
   - `id` (stable: answers are saved under it), `group`, `kind`: `question` | `change` | `new`
     (new page, after only) | `wording` (Simon's own text) | `fix` (routine and not visible: headers,
-    links, schema). The page shows `fix` cards as one compact "Routine technical fixes" card with
-    Accept all; every other kind is under "Needs your eye".
+    links, schema) | `phone` (a check on a real phone; default answers "Looks right" / "Something is
+    off").
+  - `prRef`: the numbers in the PR description (`'item 7'`, `'question 2'`, `'wording list'`), shown
+    as "PR #3 · item 7".
+  - `blocks` (questions): what waits on the answer, shown as "Holds up: …".
   - `impact`: `seo` | `conversion` | `look` | `fix` (a tag on the card); `wording: true` tags a card
     that changes Simon's own text.
   - `files`: paths changed in the PR; each becomes a link to that file's diff
-    (`<pr>/files#diff-<sha256 of the path>`). Without files the card links to the PR's file list.
+    (`<pr>/files#diff-<sha256 of the path>`), and they decide when the card is outdated. Without files
+    the card links to the PR's file list.
   - `title` (one line), `why` (one or two plain sentences), `detail` (optional), `link` (path on the
-    preview, with `#anchor`), `links` (extra `{label, url}` buttons).
-  - `options` for questions: `{ id, label, rec }`; `rec: true` marks the recommendation. Other
-    kinds get Accept / Reject.
-  - `shots`: `{ label, path, beforePath?, viewport: 'mobile'|'desktop', note?, steps?, <crop> }`.
+    preview, with `#anchor`; without it the card links to its first shot's page), `links` (extra
+    `{label, url}` buttons).
+  - `options` for questions: `{ id, label, rec }`; `rec: true` marks Claude's pick. Other kinds get
+    Accept / Reject.
+  - `shots`: `{ label, path, beforePath?, viewport: 'mobile'|'desktop', note?, steps?, diff?, crop?, <crop> }`.
     `beforePath: null` = after only. `mark: [{selector, text?, nth?, all?}]` outlines what changed in
-    pink (per side too, e.g. `after: { mark: [...] }`); skip it when the change is the whole crop. Crop: `selector` (+ `text` to pick the match containing that
-    text, `nth`), `pad`, `extend` (px below the element), `maxHeight`, `offsetY`; or `fold: true`
-    (the first screen); or `y` + `height`. Per-side overrides go in `before: {…}` / `after: {…}`
-    (e.g. a different selector on the live site). With `text`, the deepest element containing it
-    matches, so `{ selector: '#boka *', text: 'Ge bort' }` finds that exact line.
+    pink (per side too, e.g. `after: { mark: [...] }`); skip it when the change is the whole crop. Crop:
+    `selector` (+ `text` to pick the match containing that text, `nth`), `pad`, `extend` (px below the
+    element), `maxHeight`, `offsetY`; or `fold: true` (the first screen); or `y` + `height`. Per-side
+    overrides go in `before: {…}` / `after: {…}` (e.g. a different selector on the live site). With
+    `text`, the deepest element containing it matches, so `{ selector: '#boka *', text: 'Ge bort' }`
+    finds that exact line.
   - `anims` (recordings, after side only): `{ label, path, viewport, width?, ms?, steps }`. A step
     may take a frame (`frame: true`) or several (`frames: n, every: ms`) after it runs.
   - `steps` (shots and anims): `{ scrollTo: px | {selector,text,offset}, smooth }`,

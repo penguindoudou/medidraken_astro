@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// Before/after captures for a review batch.
+// Before/after captures for the standing "waiting for Simon" page.
 //
 //   node scripts/review/capture.mjs scripts/review/manifests/<batch>.mjs [--only id1,id2] [--out dir]
+//   node scripts/review/capture.mjs --board [--out dir]     (rebuild the page only, e.g. after to-dos change)
 //
-// Reads a manifest (see README.md), drives the system Chrome over the DevTools
-// protocol (no npm dependencies), and writes to _review/review-page/<batch>/:
-//   img/*.webp    cropped before/after screenshots and animated recordings
-//   data.json     cards + image paths + evidence (headers, titles, in-page checks)
-//   index.html    the review page (copied from scripts/review/page/index.html)
-// Publish that folder as an artifact. --only re-captures some cards and keeps the rest.
+// Reads a batch manifest (see README.md), drives the system Chrome over the DevTools
+// protocol (no npm dependencies), and writes to _review/board/:
+//   img/<batch>-*.webp    cropped before/after screenshots, recordings and "what changed" overlays
+//   batches/<batch>.json  that batch's cards + image paths + evidence
+// Then it builds the page from board.mjs (which batches are on it) and plans/growth/todos.md:
+//   data.json, index.html (copied from page/index.html), publish.json (the files to publish).
+// Each card records the PR commit it was captured from. A re-run reuses a card's shots while its
+// definition is unchanged and the PR's newer commits touch none of its files; --all re-captures
+// everything, --only some cards. Cards whose files changed since their shots are marked outdated.
 // One Chrome at a time; it is closed at the end, also on errors.
 
 import { spawn, execFileSync } from 'node:child_process';
@@ -20,6 +24,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..', '..');
 const VIEWPORTS = {
   mobile: { width: 375, height: 812, deviceScaleFactor: 2, mobile: true },
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false },
@@ -28,22 +33,43 @@ const MOBILE_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ---------- leftovers ----------
+// An interrupted run can leave its temp Chrome profile or frames folder behind. Delete only
+// folders in the OS temp dir named exactly like the ones this script makes, older than 2 days.
+// Nothing else, ever.
+async function cleanLeftovers() {
+  const tmp = os.tmpdir();
+  const cutoff = Date.now() - 2 * 24 * 3600 * 1000;
+  for (const name of await fs.readdir(tmp).catch(() => [])) {
+    if (!/^review-(chrome|frames)-[A-Za-z0-9]{6}$/.test(name)) continue; // mkdtemp adds 6 characters
+    const p = path.join(tmp, name);
+    const st = await fs.lstat(p).catch(() => null);
+    if (!st?.isDirectory() || st.mtimeMs > cutoff) continue; // never follows a symlink
+    await fs.rm(p, { recursive: true, force: true }).catch(() => {});
+    console.log(`Removed a leftover temp folder: ${p}`);
+  }
+}
+await cleanLeftovers();
+
 // ---------- args ----------
 const args = process.argv.slice(2);
-const manifestPath = args.find((a) => !a.startsWith('--'));
-if (!manifestPath) {
-  console.error('usage: capture.mjs <manifest.mjs> [--only id,id] [--out dir]');
-  process.exit(1);
-}
 const opt = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
+const optValues = new Set(['--only', '--out'].map(opt));
+const all = args.includes('--all');
+const manifestPath = args.find((a) => !a.startsWith('--') && !optValues.has(a));
+const boardOnly = args.includes('--board');
+if (!manifestPath && !boardOnly) {
+  console.error('usage: capture.mjs <manifest.mjs> [--only id,id | --all] [--out dir]\n       capture.mjs --board [--out dir]');
+  process.exit(1);
+}
 const only = opt('--only')?.split(',');
-const manifest = (await import(pathToFileURL(path.resolve(manifestPath)).href)).default;
-const outDir = path.resolve(opt('--out') ?? `_review/review-page/${manifest.id}`);
+const outDir = path.resolve(opt('--out') ?? path.join(ROOT, '_review', 'board'));
 const imgDir = path.join(outDir, 'img');
 await fs.mkdir(imgDir, { recursive: true });
+await fs.mkdir(path.join(outDir, 'batches'), { recursive: true });
 
 // ---------- CDP ----------
 class CDP {
@@ -106,6 +132,8 @@ async function launch() {
   // Never leave Chrome behind, also when the run crashes.
   const kill = () => { try { proc.kill('SIGKILL'); } catch {} };
   process.once('exit', kill);
+  // Ctrl-C or a kill: exit normally, so the line above stops Chrome (else it outlives the run).
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => process.exit(130));
   let port;
   for (let i = 0; i < 300 && !port; i++) {
     await sleep(100);
@@ -259,11 +287,44 @@ async function clipFor(page, shot) {
   return { x, y, width: w, height: h };
 }
 
-async function screenshot(page, clip, file, quality = 78) {
-  const { data } = await page.send('Page.captureScreenshot', {
-    format: 'webp', quality, clip: { ...clip, scale: 1 }, captureBeyondViewport: true,
-  });
-  await fs.writeFile(file, Buffer.from(data, 'base64'));
+// Each webp stays under MAX_BYTES (phones load them over mobile data): if a shot is bigger, it is
+// taken again at a lower quality, then smaller. The diff overlay and crop scale with it.
+const MAX_BYTES = 150 * 1024;
+const TRIES = [[78, 1], [62, 1], [62, 0.75], [55, 0.6], [50, 0.5]];
+async function screenshot(page, clip, file, quality) {
+  const png = file.endsWith('.png'); // png: lossless, for the pixel diff
+  const tries = png ? [[0, 1]] : quality ? [[quality, 1]] : TRIES;
+  let buf;
+  for (const [q, scale] of tries) {
+    const { data } = await page.send('Page.captureScreenshot', {
+      format: png ? 'png' : 'webp', ...(png ? {} : { quality: q }), clip: { ...clip, scale }, captureBeyondViewport: true,
+    });
+    buf = Buffer.from(data, 'base64');
+    if (png || buf.length <= MAX_BYTES) break;
+  }
+  if (!png && buf.length > MAX_BYTES) console.warn(`  ! ${path.basename(file)} is ${Math.round(buf.length / 1024)} KB even at the smallest size`);
+  await fs.writeFile(file, buf);
+}
+
+// "Highlight what changed": a pink overlay of the pixels that differ, offered only where the layout
+// is stable (a text or button change): at least this share of the after shot's content rows is
+// unchanged from the before shot. A redesign keeps almost none. A shot can force it with diff: true
+// or turn it off with diff: false.
+const STABLE_MIN = 0.6;
+// Crop to the changed part when that part is less than this share of the shot's height.
+const CROP_MAX = 0.6;
+function cropFor(bbox, [w, h]) {
+  if (!bbox) return null;
+  const pad = Math.round(w * 0.12);
+  let top = Math.max(0, bbox[1] - pad);
+  let bottom = Math.min(h, bbox[3] + pad);
+  const min = Math.round(w * 0.5); // never a sliver
+  if (bottom - top < min) {
+    const grow = (min - (bottom - top)) / 2;
+    top = Math.max(0, Math.round(top - grow));
+    bottom = Math.min(h, top + min);
+  }
+  return bottom - top < h * CROP_MAX ? { y: top, h: bottom - top } : null;
 }
 
 // ---------- evidence probes (no browser unless type=eval) ----------
@@ -312,28 +373,90 @@ const decode = (s) =>
   s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
     .replace(/&rarr;/g, '→').replace(/\s+/g, ' ').trim();
 
-// ---------- main ----------
-const dataFile = path.join(outDir, 'data.json');
+// ---------- PR commits (stale-shot guard and reuse) ----------
+// Public GitHub API; GITHUB_TOKEN or GH_TOKEN raise the rate limit. Without it (offline, limit hit)
+// nothing is reused and nothing is marked outdated.
+const ghCache = new Map();
+async function gh(pathname) {
+  if (!ghCache.has(pathname)) {
+    const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN;
+    ghCache.set(pathname, fetch(`https://api.github.com/${pathname}`, {
+      headers: { accept: 'application/vnd.github+json', 'user-agent': 'medidraken-review-capture', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    }).then(async (r) => (r.ok ? r.json() : Promise.reject(new Error(`GitHub ${r.status} for ${pathname}`)))));
+  }
+  return ghCache.get(pathname);
+}
+const prPath = (pr) => pr?.match(/github\.com\/([^/]+\/[^/]+)\/pull\/(\d+)/);
+async function headSha(group) {
+  const m = prPath(group.pr);
+  if (!m) return null;
+  try { return (await gh(`repos/${m[1]}/pulls/${m[2]}`)).head.sha; }
+  catch (e) { console.warn(`  ! ${e.message}: no commit check for ${group.id}`); return null; }
+}
+async function filesBetween(group, from, to) {
+  const m = prPath(group.pr);
+  const d = await gh(`repos/${m[1]}/compare/${from}...${to}`);
+  return (d.files ?? []).map((f) => f.filename);
+}
+// Files that can change any card's look, besides the card's own files.
+const SHARED = [/^src\/styles\//, /^src\/layouts\//, /^src\/components\/ui\//, /^astro\.config\./, /^src\/middleware\./, /^public\/_headers$/, /^package(-lock)?\.json$/];
+const siteFile = (f) => /^(src|public)\//.test(f) || /^astro\.config\./.test(f) || /^package(-lock)?\.json$/.test(f);
+function touching(card, changed) {
+  const own = card.files ?? [];
+  return changed.filter((f) => siteFile(f) && (!own.length || own.includes(f) || SHARED.some((r) => r.test(f))));
+}
+// Why a card captured at card.sha may no longer match the PR's head: the files that changed, or null.
+async function staleFiles(card, group, head) {
+  if (!card.sha || !head || card.sha === head) return card.sha && card.sha === head ? [] : null;
+  try { return touching(card, await filesBetween(group, card.sha, head)); }
+  catch (e) { console.warn(`  ! ${e.message}`); return null; }
+}
+// What a card's shots depend on, so a changed shot spec means a new capture.
+const specHash = (card, bases) => createHash('sha256')
+  .update(JSON.stringify([card.shots ?? [], card.anims ?? [], card.evidence ?? [], bases])).digest('hex').slice(0, 16);
+
+// ---------- capture one batch ----------
+const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+const failures = [];
+if (manifestPath) await captureBatch((await import(pathToFileURL(path.resolve(manifestPath)).href)).default);
+await buildBoard();
+if (failures.length) {
+  console.log(`\n${failures.length} capture(s) failed:\n- ${failures.join('\n- ')}`);
+  process.exitCode = 2;
+}
+
+async function captureBatch(manifest) {
+const dataFile = path.join(outDir, 'batches', `${manifest.id}.json`);
 const prev = existsSync(dataFile) ? JSON.parse(await fs.readFile(dataFile, 'utf8')) : { cards: [] };
 const prevById = new Map(prev.cards.map((c) => [c.id, c]));
 const groups = Object.fromEntries(manifest.groups.map((g) => [g.id, g]));
+const heads = {};
+for (const g of manifest.groups) heads[g.id] = await headSha(g);
 const { cdp, close } = await launch();
-const failures = [];
 const outCards = [];
-const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+let reused = 0;
 
 try {
   for (const [i, card] of manifest.cards.entries()) {
-    if (only && !only.includes(card.id)) {
-      // Keep the old captures, but take titles, tags and texts fresh from the manifest.
-      const old = prevById.get(card.id) ?? {};
-      outCards.push({ ...card, shots: old.shots ?? [], anims: old.anims ?? [], evidence: old.evidence ?? [] });
+    const g = groups[card.group];
+    const bases = { before: g.before ?? manifest.before, after: g.after };
+    const hash = specHash(card, bases);
+    const old = prevById.get(card.id);
+    // Keep the old captures (titles, tags and texts always come fresh from the manifest) when asked
+    // to (--only), or when nothing the shots depend on has changed since they were taken.
+    let keep = !!old && only && !only.includes(card.id);
+    if (old && !only && !all && old.hash === hash) {
+      const stale = await staleFiles(old, g, heads[card.group]);
+      if (stale && !stale.length) { keep = true; reused++; }
+    }
+    if (keep) {
+      const fresh = old.hash === hash && (await staleFiles(old, g, heads[card.group]))?.length === 0;
+      outCards.push({ ...card, shots: old.shots ?? [], anims: old.anims ?? [], evidence: old.evidence ?? [],
+        hash: old.hash, sha: fresh ? heads[card.group] : old.sha, capturedAt: old.capturedAt });
       continue;
     }
     console.log(`[${i + 1}/${manifest.cards.length}] ${card.id}`);
-    const g = groups[card.group];
-    const bases = { before: g.before ?? manifest.before, after: g.after };
-    const out = { ...card, shots: [], anims: [], evidence: [] };
+    const out = { ...card, shots: [], anims: [], evidence: [], hash, sha: heads[card.group], capturedAt: new Date().toISOString() };
 
     for (const [k, shot] of (card.shots ?? []).entries()) {
       const vp = shot.viewport ?? 'mobile';
@@ -341,26 +464,56 @@ try {
       const sides = [['after', shot.path]];
       const bPath = shot.beforePath === undefined ? shot.path : shot.beforePath;
       if (bPath) sides.unshift(['before', bPath]);
-      for (const [side, p] of sides) {
-        const spec = { ...shot, ...(shot[side] ?? {}) }; // per-side overrides: before:{selector,...}
-        const file = `img/${slug(card.id)}-${k}-${vp}-${side}.webp`;
-        let page;
-        try {
-          page = await openPage(cdp, bases[side] + p, vp);
-          for (const st of spec.steps ?? []) await runStep(page, st);
-          // e.g. fixed bars that would float over a crop. Inline styles, since a CSP may block a <style> tag.
-          if (manifest.hideInShots?.length)
-            await page.eval(`document.querySelectorAll(${JSON.stringify(manifest.hideInShots.join(','))})
-              .forEach((e) => e.style.setProperty('display', 'none', 'important'))`);
-          if (spec.mark && !(await markChanged(page, spec.mark))) failures.push(`${card.id} shot ${k} ${side}: no element to mark`);
-          await screenshot(page, await clipFor(page, spec), path.join(outDir, file), spec.quality);
-          res[side] = file;
-        } catch (e) {
-          failures.push(`${card.id} shot ${k} ${side}: ${e.message}`);
-          console.warn('  !', e.message);
-        } finally {
-          await page?.close().catch(() => {});
+      const base = `img/${slug(manifest.id)}-${slug(card.id)}-${k}-${vp}`;
+      const wantDiff = bPath && shot.diff !== false;
+      const rawDir = wantDiff ? await fs.mkdtemp(path.join(os.tmpdir(), 'review-frames-')) : null;
+      try {
+        for (const [side, p] of sides) {
+          const spec = { ...shot, ...(shot[side] ?? {}) }; // per-side overrides: before:{selector,...}
+          const file = `${base}-${side}.webp`;
+          let page;
+          try {
+            page = await openPage(cdp, bases[side] + p, vp);
+            for (const st of spec.steps ?? []) await runStep(page, st);
+            // e.g. fixed bars that would float over a crop. Inline styles, since a CSP may block a <style> tag.
+            if (manifest.hideInShots?.length)
+              await page.eval(`document.querySelectorAll(${JSON.stringify(manifest.hideInShots.join(','))})
+                .forEach((e) => e.style.setProperty('display', 'none', 'important'))`);
+            const clip = await clipFor(page, spec);
+            if (rawDir) await screenshot(page, clip, path.join(rawDir, `${side}.png`)); // unmarked, lossless
+            if (spec.mark && !(await markChanged(page, spec.mark))) failures.push(`${card.id} shot ${k} ${side}: no element to mark`);
+            await screenshot(page, clip, path.join(outDir, file), spec.quality);
+            res[side] = file;
+          } catch (e) {
+            failures.push(`${card.id} shot ${k} ${side}: ${e.message}`);
+            console.warn('  !', e.message);
+          } finally {
+            await page?.close().catch(() => {});
+          }
         }
+        if (rawDir && res.before && res.after) {
+          try {
+            const d = JSON.parse(execFileSync('python3', [
+              path.join(HERE, 'diff-shots.py'), path.join(rawDir, 'before.png'), path.join(rawDir, 'after.png'),
+              path.join(rawDir, 'before-diff.webp'), path.join(rawDir, 'after-diff.webp'),
+            ], { encoding: 'utf8' }));
+            res.changed = d.frac;
+            res.stable = d.stable;
+            res.size = { before: d.beforeSize, after: d.afterSize };
+            if (shot.diff === true || (d.frac > 0 && d.stable >= STABLE_MIN)) {
+              for (const side of ['before', 'after']) {
+                await fs.copyFile(path.join(rawDir, `${side}-diff.webp`), path.join(outDir, `${base}-${side}-diff.webp`));
+                res[`${side}Diff`] = `${base}-${side}-diff.webp`;
+                if (shot.crop !== false) res[`${side}Crop`] = cropFor(d[side], d[`${side}Size`]);
+              }
+              if (!res.beforeCrop || !res.afterCrop) delete res.beforeCrop, delete res.afterCrop; // crop both or neither
+            }
+          } catch (e) {
+            failures.push(`${card.id} shot ${k} diff: ${e.message}`);
+          }
+        }
+      } finally {
+        if (rawDir) await fs.rm(rawDir, { recursive: true, force: true });
       }
       res.afterUrl = bases.after + shot.path;
       if (bPath) res.beforeUrl = bases.before + bPath;
@@ -370,7 +523,7 @@ try {
     for (const [k, anim] of (card.anims ?? []).entries()) {
       const vp = anim.viewport ?? 'mobile';
       const framesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'review-frames-'));
-      const file = `img/${slug(card.id)}-anim${k}-${vp}.webp`;
+      const file = `img/${slug(manifest.id)}-${slug(card.id)}-anim${k}-${vp}.webp`;
       let page;
       try {
         page = await openPage(cdp, bases.after + anim.path, vp);
@@ -436,9 +589,71 @@ const data = {
   cards: outCards,
 };
 await fs.writeFile(dataFile, JSON.stringify(data, null, 1));
-await fs.copyFile(path.join(HERE, 'page', 'index.html'), path.join(outDir, 'index.html'));
-console.log(`\nWrote ${outDir}`);
-if (failures.length) {
-  console.log(`\n${failures.length} capture(s) failed:\n- ${failures.join('\n- ')}`);
-  process.exitCode = 2;
+console.log(`Wrote ${dataFile}${reused ? ` (${reused} cards reused: unchanged since their commit)` : ''}`);
+}
+
+// ---------- build the page ----------
+// Open to-dos for people (not Claude's) from the public to-do list. Never reads private/.
+function parseTodos(md) {
+  const out = [];
+  const seen = new Set();
+  let who = null, note = '';
+  for (const line of md.split('\n')) {
+    const head = line.match(/^##\s+(.+)/);
+    if (head) {
+      const title = head[1].trim();
+      who = /^claude\b/i.test(title) ? null : title.split(/[:(]/)[0].trim();
+      note = title.slice(who?.length ?? 0).replace(/^[\s:]+/, '').replace(/^\((.*)\)$/, '$1');
+      continue;
+    }
+    const m = line.match(/^\s*(?:[-*]|\d+\.)\s+\[( |x|X)\]\s+(.+)/);
+    if (!m || !who || m[1] !== ' ') continue; // done items are done
+    const text = m[2].replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').trim();
+    let id = slug(`${who} ${text.split(/\s+/).slice(0, 6).join(' ')}`).replace(/^-|-$/g, '').slice(0, 60);
+    while (seen.has(id)) id += '-2';
+    seen.add(id);
+    out.push({ id, who, note, text });
+  }
+  return out;
+}
+
+async function buildBoard() {
+  const board = (await import(pathToFileURL(path.join(HERE, 'board.mjs')).href)).default;
+  const batches = [];
+  const cards = [];
+  for (const id of board.batches) {
+    const f = path.join(outDir, 'batches', `${id}.json`);
+    if (!existsSync(f)) {
+      failures.push(`batch ${id} is in board.mjs but has no capture yet: run capture.mjs on its manifest`);
+      continue;
+    }
+    const b = JSON.parse(await fs.readFile(f, 'utf8'));
+    batches.push({ id: b.id, title: b.title, intro: b.intro, captured: b.captured, groups: b.groups });
+    const heads = {};
+    for (const g of b.groups) heads[g.id] = await headSha(g);
+    const outdated = [];
+    for (const c of b.cards) {
+      const g = b.groups.find((x) => x.id === c.group);
+      const stale = await staleFiles(c, g, heads[c.group]);
+      const card = { ...c, batch: b.id };
+      if (stale?.length) { card.outdated = stale; outdated.push(c.id); }
+      cards.push(card);
+    }
+    if (outdated.length)
+      console.log(`\nBatch ${b.id}: ${outdated.length} card(s) outdated by newer PR commits. Recapture them with:\n  npm run review:capture -- scripts/review/manifests/${b.id}.mjs --only ${outdated.join(',')}`);
+  }
+  const todosFile = path.join(ROOT, board.todos);
+  const todos = existsSync(todosFile) ? parseTodos(await fs.readFile(todosFile, 'utf8')) : [];
+  const data = { title: board.title, intro: board.intro, built: new Date().toISOString(), batches, cards, todos };
+  await fs.writeFile(path.join(outDir, 'data.json'), JSON.stringify(data, null, 1));
+  await fs.copyFile(path.join(HERE, 'page', 'index.html'), path.join(outDir, 'index.html'));
+  // Exactly the files the page uses, ready for the publish_files tool.
+  const imgs = new Set();
+  for (const c of cards) {
+    for (const s of c.shots ?? []) for (const k of ['before', 'after', 'beforeDiff', 'afterDiff']) if (s[k]) imgs.add(s[k]);
+    for (const a of c.anims ?? []) if (a.file) imgs.add(a.file);
+  }
+  const files = ['index.html', 'data.json', ...[...imgs].sort()].map((as) => ({ as, path: path.join(outDir, as) }));
+  await fs.writeFile(path.join(outDir, 'publish.json'), JSON.stringify(files, null, 1));
+  console.log(`\nBuilt ${outDir}: ${batches.length} batch(es), ${cards.length} cards, ${todos.length} to-dos, ${files.length} files to publish (publish.json)`);
 }

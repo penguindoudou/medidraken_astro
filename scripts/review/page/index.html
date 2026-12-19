@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medidraken: changes to review</title>
-<meta name="claude:search" content="A review page for website changes: cards with before and after screenshots, the changed area outlined, word-by-word text diffs and short recordings, each with Accept, Reject or one-tap answers and a comment. Routine technical fixes sit in one compact card with Accept all, and a summary at the end marks the review done. Like a pull-request review or an approval checklist, built for a phone and the keyboard.">
+<title>Medidraken: waiting for you</title>
+<meta name="claude:search" content="A standing page of everything waiting for the site owner: choices that hold up work with a recommended answer, website changes as before/after screenshot cards (changed area outlined or highlighted pixel by pixel, cropped to the change, word-by-word text diffs, short recordings) with Accept, Reject and a comment, routine technical fixes with Accept all, checks to do on a real phone, and to-dos per person with a done toggle. Like a pull-request review, an approval checklist and a task list in one, built for a phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -139,27 +139,80 @@ details.row>div{padding:0 0 16px 40px}
 .final{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .final .btn.primary{min-height:56px;padding:8px 28px;font-size:18px}
 footer.end{padding:24px 0 80px;color:var(--muted);font-size:15px}
-.hide-done #eyeCards article.card.done,.hide-done #eyeCards article.card.rejected{display:none}
+.hide-done article.card.done:not(#card-routine),.hide-done article.card.rejected,.hide-done .todo.done{display:none}
+.howto{background:var(--soft);border-left:4px solid var(--teal);border-radius:6px;padding:10px 14px;margin:16px 0 0;font-size:15px}
+.howto b{font-weight:700}
+.where{font-size:13px;color:var(--muted);margin-top:2px}
+.recline{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--ok-soft);font-weight:600;max-width:75ch}
+.recline span{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--teal);margin-right:6px}
+.blocks{margin:8px 0 0;font-size:15px;max-width:75ch}
+.blocks b{color:var(--muted);font-weight:600}
+.kind.phone{color:light-dark(#9a5300,#ffc27a)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.view{overflow:hidden}
+.frame{position:relative}
+.frame img.diff{position:absolute;left:0;top:0;width:100%;height:auto;display:none;pointer-events:none}
+.hl .frame img.base{filter:grayscale(1) opacity(.4)}
+.hl .frame img.diff{display:block}
+.shot.cropped{max-height:none}
+.shot.cropped .more{display:none}
+.legend.hlnote{display:none}.hl .legend.hlnote{display:inline}.hl .legend.mknote{display:none}
+.todos{margin-top:16px}
+.todos h3{font-size:clamp(20px,2.6vw,24px);margin-top:18px}
+.todos h3 small{display:block;font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin-top:4px}
+.todo{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.todo .tick{flex:none;width:44px;height:44px;border-radius:8px;border:2px solid var(--rule);background:var(--card);color:var(--teal-ink);font-weight:700;font-size:22px;line-height:1;display:grid;place-items:center}
+.todo .tick[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
+.todo>div{flex:1}
+.todo p{margin:10px 0 0}
+.todo.done p{color:var(--muted);text-decoration:line-through}
+.todo .status{margin:2px 0 0}
+.newb{font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--mark);color:#fff}
+.answerline{display:none;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;font-weight:600}
+.answerline q{font-weight:400;color:var(--muted)}
+article.card.collapsed{padding-block:14px}
+article.card.collapsed>:not(.head):not(.answerline){display:none}
+article.card.collapsed .answerline{display:flex}
+article.card.collapsed .head{cursor:pointer}
+.done .answerline .a{color:var(--teal)}.rejected .answerline .a{color:var(--red)}
+.stale{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--del);color:var(--red);font-weight:600;font-size:15px}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px}
+.reasons[hidden]{display:none}
+.chip{min-height:40px;padding:4px 12px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-size:14px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.status.ok{color:var(--teal);font-weight:600}.status.err{color:var(--red);font-weight:600}
+article.card{touch-action:pan-y pinch-zoom;transition:transform .2s,background-color .2s}
+article.card.swiping{transition:none}
+article.card.swipe-accept{background:var(--ok-soft)}article.card.swipe-reject{background:var(--del)}
+.bulk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#undo[hidden]{display:none}
+@media(max-width:420px){.bar .sumlink{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
- <h1 id="title">Changes to review</h1>
- <p id="intro">Loading the changes…</p>
- <p class="keys">Keys: <kbd>A</kbd> accept (or the recommended answer) · <kbd>R</kbd> reject · <kbd>1</kbd>–<kbd>4</kbd> answers · <kbd>C</kbd> comment · <kbd>←</kbd> <kbd>→</kbd> previous / next · <kbd>F</kbd> flip before/after</p>
+ <h1 id="title">Waiting for you</h1>
+ <p id="intro">Loading…</p>
+ <p class="keys">Keys: <kbd>A</kbd> accept (or the recommended answer) · <kbd>R</kbd> reject · <kbd>1</kbd>–<kbd>4</kbd> answers · <kbd>C</kbd> comment · <kbd>←</kbd> <kbd>→</kbd> previous / next · <kbd>F</kbd> flip before/after · <kbd>H</kbd> highlight what changed · <kbd>U</kbd> undo</p>
 </div></header>
 <div class="bar"><div class="wrap">
- <span class="count" id="count">0 of 0 decided</span>
+ <span class="count" id="count">0 of 0 answered</span>
  <span class="meter"><i id="meterFill"></i></span>
- <button class="btn small" id="next" title="Next undecided">Next</button>
+ <button class="btn small" id="undo" hidden title="Undo your last answer (U)">Undo</button>
+ <button class="btn small" id="next" title="Next unanswered">Next</button>
  <button class="btn small" id="onlyOpen" aria-pressed="false">Hide done</button>
- <a class="btn small" href="#summary" style="display:inline-flex;align-items:center;text-decoration:none">Summary</a>
+ <a class="btn small sumlink" href="#summary" style="display:inline-flex;align-items:center;text-decoration:none">Summary</a>
 </div></div>
 <main class="wrap">
+ <p class="howto"><b>What your answers do.</b> Accept: the change stays and goes live when its pull request is merged. Reject: Claude undoes the change. A comment goes to whoever fixes it. For a choice, Claude acts on the answer you tap. On a phone you can swipe a card right to accept (or take Claude’s pick) and left to reject; "Undo" at the top takes it back.</p>
  <p class="note" id="saveNote" hidden></p>
- <section class="part" id="eye"><h2>Needs your eye</h2><p id="eyeIntro"></p><div id="eyeCards"></div></section>
+ <section class="part" id="choices"><h2>Choices that hold up work</h2><p>Each one waits on your answer. Claude’s recommendation is marked; take it for all of them at once, then change only the ones you disagree with.</p>
+  <div class="bulk"><button class="btn primary" type="button" id="acceptRec">Accept Claude’s pick</button><span class="status" id="recState" aria-live="polite"></span></div><div id="choiceCards"></div></section>
+ <section class="part" id="eye"><h2>Site changes</h2><p id="eyeIntro"></p><div id="eyeCards"></div></section>
  <section class="part" id="routine"><h2>Routine technical fixes</h2><p>Not visible on the page. Each one fixes a link or tells Google something. Accept them all at once, or open one to reject it.</p><div id="routineCard"></div></section>
+ <section class="part" id="phone"><h2>Phone checks</h2><p>Things to look at on your own phone; a screenshot can’t show them. No "accept all" here: each one needs a look.</p><div id="phoneCards"></div></section>
+ <section class="part" id="todos"><h2>To-dos</h2><p>Only what needs a person. Tick one when it’s done.</p><div class="todos" id="todoList"></div></section>
  <section class="part" id="summary"><h2>Your answers</h2><p id="sumIntro"></p><ul class="sum" id="sumList"></ul>
   <div class="final"><button class="btn primary" id="doneBtn">Done: send my answers</button><span id="doneState" class="status"></span></div>
  </section>
@@ -171,14 +224,23 @@ footer.end{padding:24px 0 80px;color:var(--muted);font-size:15px}
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const KIND = { question: 'Your call', change: 'Change', new: 'New page', wording: 'Your wording', fix: 'Technical fix' };
+const KIND = { question: 'Your call', change: 'Change', new: 'New page', wording: 'Your wording', fix: 'Technical fix', phone: 'Phone check' };
 const IMPACT = { seo: 'SEO', conversion: 'Bookings', look: 'Look', fix: 'Fix' };
-let data = null, db = null, dbOk = false, order = [], doneDoc = null;
-const state = {};   // cardId -> {choice, choiceLabel, comment, at}
-const writing = {}; // one write at a time per document
-const LS = () => 'review-answers-' + (data?.id ?? '');
+const ACCEPT_REJECT = [{ id: 'accept', label: 'Accept' }, { id: 'reject', label: 'Reject' }];
+const PHONE_OPTS = [{ id: 'ok', label: 'Looks right' }, { id: 'off', label: 'Something is off (comment)' }];
+let data = null, db = null, dbOk = false, order = [];
+const state = {};     // card key (<batch>--<card>) -> {choice, choiceLabel, comment, at}
+const todoState = {}; // todo id -> {done, at}
+const doneDocs = {};  // batch id -> reviews/<batch>
+const writing = {};   // one write at a time per document
+const LS = 'board-answers', LST = 'board-todos', LSD = 'board-done', LSSEEN = 'board-seen';
+const REASONS = [{ id: 'wording', label: 'Wording' }, { id: 'looks', label: 'Looks' }, { id: 'wrong-info', label: 'Wrong info' }, { id: 'not-now', label: 'Not now' }];
+const SECONDS = { question: 30, change: 20, new: 20, wording: 20, fix: 5, phone: 60 }; // rough time per open card
+const undoStack = []; // each entry: [{c, prev}], one per tap (Accept all is one entry)
+let seen = null;      // keys shown at the last visit, for the "New" badge (null on the first visit)
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const go = (el) => el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -193,9 +255,18 @@ function h(tag, attrs, ...kids) {
 }
 const safeUrl = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null);
 const safeImg = (u) => (typeof u === 'string' && /^img\/[\w.-]+$/.test(u) ? u : null);
-const groupOf = (c) => data.groups.find((g) => g.id === c.group);
+const keyOf = (c) => `${c.batch}--${c.id}`;
+const batchOf = (c) => data.batches.find((b) => b.id === c.batch);
+const groupOf = (c) => batchOf(c)?.groups.find((g) => g.id === c.group);
 const numberOf = (c) => order.indexOf(c) + 1;
 const isRoutine = (c) => c.kind === 'fix';
+const optsOf = (c) => c.options ?? (c.kind === 'phone' ? PHONE_OPTS : ACCEPT_REJECT);
+const prLabel = (g) => { const n = g?.pr?.match(/\/pull\/(\d+)/)?.[1]; return n ? `PR #${n}` : ''; };
+const refOf = (c) => [prLabel(groupOf(c)), c.prRef].filter(Boolean).join(' · '); // the PR description's numbers
+const isAR = (c) => !c.options && c.kind !== 'phone'; // plain Accept / Reject
+// An accept given on a shot that newer commits made outdated doesn't count until it is recaptured.
+const counts = (c) => { const s = state[keyOf(c)]; return !!s?.choice && !(c.outdated && s.choice !== 'reject'); };
+const isNew = (key) => seen && !seen.has(key);
 
 // Word diff: old words struck through in red, new ones in green; unchanged words plain.
 function wordDiff(a, b) {
@@ -222,10 +293,25 @@ function wordDiff(a, b) {
   return out;
 }
 
-function shotBox(src, vp, fig) {
-  const box = h('div', { class: 'shot ' + vp }, h('img', { src: safeImg(src), alt: '', loading: 'lazy' }));
+// One side of a shot: the picture, its "what changed" overlay, and an optional crop to the change.
+function shotBox(s, side, fig) {
+  const src = s[side], diff = safeImg(s[side + 'Diff']), crop = s[side + 'Crop'], size = s.size?.[side];
+  const frame = h('div', { class: 'frame' }, h('img', { class: 'base', src: safeImg(src), alt: '', loading: 'lazy' }),
+    diff ? h('img', { class: 'diff', src: diff, alt: '', loading: 'lazy' }) : null);
+  const view = h('div', { class: 'view' }, frame);
+  const box = h('div', { class: 'shot ' + s.viewport }, view);
+  if (crop && size) {
+    box.classList.add('cropped');
+    box.cropTo = (on) => {
+      box.classList.toggle('cropped', on);
+      view.style.aspectRatio = on ? `${size[0]} / ${crop.h}` : '';
+      frame.style.marginTop = on ? `${(-100 * crop.y) / size[0]}%` : '';
+      if (!on) box.classList.add('open');
+    };
+    box.cropTo(true);
+  }
   box.append(h('button', { class: 'more', type: 'button', onclick: (e) => { e.stopPropagation(); box.classList.add('open'); } }, 'Show all'));
-  box.querySelector('img').addEventListener('load', () => { if (box.scrollHeight <= box.clientHeight + 4) box.classList.add('open'); });
+  frame.querySelector('img').addEventListener('load', () => { if (box.scrollHeight <= box.clientHeight + 4) box.classList.add('open'); });
   box.addEventListener('click', () => flip(fig));
   return box;
 }
@@ -237,6 +323,10 @@ function flip(fig) { // tap-to-flip in the same frame
   if (!fig || fig.classList.contains('solo') || fig.dataset.show === 'both') return;
   setShow(fig, fig.dataset.show === 'after' ? 'before' : 'after');
 }
+function highlight(fig, on) {
+  fig.classList.toggle('hl', on);
+  fig.querySelector('.hlbtn')?.setAttribute('aria-pressed', String(on));
+}
 function pairFig(s) {
   const solo = !s.before;
   const wide = matchMedia('(min-width:760px)').matches;
@@ -244,12 +334,29 @@ function pairFig(s) {
   const seg = h('span', { class: 'seg', role: 'group', 'aria-label': 'Show before, after or both' });
   for (const [side, label] of [['before', 'Before'], ['after', 'After'], ['both', 'Side by side']])
     seg.append(h('button', { type: 'button', class: side, 'data-side': side, onclick: () => setShow(fig, side) }, label));
-  fig.append(h('figcaption', {}, h('span', {}, s.label ?? ''), seg,
-    h('small', {}, s.marked ? h('span', { class: 'legend' }, 'Pink outline = what changed. ') : null,
+  const tools = h('span', { class: 'tools' }, seg);
+  const canDiff = !solo && safeImg(s.afterDiff) && safeImg(s.beforeDiff);
+  if (canDiff) tools.append(h('button', { type: 'button', class: 'btn small hlbtn', 'aria-pressed': 'false',
+    onclick: () => highlight(fig, !fig.classList.contains('hl')) }, 'Highlight what changed'));
+  const cropped = !solo && s.beforeCrop && s.afterCrop && s.size;
+  if (cropped) {
+    const b = h('button', { type: 'button', class: 'btn small', 'aria-pressed': 'false' }, 'Whole shot');
+    b.addEventListener('click', () => {
+      const whole = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(whole));
+      for (const box of fig.querySelectorAll('.shot')) box.cropTo?.(!whole);
+    });
+    tools.append(b);
+  }
+  fig.append(h('figcaption', {}, h('span', {}, s.label ?? ''), tools,
+    h('small', {},
+      s.marked ? h('span', { class: 'legend mknote' }, 'Pink outline = what changed. ') : null,
+      canDiff ? h('span', { class: 'legend hlnote' }, 'Pink = the exact pixels that differ. ') : null,
+      cropped ? h('span', { class: 'flipnote' }, 'Cropped to the change; "Whole shot" shows all of it. ') : null,
       !solo ? h('span', { class: 'flipnote' }, 'Tap the picture to flip between before and after. ') : null, s.note ?? '')));
   const sides = h('div', { class: 'sides' });
-  if (s.before) sides.append(h('div', { class: 'side before' }, h('span', {}, 'Before · live site'), shotBox(s.before, s.viewport, fig)));
-  if (s.after) sides.append(h('div', { class: 'side after' }, h('span', {}, solo ? 'New page · preview' : 'After · preview'), shotBox(s.after, s.viewport, fig)));
+  if (s.before) sides.append(h('div', { class: 'side before' }, h('span', {}, 'Before · live site'), shotBox(s, 'before', fig)));
+  if (s.after) sides.append(h('div', { class: 'side after' }, h('span', {}, solo ? 'New page · preview' : 'After · preview'), shotBox(s, 'after', fig)));
   else sides.append(h('p', { class: 'detail' }, 'This capture failed; use the preview link.'));
   fig.append(sides);
   setShow(fig, fig.dataset.show);
@@ -263,8 +370,12 @@ function tags(c) {
 }
 function bodyParts(c, g) {
   const out = [];
+  if (c.outdated?.length) out.push(h('p', { class: 'stale' }, `Outdated: the pull request changed since these shots (${c.outdated.map((f) => f.split('/').pop()).join(', ')}). Claude will take them again; an Accept here counts once they are new.`));
   if (c.why) out.push(h('p', { class: 'why' }, c.why));
   if (c.detail) out.push(h('p', { class: 'detail' }, c.detail));
+  const rec = c.options?.find((o) => o.rec);
+  if (rec) out.push(h('p', { class: 'recline' }, h('span', {}, 'Claude recommends'), rec.label));
+  if (c.blocks) out.push(h('p', { class: 'blocks' }, h('b', {}, 'Holds up: '), c.blocks));
   if (c.text?.length) out.push(h('ul', { class: 'texts' }, c.text.map((t) =>
     h('li', {}, wordDiff(t.before, t.after), t.note ? h('small', {}, t.note) : null))));
   for (const a of c.anims ?? []) if (safeImg(a.file))
@@ -277,7 +388,8 @@ function bodyParts(c, g) {
       h('div', {}, h('span', {}, 'After'), h('pre', {}, e.after ?? '–')))))));
   const links = h('div', { class: 'links' });
   const after = safeUrl(g?.after);
-  if (c.link && after) links.append(h('a', { href: after + c.link, target: '_blank', rel: 'noopener' }, 'See it on the preview ↗'));
+  const real = c.link && after ? after + c.link : (c.shots ?? []).find((s) => s.afterUrl)?.afterUrl ?? (c.anims ?? []).find((a) => a.url)?.url;
+  if (safeUrl(real)) links.append(h('a', { href: real, target: '_blank', rel: 'noopener', title: real }, `See it on the preview (${new URL(real).pathname}${new URL(real).hash}) ↗`));
   const live = (c.shots ?? []).find((s) => s.beforeUrl)?.beforeUrl;
   if (safeUrl(live)) links.append(h('a', { href: live, target: '_blank', rel: 'noopener' }, 'Live site today ↗'));
   for (const l of c.links ?? []) if (safeUrl(l.url)) links.append(h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.label + ' ↗'));
@@ -288,24 +400,70 @@ function bodyParts(c, g) {
   return out;
 }
 function decideBox(c, compact) {
-  const opts = c.options ?? [{ id: 'accept', label: 'Accept' }, { id: 'reject', label: 'Reject' }];
-  const choices = h('div', { class: 'choices', role: 'group', 'aria-label': 'Your decision' });
-  for (const o of opts) {
+  const k = keyOf(c);
+  const choices = h('div', { class: 'choices', role: 'group', 'aria-label': 'Your answer' });
+  for (const o of optsOf(c)) {
     const cls = 'btn ' + (o.id === 'accept' ? 'accept' : o.id === 'reject' ? 'reject' : '');
     choices.append(h('button', { type: 'button', class: cls, 'data-opt': o.id, 'aria-pressed': 'false', onclick: () => choose(c, o, !compact) },
-      h('span', {}, o.label), o.rec ? h('span', { class: 'rec' }, 'Recommended') : null));
+      h('span', {}, o.label), o.rec ? h('span', { class: 'rec' }, 'Claude’s pick') : null));
   }
-  const ta = h('textarea', { id: 'comment-' + c.id, placeholder: 'Comment (optional)', 'aria-label': `Comment on ${numberOf(c)}` });
+  const ta = h('textarea', { id: 'comment-' + k, placeholder: 'Comment (optional). Your keyboard’s microphone lets you speak it.', 'aria-label': `Comment on ${numberOf(c)}` });
   let t;
-  ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => comment(c, ta.value), 900); status(c.id, 'Typing…'); });
-  ta.addEventListener('blur', () => { clearTimeout(t); if ((state[c.id]?.comment ?? '') !== ta.value) comment(c, ta.value); });
-  return h('div', { class: 'decide' }, choices, ta, h('div', { class: 'status', id: 'status-' + c.id, 'aria-live': 'polite' }));
+  ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => comment(c, ta.value), 900); status(k, 'Typing…'); });
+  ta.addEventListener('blur', () => { clearTimeout(t); if ((state[k]?.comment ?? '') !== ta.value) comment(c, ta.value); });
+  const reasons = isAR(c) ? h('div', { class: 'reasons', id: 'reasons-' + k, hidden: true, role: 'group', 'aria-label': 'Why reject (optional)' }, 'Why (optional):',
+    REASONS.map((r) => h('button', { type: 'button', class: 'chip', 'data-reason': r.id, 'aria-pressed': 'false', onclick: () => reason(c, r) }, r.label))) : null;
+  return h('div', { class: 'decide' }, choices, reasons, ta, h('div', { class: 'status', id: 'status-' + k, 'aria-live': 'polite' }));
 }
-function card(c) {
-  const el = h('article', { class: 'card', id: 'card-' + c.id });
-  el.append(h('div', { class: 'head' }, h('span', { class: 'num' }, numberOf(c)), h('div', {}, tags(c), h('h3', {}, c.title))));
-  el.append(...bodyParts(c, groupOf(c)), decideBox(c, false));
+function card(c, where) {
+  const k = keyOf(c);
+  const el = h('article', { class: 'card', id: 'card-' + k });
+  const g = groupOf(c);
+  const head = h('div', { class: 'head' }, h('span', { class: 'num' }, numberOf(c)),
+    h('div', {}, h('div', { class: 'tags' }, tags(c), isNew(k) ? h('span', { class: 'newb' }, 'New') : null), h('h3', {}, c.title),
+      h('div', { class: 'where' }, [refOf(c), where ? g?.title : null].filter(Boolean).join(' · '))));
+  head.addEventListener('click', () => { if (el.classList.contains('collapsed')) collapse(k, false); });
+  el.append(head, h('div', { class: 'answerline' }, h('span', { id: 'ans-' + k }), h('button', { type: 'button', class: 'btn small', onclick: () => collapse(k, false) }, 'Change')),
+    ...bodyParts(c, g), decideBox(c, false));
+  swipe(el, c);
   return el;
+}
+function collapse(k, on) {
+  const el = $('card-' + k); if (!el || el.tagName !== 'ARTICLE') return;
+  el.classList.toggle('collapsed', on);
+}
+// Phone gestures: right = accept (or Claude's pick), left = reject. Buttons and keys do the same.
+function swipe(el, c) {
+  let x0 = null, y0 = 0, dx = 0, horiz = false;
+  const right = () => (isAR(c) ? optsOf(c)[0] : optsOf(c).find((o) => o.rec));
+  const left = () => (isAR(c) ? optsOf(c)[1] : c.kind === 'phone' && optsOf(c).length === 2 ? optsOf(c).find((o) => !o.rec) : null);
+  const reset = () => { el.style.transform = ''; el.classList.remove('swiping', 'swipe-accept', 'swipe-reject'); x0 = null; };
+  el.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    if (e.touches.length > 1 || el.classList.contains('collapsed') || e.target.closest('textarea,button,a,summary,.seg')
+      || t.clientX < 24 || t.clientX > innerWidth - 24) return; // the edges belong to the browser's back gesture
+    x0 = t.clientX; y0 = t.clientY; dx = 0; horiz = false;
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (x0 == null) return;
+    const t = e.touches[0]; dx = t.clientX - x0;
+    if (!horiz && Math.abs(t.clientY - y0) > 14 && Math.abs(t.clientY - y0) > Math.abs(dx)) return reset(); // a scroll
+    if (!horiz && Math.abs(dx) > 14) horiz = true;
+    if (!horiz) return;
+    const o = dx > 0 ? right() : left();
+    el.classList.add('swiping');
+    el.style.transform = o ? `translateX(${Math.max(-90, Math.min(90, dx * 0.5))}px)` : '';
+    el.classList.toggle('swipe-accept', !!o && dx > 90);
+    el.classList.toggle('swipe-reject', !!o && dx < -90);
+  }, { passive: true });
+  const end = () => {
+    if (x0 == null) return;
+    const o = horiz && Math.abs(dx) > 90 ? (dx > 0 ? right() : left()) : null;
+    reset();
+    if (o && state[keyOf(c)]?.choice !== o.id) choose(c, o, true);
+  };
+  el.addEventListener('touchend', end);
+  el.addEventListener('touchcancel', reset);
 }
 function routineCard(items) {
   const el = h('article', { class: 'card', id: 'card-routine' });
@@ -315,132 +473,244 @@ function routineCard(items) {
       h('span', { class: 'status', id: 'allState' })));
   const rows = h('div', { class: 'rows' });
   for (const c of items) {
-    rows.append(h('details', { class: 'row', id: 'card-' + c.id },
+    rows.append(h('details', { class: 'row', id: 'card-' + keyOf(c) },
       h('summary', {}, h('span', { class: 'num' }, numberOf(c)),
-        h('span', { class: 't' }, c.title, h('small', {}, `${groupOf(c)?.title ?? ''} · ${IMPACT[c.impact] ?? ''}`)),
-        h('span', { class: 'pill', id: 'pill-' + c.id }, 'Open')),
+        h('span', { class: 't' }, c.title, isNew(keyOf(c)) ? [' ', h('span', { class: 'newb' }, 'New')] : null, h('small', {}, [refOf(c), IMPACT[c.impact]].filter(Boolean).join(' · '))),
+        h('span', { class: 'pill', id: 'pill-' + keyOf(c) }, 'Open')),
       h('div', {}, ...bodyParts(c, groupOf(c)), decideBox(c, true))));
   }
   el.append(rows);
   return el;
 }
 
-function paint(id) {
-  const s = state[id] ?? {};
-  const el = $('card-' + id); if (!el) return;
+function paint(k) {
+  const s = state[k] ?? {};
+  const el = $('card-' + k); if (!el) return;
   for (const b of el.querySelectorAll('[data-opt]')) b.setAttribute('aria-pressed', String(b.dataset.opt === s.choice));
   el.classList.toggle('rejected', s.choice === 'reject');
   el.classList.toggle('done', !!s.choice && s.choice !== 'reject');
-  const pill = $('pill-' + id); if (pill) pill.textContent = s.choice === 'reject' ? 'Rejected' : s.choice ? 'Accepted' : 'Open';
-  const ta = $('comment-' + id);
+  const pill = $('pill-' + k); if (pill) pill.textContent = s.choice === 'reject' ? 'Rejected' : s.choice ? 'Accepted' : 'Open';
+  const ta = $('comment-' + k);
   if (ta && document.activeElement !== ta && ta.value !== (s.comment ?? '')) ta.value = s.comment ?? '';
+  const rs = $('reasons-' + k);
+  if (rs) { rs.hidden = s.choice !== 'reject'; for (const b of rs.querySelectorAll('[data-reason]')) b.setAttribute('aria-pressed', String(b.dataset.reason === s.reason)); }
+  const ans = $('ans-' + k);
+  if (ans) { ans.textContent = ''; ans.append(h('span', { class: 'a' }, s.choiceLabel ?? 'Unanswered'), s.reasonLabel ? ` (${s.reasonLabel})` : '', s.comment ? [' ', h('q', {}, s.comment)] : ''); }
+  if (!s.choice) collapse(k, false);
 }
 function progress() {
-  const total = order.length, done = order.filter((c) => state[c.id]?.choice).length;
-  $('count').textContent = `${done} of ${total} decided`;
-  $('meterFill').style.width = (total ? (100 * done) / total : 0) + '%';
-  const r = order.filter(isRoutine), rOpen = r.filter((c) => !state[c.id]?.choice).length;
+  const total = order.length, open = order.filter((c) => !counts(c));
+  const secs = open.reduce((t, c) => t + (SECONDS[c.kind] ?? 20), 0);
+  $('count').textContent = open.length ? `${open.length} open · ~${Math.max(1, Math.round(secs / 60))} min` : 'All answered';
+  $('count').title = `${total - open.length} of ${total} answered`;
+  $('meterFill').style.width = (total ? (100 * (total - open.length)) / total : 0) + '%';
+  $('undo').hidden = !undoStack.length;
+  const recOpen = order.filter((c) => c.kind === 'question' && !state[keyOf(c)]?.choice && c.options?.some((o) => o.rec)).length;
+  const rb = $('acceptRec');
+  if (rb) { rb.disabled = !recOpen; rb.textContent = recOpen ? `Accept Claude’s pick for the ${recOpen} open` : 'All choices answered'; }
+  for (const b of document.querySelectorAll('[data-bulk]')) {
+    const n = bulkCards(b.dataset.bulk).length;
+    b.disabled = !n; b.textContent = n ? `Accept all ${n} open in ${b.dataset.label}` : `All of ${b.dataset.label} answered`;
+  }
+  const r = order.filter(isRoutine), rOpen = r.filter((c) => !state[keyOf(c)]?.choice).length;
   const btn = $('acceptAll');
   if (btn) { btn.disabled = !rOpen; btn.textContent = !rOpen ? 'All decided' : rOpen === r.length ? `Accept all ${r.length}` : `Accept the ${rOpen} open`; }
   $('card-routine')?.classList.toggle('done', r.length > 0 && !rOpen);
   summary();
 }
-const status = (id, txt) => { const s = $('status-' + id); if (s) s.textContent = txt; };
+const status = (k, txt, cls = '') => { const s = $('status-' + k); if (s) { s.textContent = txt; s.className = 'status ' + cls; } };
 
+function remember(cards) { undoStack.push(cards.map((c) => ({ c, prev: state[keyOf(c)] ? { ...state[keyOf(c)] } : null }))); }
+function undo() {
+  const last = undoStack.pop(); if (!last) return;
+  for (const { c, prev } of last) {
+    save(c, { ...(prev ?? { choice: null, choiceLabel: null, comment: state[keyOf(c)]?.comment ?? '' }) });
+    collapse(keyOf(c), false);
+  }
+  const el = $('card-' + keyOf(last[0].c));
+  if (el?.tagName === 'DETAILS') el.open = true;
+  go(isRoutine(last[0].c) ? $('card-routine') : el);
+  progress();
+}
+function answer(c, o) { // set an answer without the tap-again-to-clear toggle
+  const k = keyOf(c), cur = state[k] ?? {};
+  const next = { ...cur, choice: o.id, choiceLabel: o.label };
+  if (o.id !== 'reject') { delete next.reason; delete next.reasonLabel; }
+  save(c, next);
+}
 function choose(c, o, advance) {
-  const cur = state[c.id] ?? {};
+  const k = keyOf(c), cur = state[k] ?? {};
   const off = cur.choice === o.id; // tapping the chosen answer again clears it
-  save(c, { ...cur, choice: off ? null : o.id, choiceLabel: off ? null : o.label });
+  remember([c]);
+  if (off) save(c, { ...cur, choice: null, choiceLabel: null, reason: null, reasonLabel: null }); else answer(c, o);
   if (off || !advance) return;
   if (o.id === 'reject' || /comment/i.test(o.label)) { // a reason helps here: stay
-    $('comment-' + c.id)?.focus({ preventScroll: true });
-    status(c.id, 'Saved. Add why, if you like.');
-  } else setTimeout(() => nextOpen(c), 350);
+    $('comment-' + k)?.focus({ preventScroll: true });
+    status(k, 'Saved ✓ Add why, if you like.', 'ok');
+  } else setTimeout(() => { collapse(k, true); nextOpen(c); }, 350);
 }
-function comment(c, text) { save(c, { ...(state[c.id] ?? {}), comment: text }); }
+function reason(c, r) {
+  const k = keyOf(c), cur = state[k] ?? {};
+  const off = cur.reason === r.id;
+  save(c, { ...cur, reason: off ? null : r.id, reasonLabel: off ? null : r.label });
+}
+function comment(c, text) { save(c, { ...(state[keyOf(c)] ?? {}), comment: text }); }
+function bulk(cards, pick, note) {
+  if (!cards.length) return;
+  remember(cards);
+  for (const c of cards) { answer(c, pick(c)); collapse(keyOf(c), !isRoutine(c)); }
+  note.textContent = `Answered ${cards.length}. Change any of them, or tap "Undo".`;
+  progress();
+}
 function acceptAll() {
-  for (const c of order.filter(isRoutine)) if (!state[c.id]?.choice) save(c, { ...(state[c.id] ?? {}), choice: 'accept', choiceLabel: 'Accept' });
-  $('allState').textContent = 'Accepted. Open one to change it.';
+  bulk(order.filter((c) => isRoutine(c) && !state[keyOf(c)]?.choice), () => ACCEPT_REJECT[0], $('allState'));
   setTimeout(() => nextOpen(null), 400);
 }
+const bulkCards = (gk) => order.filter((c) => `${c.batch}/${c.group}` === gk && isAR(c) && !isRoutine(c) && !state[keyOf(c)]?.choice && !c.outdated?.length);
 function nextOpen(from) {
   const start = from ? order.indexOf(from) + 1 : 0;
-  const c = [...order.slice(start), ...order.slice(0, start)].find((x) => !state[x.id]?.choice);
+  const c = [...order.slice(start), ...order.slice(0, start)].find((x) => !state[keyOf(x)]?.choice);
   if (!c) return go($('summary'));
-  go(isRoutine(c) ? $('card-routine') : $('card-' + c.id));
+  go(isRoutine(c) ? $('card-routine') : $('card-' + keyOf(c)));
 }
 
+// Saved per card in decisions/<batch>--<card>, the same documents the per-batch pages used.
 function save(c, next) {
+  const k = keyOf(c);
   next.at = new Date().toISOString();
-  state[c.id] = next;
-  paint(c.id); progress();
-  try { localStorage.setItem(LS(), JSON.stringify(state)); } catch {}
-  if (!dbOk) { status(c.id, 'Saved in this browser only'); return; }
-  status(c.id, 'Saving…');
-  const body = { batch: data.id, card: c.id, n: numberOf(c), title: c.title, group: c.group, kind: c.kind, impact: c.impact ?? null,
-    choice: next.choice ?? null, choiceLabel: next.choiceLabel ?? null, comment: next.comment ?? '', at: next.at };
-  writing[c.id] = (writing[c.id] ?? Promise.resolve()).then(() =>
-    db.doc(`decisions/${data.id}--${c.id}`).set(body)
-      .then(() => status(c.id, 'Saved'))
-      .catch((e) => status(c.id, `Not saved (${e?.code ?? 'error'}): copy your answers at the bottom`)));
+  state[k] = next;
+  paint(k); progress();
+  store(LS, state);
+  if (!dbOk) { status(k, 'Saved in this browser only: it is sent when the connection is back', 'err'); return; }
+  status(k, 'Saving…');
+  const body = { batch: c.batch, card: c.id, n: numberOf(c), ref: refOf(c), title: c.title, group: c.group, kind: c.kind, impact: c.impact ?? null,
+    choice: next.choice ?? null, choiceLabel: next.choiceLabel ?? null, reason: next.reason ?? null, reasonLabel: next.reasonLabel ?? null,
+    comment: next.comment ?? '', sha: c.sha ?? null, outdated: !!c.outdated?.length, at: next.at };
+  writing[k] = (writing[k] ?? Promise.resolve()).then(() =>
+    db.doc(`decisions/${k}`).set(body)
+      .then(() => status(k, 'Saved ✓', 'ok'))
+      .catch((e) => status(k, `Not saved (${e?.code ?? 'error'}). It stays in this browser; copy your answers at the bottom.`, 'err')));
+}
+
+// ---------- to-dos (todos/<id>) ----------
+function renderTodos() {
+  const root = $('todoList'); root.textContent = '';
+  const todos = data.todos ?? [];
+  if (!todos.length) { $('todos').hidden = true; return; }
+  const people = [...new Set(todos.map((t) => t.who))];
+  for (const who of people) {
+    const items = todos.filter((t) => t.who === who);
+    root.append(h('h3', {}, `For ${who}`, items[0].note ? h('small', {}, items[0].note) : null));
+    for (const t of items) {
+      const tick = h('button', { type: 'button', class: 'tick', 'aria-pressed': 'false', 'aria-label': `Done: ${t.text}`, onclick: () => toggleTodo(t) }, '✓');
+      root.append(h('div', { class: 'todo', id: 'todo-' + t.id }, tick, h('div', {}, h('p', {}, isNew('todo:' + t.id) ? [h('span', { class: 'newb' }, 'New'), ' '] : null, t.text), h('div', { class: 'status', id: 'tstatus-' + t.id, 'aria-live': 'polite' }))));
+    }
+  }
+  for (const t of todos) paintTodo(t.id);
+}
+function paintTodo(id) {
+  const el = $('todo-' + id); if (!el) return;
+  const on = !!todoState[id]?.done;
+  el.classList.toggle('done', on);
+  el.querySelector('.tick').setAttribute('aria-pressed', String(on));
+}
+function toggleTodo(t) {
+  const next = { done: !todoState[t.id]?.done, at: new Date().toISOString() };
+  todoState[t.id] = next; paintTodo(t.id); store(LST, todoState); summary();
+  const st = $('tstatus-' + t.id);
+  if (!dbOk) { st.textContent = 'Saved in this browser only'; return; }
+  st.textContent = 'Saving…';
+  const k = 'todo:' + t.id;
+  writing[k] = (writing[k] ?? Promise.resolve()).then(() =>
+    db.doc(`todos/${t.id}`).set({ id: t.id, who: t.who, text: t.text, done: next.done, at: next.at })
+      .then(() => { st.textContent = next.done ? 'Saved as done ✓' : 'Saved as not done ✓'; st.className = 'status ok'; })
+      .catch((e) => { st.textContent = `Not saved (${e?.code ?? 'error'})`; st.className = 'status err'; }));
 }
 
 function summary() {
   const list = $('sumList'); if (!list || !order.length) return;
   list.textContent = '';
-  const rank = (c) => { const s = state[c.id]?.choice; return !s ? 0 : s === 'reject' ? 1 : c.options ? 2 : 3; };
+  const rank = (c) => { const s = state[keyOf(c)]?.choice; return !s ? 0 : s === 'reject' ? 1 : c.options ? 2 : 3; };
   for (const c of [...order].sort((a, b) => rank(a) - rank(b) || numberOf(a) - numberOf(b))) {
-    const s = state[c.id] ?? {};
+    const k = keyOf(c), s = state[k] ?? {};
     const cls = !s.choice ? 'und' : s.choice === 'reject' ? 'rej' : 'acc';
-    list.append(h('li', {}, h('span', { class: 'a ' + cls }, s.choiceLabel ?? 'Undecided'),
-      h('span', {}, h('a', { href: '#card-' + c.id, onclick: () => { const d = $('card-' + c.id); if (d?.tagName === 'DETAILS') d.open = true; } }, `${numberOf(c)}. ${c.title}`),
-        s.comment ? [' ', h('q', {}, s.comment)] : null)));
+    list.append(h('li', {}, h('span', { class: 'a ' + cls }, (s.choiceLabel ?? 'Unanswered') + (s.choice && !counts(c) ? ' (outdated shot)' : '')),
+      h('span', {}, h('a', { href: '#card-' + k, onclick: () => { const d = $('card-' + k); if (d?.tagName === 'DETAILS') d.open = true; collapse(k, false); } }, `${numberOf(c)}. ${c.title}`),
+        refOf(c) ? h('small', {}, ` (${refOf(c)})`) : null, s.reasonLabel ? ` · ${s.reasonLabel}` : null, s.comment ? [' ', h('q', {}, s.comment)] : null)));
   }
-  const open = order.filter((c) => !state[c.id]?.choice).length;
-  $('sumIntro').textContent = open
-    ? `${open} still undecided. You can send now; the undecided ones stay open.`
-    : 'Everything is decided. Tap Done so Claude knows you have finished.';
-  $('doneBtn').textContent = doneDoc?.done ? 'Done ✓ (tap to reopen)' : 'Done: send my answers';
-  $('doneState').textContent = doneDoc?.done && doneDoc.at ? `Marked done ${new Date(doneDoc.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.` : '';
+  const open = order.filter((c) => !counts(c)).length;
+  const todosDone = (data.todos ?? []).filter((t) => todoState[t.id]?.done).length;
+  $('sumIntro').textContent = (open
+    ? `${open} still unanswered. You can send now; the unanswered ones stay open.`
+    : 'Everything is answered. Tap Done so Claude knows you have finished.')
+    + (data.todos?.length ? ` To-dos ticked: ${todosDone} of ${data.todos.length}.` : '');
+  const allDone = data.batches.length && data.batches.every((b) => doneDocs[b.id]?.done);
+  $('doneBtn').textContent = allDone ? 'Done ✓ (tap to reopen)' : 'Done: send my answers';
+  const at = allDone && data.batches.map((b) => doneDocs[b.id].at).sort().pop();
+  $('doneState').textContent = at ? `Marked done ${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.` : '';
 }
+// Marks each batch on the page done (reviews/<batch>), or reopens them all.
 async function markDone() {
-  const count = (f) => order.filter((c) => f(state[c.id]?.choice)).length;
-  const body = { batch: data.id, done: !doneDoc?.done, at: new Date().toISOString(), total: order.length,
-    decided: count((x) => !!x), rejected: count((x) => x === 'reject'), undecided: count((x) => !x) };
-  doneDoc = body; summary();
-  try { localStorage.setItem(LS() + '-done', JSON.stringify(body)); } catch {}
+  const allDone = data.batches.every((b) => doneDocs[b.id]?.done);
+  const at = new Date().toISOString();
+  const bodies = data.batches.map((b) => {
+    const cards = order.filter((c) => c.batch === b.id), count = (f) => cards.filter((c) => f(state[keyOf(c)]?.choice)).length;
+    return { batch: b.id, done: !allDone, at, total: cards.length, decided: count((x) => !!x), rejected: count((x) => x === 'reject'), undecided: count((x) => !x) };
+  });
+  for (const body of bodies) doneDocs[body.batch] = body;
+  summary(); store(LSD, doneDocs);
   if (!dbOk) { $('doneState').textContent = 'Saved in this browser only: use "Copy all answers as text" and paste it to Claude.'; return; }
-  try { await db.doc(`reviews/${data.id}`).set(body); if (body.done) $('doneState').textContent += ' Sent. Thank you.'; }
+  try { await Promise.all(bodies.map((body) => db.doc(`reviews/${body.batch}`).set(body))); if (!allDone) $('doneState').textContent += ' Sent. Thank you.'; }
   catch (e) { $('doneState').textContent = `Not sent (${e?.code ?? 'error'}): copy your answers below.`; }
 }
 $('doneBtn').addEventListener('click', markDone);
 
 function render() {
-  $('title').textContent = data.title ?? 'Changes to review';
+  $('title').textContent = data.title ?? 'Waiting for you';
   $('intro').textContent = data.intro ?? '';
-  const eye = [], routine = [];
-  for (const g of data.groups) for (const c of data.cards.filter((x) => x.group === g.id)) (isRoutine(c) ? routine : eye).push(c);
-  order = [...eye, ...routine];
-  $('eyeIntro').textContent = `${eye.length} changes and questions, most important first. Accept moves you on to the next one.`;
+  const choices = [], eye = [], routine = [], phone = [];
+  for (const b of data.batches) for (const g of b.groups) for (const c of data.cards.filter((x) => x.batch === b.id && x.group === g.id))
+    (c.kind === 'question' ? choices : c.kind === 'phone' ? phone : isRoutine(c) ? routine : eye).push(c);
+  order = [...choices, ...eye, ...routine, ...phone];
+
+  $('choiceCards').textContent = '';
+  for (const c of choices) $('choiceCards').append(card(c, true));
+  $('choices').hidden = !choices.length;
+
+  $('eyeIntro').textContent = `${eye.length} changes, most important first. Accept moves you on to the next one.`;
   const root = $('eyeCards'); root.textContent = '';
-  for (const g of data.groups) {
-    const cards = eye.filter((c) => c.group === g.id);
+  for (const b of data.batches) for (const g of b.groups) {
+    const cards = eye.filter((c) => c.batch === b.id && c.group === g.id);
     if (!cards.length) continue;
     const links = h('div', { class: 'links' });
     if (safeUrl(g.after)) links.append(h('a', { href: g.after, target: '_blank', rel: 'noopener' }, 'Open the preview ↗'));
     if (safeUrl(g.pr)) links.append(h('a', { href: g.pr, target: '_blank', rel: 'noopener' }, 'The pull request ↗'));
-    root.append(h('div', { class: 'prhead', id: 'group-' + g.id }, h('h3', {}, g.title), g.intro ? h('p', {}, g.intro) : null, links));
-    for (const c of cards) root.append(card(c));
+    const gk = `${b.id}/${g.id}`, note = h('span', { class: 'status', 'aria-live': 'polite' });
+    const bulkBtn = h('button', { type: 'button', class: 'btn', 'data-bulk': gk, 'data-label': prLabel(g) || 'this group',
+      onclick: () => bulk(bulkCards(gk), () => ACCEPT_REJECT[0], note) }, 'Accept all');
+    root.append(h('div', { class: 'prhead', id: `group-${b.id}-${g.id}` }, h('h3', {}, [prLabel(g), g.title].filter(Boolean).join(': ')), g.intro ? h('p', {}, g.intro) : null, links,
+      cards.some(isAR) ? h('div', { class: 'bulk' }, bulkBtn, note) : null));
+    for (const c of cards) root.append(card(c, false));
   }
+  $('eye').hidden = !eye.length;
+
   $('routineCard').textContent = '';
   if (routine.length) $('routineCard').append(routineCard(routine)); else $('routine').hidden = true;
-  for (const c of order) paint(c.id);
+
+  $('phoneCards').textContent = '';
+  for (const c of phone) $('phoneCards').append(card(c, true));
+  $('phone').hidden = !phone.length;
+
+  renderTodos();
+  for (const c of order) { paint(keyOf(c)); if (state[keyOf(c)]?.choice) collapse(keyOf(c), true); }
   progress();
-  if (data.captured) $('captured').textContent = `Screenshots taken ${new Date(data.captured).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. "Before" is the live site, "After" the preview.`;
+  store(LSSEEN, [...order.map(keyOf), ...(data.todos ?? []).map((t) => 'todo:' + t.id)]); // next visit's "New" badges
+  const caps = data.batches.map((b) => b.captured).filter(Boolean).sort();
+  if (caps.length) $('captured').textContent = `Screenshots taken ${new Date(caps.pop()).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. "Before" is the live site, "After" the preview.`;
 }
 
 // Keyboard: the current card is the first one whose bottom is below the sticky bar.
-const navItems = () => [...document.querySelectorAll('#eyeCards article.card, #card-routine, #summary')].filter((e) => e.offsetParent);
+const navItems = () => [...document.querySelectorAll('#choiceCards article.card, #eyeCards article.card, #card-routine, #phoneCards article.card, #todos, #summary')].filter((e) => e.offsetParent);
 function current() {
   const top = document.querySelector('.bar').getBoundingClientRect().bottom + 24;
   return navItems().find((e) => e.getBoundingClientRect().bottom > top) ?? null;
@@ -451,16 +721,18 @@ addEventListener('keydown', (e) => {
   const items = navItems(), i = items.indexOf(el);
   const k = e.key.toLowerCase();
   if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); go(items[Math.max(0, Math.min(items.length - 1, i + (k === 'arrowright' ? 1 : -1)))]); return; }
+  if (k === 'u') { e.preventDefault(); undo(); return; }
   if (el.id === 'card-routine') { if (k === 'a') { e.preventDefault(); acceptAll(); } return; }
-  const c = data.cards.find((x) => 'card-' + x.id === el.id); if (!c) return;
-  const opts = c.options ?? [{ id: 'accept', label: 'Accept' }, { id: 'reject', label: 'Reject' }];
+  const c = data.cards.find((x) => 'card-' + keyOf(x) === el.id); if (!c) return;
+  const opts = optsOf(c);
   let o = null;
-  if (k === 'a') o = c.options ? opts.find((x) => x.rec) ?? opts[0] : opts[0];
-  else if (k === 'r' && !c.options) o = opts[1];
+  if (k === 'a') o = opts.find((x) => x.rec) ?? opts[0];
+  else if (k === 'r' && !c.options && c.kind !== 'phone') o = opts[1];
   else if (/^[1-9]$/.test(k)) o = opts[Number(k) - 1];
-  else if (k === 'c') { e.preventDefault(); $('comment-' + c.id)?.focus(); return; }
+  else if (k === 'c') { e.preventDefault(); $('comment-' + keyOf(c))?.focus(); return; }
   else if (k === 'f') { el.querySelectorAll('figure.pair:not(.solo)').forEach((f) => { if (f.dataset.show === 'both') setShow(f, 'before'); else flip(f); }); return; }
-  if (o) { e.preventDefault(); if (state[c.id]?.choice !== o.id) choose(c, o, true); }
+  else if (k === 'h') { el.querySelectorAll('figure.pair .hlbtn').forEach((b) => highlight(b.closest('figure'), !b.closest('figure').classList.contains('hl'))); return; }
+  if (o) { e.preventDefault(); if (state[keyOf(c)]?.choice !== o.id) choose(c, o, true); }
 });
 addEventListener('scroll', () => {
   const el = current();
@@ -469,22 +741,30 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 $('next').addEventListener('click', () => nextOpen(null));
+$('undo').addEventListener('click', undo);
+$('acceptRec').addEventListener('click', () => bulk(order.filter((c) => c.kind === 'question' && !state[keyOf(c)]?.choice && c.options?.some((o) => o.rec)),
+  (c) => c.options.find((o) => o.rec), $('recState')));
 $('onlyOpen').addEventListener('click', (e) => {
   const on = document.body.classList.toggle('hide-done');
   e.currentTarget.setAttribute('aria-pressed', String(on));
 });
 function answersText() {
-  return order.map((c) => { const s = state[c.id] ?? {};
-    return `${numberOf(c)}. ${c.title}: ${s.choiceLabel ?? 'undecided'}${s.comment ? ` · "${s.comment}"` : ''}`; }).join('\n')
-    + (doneDoc?.done ? '\n\nReview marked done.' : '');
+  const lines = order.map((c) => { const s = state[keyOf(c)] ?? {};
+    return `${numberOf(c)}. ${c.title}${refOf(c) ? ` (${refOf(c)})` : ''}: ${s.choiceLabel ?? 'unanswered'}${s.reasonLabel ? ` (${s.reasonLabel})` : ''}${s.comment ? ` · "${s.comment}"` : ''}`; });
+  const ticked = (data.todos ?? []).filter((t) => todoState[t.id]?.done);
+  if (ticked.length) lines.push('', 'To-dos done:', ...ticked.map((t) => `- ${t.text}`));
+  return lines.join('\n') + (data.batches.every((b) => doneDocs[b.id]?.done) ? '\n\nReview marked done.' : '');
 }
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(answersText()); $('copied').textContent = 'Copied.'; }
   catch { $('copied').textContent = 'Copy was blocked: select the text in the box below.'; $('copy').after(h('pre', { class: 'note' }, answersText())); }
 });
 addEventListener('claude:export', (e) => {
-  e.detail.setRows('main', order.map((c) => ({ Number: String(numberOf(c)), Change: c.title, Kind: KIND[c.kind] ?? c.kind,
-    Answer: state[c.id]?.choiceLabel ?? 'undecided', Comment: state[c.id]?.comment ?? '' })));
+  e.detail.setRows('main', [
+    ...order.map((c) => ({ Number: String(numberOf(c)), Item: c.title, Kind: KIND[c.kind] ?? c.kind,
+      Answer: state[keyOf(c)]?.choiceLabel ?? 'unanswered', Comment: state[keyOf(c)]?.comment ?? '' })),
+    ...(data.todos ?? []).map((t) => ({ Number: '', Item: t.text, Kind: `To-do (${t.who})`, Answer: todoState[t.id]?.done ? 'done' : 'open', Comment: '' })),
+  ]);
 });
 
 async function connect() {
@@ -496,41 +776,71 @@ async function connect() {
     note.textContent = 'Answers are saved in this browser only, not where Claude can read them. When done, use "Copy all answers as text" at the bottom and paste it to Claude.';
     return;
   }
-  db.collection('decisions').where('batch', '==', data.id).onSnapshot((snap) => {
-    const first = !dbOk && !snap.metadata.fromCache;
-    if (!snap.metadata.fromCache) { clearTimeout(timer); note.hidden = true; }
-    dbOk = true;
-    for (const d of snap.docs) {
-      const v = d.data(); if (!v || typeof v.card !== 'string') continue;
-      const local = state[v.card];
-      if (local?.at && v.at && local.at > v.at) continue; // a newer local edit is on its way
-      state[v.card] = { choice: v.choice ?? null, choiceLabel: v.choiceLabel ?? null, comment: typeof v.comment === 'string' ? v.comment : '', at: v.at };
-      paint(v.card);
-    }
-    if (first) { // answers given while saving was unavailable: send them now
-      const stored = new Map(snap.docs.map((d) => [d.data()?.card, d.data()?.at]));
-      for (const [id, s] of Object.entries(state)) {
-        if (!s?.at || (stored.has(id) && stored.get(id) >= s.at)) continue;
-        const c = data.cards.find((x) => x.id === id); if (c) save(c, { ...s });
-      }
-    }
-    progress();
-  }, (err) => {
+  const fail = (err) => {
     clearTimeout(timer); dbOk = false; note.hidden = false;
     note.textContent = `Saved answers can't be reached (${err?.code ?? 'error'}). Answers stay in this browser; copy them at the bottom when done.`;
-  });
-  db.doc(`reviews/${data.id}`).onSnapshot((snap) => { if (snap.exists) { doneDoc = snap.data(); summary(); } }, () => {});
+  };
+  const online = (snap) => { if (!snap.metadata.fromCache) { clearTimeout(timer); note.hidden = true; } dbOk = true; };
+  for (const b of data.batches) {
+    let first = true;
+    db.collection('decisions').where('batch', '==', b.id).onSnapshot((snap) => {
+      online(snap);
+      for (const d of snap.docs) {
+        const v = d.data(); if (!v || typeof v.card !== 'string') continue;
+        const k = `${b.id}--${v.card}`, local = state[k];
+        if (local?.at && v.at && local.at > v.at) continue; // a newer local edit is on its way
+        const wasOpen = !state[k]?.choice;
+        state[k] = { choice: v.choice ?? null, choiceLabel: v.choiceLabel ?? null, reason: v.reason ?? null, reasonLabel: v.reasonLabel ?? null,
+          comment: typeof v.comment === 'string' ? v.comment : '', at: v.at };
+        paint(k);
+        if (first && wasOpen && v.choice) collapse(k, true); // answered elsewhere: fold it away
+      }
+      if (first && !snap.metadata.fromCache) { // answers given while saving was unavailable: send them now
+        first = false;
+        const stored = new Map(snap.docs.map((d) => [d.data()?.card, d.data()?.at]));
+        for (const c of order.filter((x) => x.batch === b.id)) {
+          const s = state[keyOf(c)];
+          if (!s?.at || (stored.has(c.id) && stored.get(c.id) >= s.at)) continue;
+          save(c, { ...s });
+        }
+      }
+      progress();
+    }, fail);
+    db.doc(`reviews/${b.id}`).onSnapshot((snap) => { if (snap.exists) { doneDocs[b.id] = snap.data(); summary(); } }, () => {});
+  }
+  let firstTodos = true;
+  db.collection('todos').onSnapshot((snap) => {
+    online(snap);
+    for (const d of snap.docs) {
+      const v = d.data(); if (!v || typeof v.id !== 'string') continue;
+      if (todoState[v.id]?.at && v.at && todoState[v.id].at > v.at) continue;
+      todoState[v.id] = { done: !!v.done, at: v.at }; paintTodo(v.id);
+    }
+    if (firstTodos && !snap.metadata.fromCache) { // ticks made while saving was unavailable
+      firstTodos = false;
+      const stored = new Map(snap.docs.map((d) => [d.data()?.id, d.data()?.at]));
+      for (const t of data.todos ?? []) {
+        const s = todoState[t.id];
+        if (!s?.at || (stored.has(t.id) && stored.get(t.id) >= s.at)) continue;
+        db.doc(`todos/${t.id}`).set({ id: t.id, who: t.who, text: t.text, done: s.done, at: s.at }).catch(() => {});
+      }
+    }
+    summary();
+  }, fail);
 }
 
 fetch('data.json').then((r) => r.json()).then((d) => {
   data = d;
   try {
-    Object.assign(state, JSON.parse(localStorage.getItem(LS()) || '{}'));
-    doneDoc = JSON.parse(localStorage.getItem(LS() + '-done') || 'null');
+    Object.assign(state, JSON.parse(localStorage.getItem(LS) || '{}'));
+    Object.assign(todoState, JSON.parse(localStorage.getItem(LST) || '{}'));
+    Object.assign(doneDocs, JSON.parse(localStorage.getItem(LSD) || '{}'));
+    const s = JSON.parse(localStorage.getItem(LSSEEN) || 'null');
+    if (Array.isArray(s)) seen = new Set(s);
   } catch {}
   render();
   connect();
-}).catch(() => { $('intro').textContent = 'The list of changes could not be loaded. Reload the page.'; });
+}).catch(() => { $('intro').textContent = 'The page could not be loaded. Reload it.'; });
 }
 </script>
 </body>
