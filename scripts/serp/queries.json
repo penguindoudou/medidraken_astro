@@ -1,0 +1,27 @@
+{
+  "_comment": "Queries for npm run serp:track. Organic top 20 + map pack: once per query, Google.se at country level (city-level locations return distorted organic results, see README). maps: the towns whose searcher's Google Maps list we record (coordinates below). Queries in plans/gsc-tracked.json are added automatically, organic only. Why each query is here: plans/seo/keyword-opportunities-2026-12.md.",
+  "towns": {
+    "nykoping": {"name": "Nyköping", "lat": 58.7531, "lng": 17.0086},
+    "gnesta": {"name": "Gnesta", "lat": 59.0486, "lng": 17.3108},
+    "oxelosund": {"name": "Oxelösund", "lat": 58.6715, "lng": 17.1006}
+  },
+  "queries": [
+    { "keyword": "massage nyköping", "maps": ["nykoping"] },
+    { "keyword": "akupunktur nyköping", "maps": ["nykoping"] },
+    { "keyword": "naprapat nyköping", "maps": ["nykoping"] },
+    { "keyword": "kiropraktor nyköping", "maps": ["nykoping"] },
+    { "keyword": "presentkort nyköping", "maps": [] },
+    { "keyword": "massage trosa", "maps": ["nykoping"] },
+    { "keyword": "massage gnesta", "maps": ["gnesta"] },
+    { "keyword": "akupunktur gnesta", "maps": ["gnesta"] },
+    { "keyword": "massage oxelösund", "maps": ["oxelosund"] },
+    { "keyword": "akupunktur oxelösund", "maps": ["oxelosund"] },
+    { "keyword": "massage", "maps": ["nykoping", "gnesta", "oxelosund"] },
+    { "keyword": "akupunktur", "maps": ["nykoping", "gnesta", "oxelosund"] },
+    { "keyword": "naprapat", "maps": ["nykoping", "gnesta", "oxelosund"] },
+    { "keyword": "akupunktur friskvårdsbidrag", "maps": [] },
+    { "keyword": "friskvårdsbidrag massage", "maps": [] },
+    { "keyword": "ryggskott behandling", "maps": [] },
+    { "keyword": "tai chi", "maps": ["nykoping", "gnesta"] }
+  ]
+}
