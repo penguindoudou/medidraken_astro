@@ -1,0 +1,35 @@
+---
+// Practitioner card: small portrait (the prod photos are small, so they stay small), name, role, short bio.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { imageQuality } from '../../data/image-quality.ts';
+
+interface Props {
+    image: ImageMetadata;
+    name: string;
+    role: string;
+    href?: string;
+    linkLabel?: string;
+    class?: string;
+}
+
+const { image, name, role, href, linkLabel, class: className } = Astro.props;
+---
+<figure class:list={['card-v2 m-0 p-6 md:p-7', className]}>
+    <div class="flex items-center gap-4">
+        <Image src={image} alt={`Porträtt av ${name}`} quality={imageQuality.standard} width={140}
+            class="h-20 w-20 md:h-24 md:w-24 shrink-0 rounded-full object-cover object-top ring-4 ring-brand-accent/25" />
+        <figcaption>
+            <p class="font-heading text-xl md:text-2xl font-bold text-brand-earth-dark m-0 leading-tight">{name}</p>
+            <p class="text-sm font-semibold uppercase tracking-wider text-brand-earth m-0 mt-1">{role}</p>
+        </figcaption>
+    </div>
+    <div class="mt-5 text-neutral-700 leading-relaxed space-y-3">
+        <slot />
+    </div>
+    {href && (
+        <a href={href} class="mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-sky hover:text-brand-sky-dark group/link">
+            {linkLabel}<span class="transition-transform group-hover/link:translate-x-1" aria-hidden="true">&rarr;</span>
+        </a>
+    )}
+</figure>

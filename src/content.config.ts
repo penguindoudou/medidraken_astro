@@ -26,6 +26,10 @@ const local = defineCollection({
     heroSubtitle: z.string(),
     heroText: z.string(),
     introHeading: z.string(),
+    /** Third reassurance point in the hero, e.g. the parking. */
+    trustPoint: z.string().optional(),
+    /** One line under the address on the hero's clinic card. */
+    clinicNote: z.string().optional(),
     faq: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
   }),
 });

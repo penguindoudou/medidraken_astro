@@ -8,8 +8,8 @@ interface Props {
 const { items } = Astro.props;
 const schema = breadcrumbSchema([{ name: 'Hem', path: '/' }, ...items]);
 ---
-<nav aria-label="Brödsmulor" class="bg-white border-b border-neutral-100">
-    <ol class="container-base flex flex-wrap items-center gap-x-2 gap-y-1 py-3 text-sm text-neutral-500">
+<nav aria-label="Brödsmulor" class="bg-white border-b border-brand-earth/10">
+    <ol class="container-base list-none my-0 flex flex-wrap items-center gap-x-2 gap-y-1 py-2.5 text-sm text-neutral-600">
         <li><a href="/" class="hover:text-brand-earth transition-colors">Hem</a></li>
         {items.map((item, i) => (
             <li class="flex items-center gap-2">

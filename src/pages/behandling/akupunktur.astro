@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AkupunkturHero from '../../components/services/akupunktur/AkupunkturHero.astro';
+import Hero from '../../components/ui/Hero.astro';
+import StickyBooking from '../../components/ui/StickyBooking.astro';
 import AkupunkturConditions from '../../components/services/akupunktur/AkupunkturConditions.astro';
 import AkupunkturHowItWorks from '../../components/services/akupunktur/AkupunkturHowItWorks.astro';
 import AkupunkturPractitioner from '../../components/services/akupunktur/AkupunkturPractitioner.astro';
@@ -8,27 +9,36 @@ import AkupunkturCTA from '../../components/services/akupunktur/AkupunkturCTA.as
 import AkupunkturFAQ from '../../components/services/akupunktur/AkupunkturFAQ.astro';
 import LocationSwitcher from '../../components/local/LocationSwitcher.astro';
 import LocationPicker from '../../components/local/LocationPicker.astro';
-import { bookingHref } from '../../lib/location.ts';
+import { bookingHref, townsFor } from '../../lib/location.ts';
+import { generalServiceSchema } from '../../lib/location-schema.ts';
+import { siteConfig } from '../../data/site.ts';
+import heroImage from '../../assets/images/hero_aku8.png';
 
 const ctaHref = bookingHref({ subject: 'behandling', sub: 'terapeutisk' });
+const description = 'Professionell akupunktur i Nyköping & Gnesta. Vi hjälper dig mot smärta, stress, sömnbesvär och obalanser med traditionell kinesisk medicin (TCM).';
+const serviceSchema = generalServiceSchema({
+    name: 'Akupunktur',
+    serviceType: 'Acupuncture',
+    pageUrl: `${siteConfig.url}/behandling/akupunktur/`,
+    description,
+    towns: townsFor('/behandling/akupunktur/'),
+});
 ---
 
-<BaseLayout title="Akupunktur i Nyköping & Gnesta mot Smärta & Stress" description="Professionell akupunktur i Nyköping & Gnesta. Vi hjälper dig mot smärta, stress, sömnbesvär och obalanser med traditionell kinesisk medicin (TCM).">
-    <AkupunkturHero title="Akupunktur" subtitle="Minska Smärta, Stress & Återfå Balans" ctaHref={ctaHref}>
-        Vill du hitta tillbaka till kroppens naturliga balans och potential? Oavsett om det handlar om att
-        minska
-        smärta och stress, eller att proaktivt stärka din energi och motståndskraft, så är akupunktur en
-        tusenårig
-        läkekonst där specifika punkter stimuleras för att återställa kroppens
-        naturliga energiflöde (Qi) och läkningsförmåga.
-    </AkupunkturHero>
+<BaseLayout title="Akupunktur i Nyköping & Gnesta mot Smärta & Stress" description={description} extraSchema={[serviceSchema]}>
+    <Hero image={heroImage} imageAlt="Akupunkturdocka med meridianer och akupunkturpunkter framför bambu" imagePosition="85% center"
+        eyebrow="Traditionell kinesisk medicin" title="Akupunktur" subtitle="Minska smärta, stress & återfå balans"
+        lead="Vill du hitta tillbaka till kroppens naturliga balans och potential? Oavsett om det handlar om att minska smärta och stress, eller att proaktivt stärka din energi och motståndskraft, så är akupunktur en tusenårig läkekonst där specifika punkter stimuleras för att återställa kroppens naturliga energiflöde (Qi) och läkningsförmåga."
+        bookingHref={ctaHref}
+        trust={['Linnéa Mao, läkare i traditionell kinesisk medicin', 'Linnéa har hjälpt patienter i Sverige sedan 2007', 'Godkänt för friskvårdsbidrag']} />
     <LocationSwitcher basePath="/behandling/akupunktur/" />
+    <AkupunkturPractitioner />
     <AkupunkturConditions />
     <AkupunkturHowItWorks />
-    <AkupunkturPractitioner />
     <LocationPicker basePath="/behandling/akupunktur/" serviceName="Akupunktur"
         heading="Akupunktur i Nyköping, Gnesta och Oxelösund"
         intro="Välj mottagning för adress, karta, parkering och vägbeskrivning." />
     <AkupunkturCTA ctaHref={ctaHref} />
     <AkupunkturFAQ />
+    <StickyBooking href={ctaHref} />
 </BaseLayout>

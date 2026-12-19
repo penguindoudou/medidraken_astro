@@ -12,13 +12,13 @@ interface Props {
 const { basePath, current } = Astro.props;
 const available = townsFor(basePath);
 const pill =
-    'inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-sky/40';
-const active = 'border-brand-sky bg-brand-sky text-white';
-const idle = 'border-neutral-300 bg-white text-neutral-700 hover:border-brand-sky hover:text-brand-sky-dark';
+    'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40';
+const active = 'bg-brand-sky text-white hover:text-white shadow-sm';
+const idle = 'text-neutral-700 hover:bg-white hover:text-brand-sky-dark';
 ---
-<nav aria-label="Välj ort" class="bg-white border-b border-neutral-100">
-    <div class="container-base flex flex-wrap items-center gap-2 py-3">
-        <span class="text-sm text-neutral-500 mr-1">Mottagning:</span>
+<nav aria-label="Välj ort" class="bg-brand-earth-lightest border-b border-brand-earth/10">
+    <div class="container-base flex flex-wrap items-center gap-x-1 gap-y-2 py-3">
+        <span class="text-sm text-neutral-600 mr-2">Mottagning:</span>
         <a href={basePath} data-no-localize data-set-town=""
             class:list={[pill, current ? idle : active]} aria-current={current ? undefined : 'page'}>Alla orter</a>
         {locationList.map((loc) => (

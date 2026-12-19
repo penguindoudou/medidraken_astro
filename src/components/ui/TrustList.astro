@@ -1,0 +1,20 @@
+---
+// Short reassurance points with a check mark (who treats you, friskvårdsbidrag, hours).
+interface Props {
+    items: string[];
+    tone?: 'dark' | 'light';
+    class?: string;
+}
+
+const { items, tone = 'light', class: className } = Astro.props;
+---
+<ul class:list={['list-none m-0 p-0 grid gap-2.5 sm:grid-cols-1', className]}>
+    {items.map((item) => (
+        <li class:list={['flex items-start gap-3 text-base leading-snug', tone === 'dark' ? 'text-white/90' : 'text-neutral-700']}>
+            <span class:list={['mt-0.5 h-5 w-5 shrink-0 rounded-full flex items-center justify-center', tone === 'dark' ? 'bg-brand-accent text-brand-earth-dark' : 'bg-brand-accent/20 text-brand-earth-dark']} aria-hidden="true">
+                <svg class="h-3 w-3" viewBox="0 0 16 16" fill="currentColor"><path d="M12.2 4.8a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4 0l-2-2a1 1 0 1 1 1.4-1.4l1.3 1.3 4.3-4.3a1 1 0 0 1 1.4 0Z" /></svg>
+            </span>
+            <span>{item}</span>
+        </li>
+    ))}
+</ul>

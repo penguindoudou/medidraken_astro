@@ -145,6 +145,27 @@ export function townServiceSchema(opts: {
   };
 }
 
+/** A service on a general (all towns) page: offered at every clinic that has it. */
+export function generalServiceSchema(opts: {
+  name: string;
+  serviceType: string;
+  pageUrl: string;
+  description: string;
+  towns: TownSlug[];
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${opts.pageUrl}#service`,
+    name: opts.name,
+    serviceType: opts.serviceType,
+    description: opts.description,
+    url: opts.pageUrl,
+    provider: opts.towns.map((t) => ({ '@id': clinicId(t) })),
+    areaServed: opts.towns.map((t) => ({ '@type': 'City', name: locations[t].name })),
+  };
+}
+
 export function breadcrumbSchema(items: { name: string; path: string }[]) {
   return {
     '@context': 'https://schema.org',

@@ -1,0 +1,93 @@
+---
+// A fold-out whose content is fetched from a static fragment when first opened, so the page's HTML
+// doesn't carry a copy of a long shared section. Without JS the teaser is a plain link to `fallbackHref`.
+interface Props {
+    id: string;
+    /** Static fragment URL (a page with `export const partial = true`). */
+    src: string;
+    /** Where the section lives in full; used when JS is off or the fetch fails. */
+    fallbackHref: string;
+    title: string;
+    teaser: string;
+}
+
+const { id, src, fallbackHref, title, teaser } = Astro.props;
+const panelId = `${id}-innehall`;
+---
+<div class="fetch-fold" data-fetch-fold data-src={src}>
+    <a href={fallbackHref} data-no-localize data-fold-toggle aria-controls={panelId}
+        class="group flex items-center gap-4 md:gap-6 card-v2 p-5 md:p-7 no-underline transition-all duration-300 ease-calm hover:shadow-lift hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
+        <span class="flex-1 min-w-0">
+            <span id={id} class="block font-heading text-xl md:text-2xl font-bold text-brand-earth-dark leading-snug">{title}</span>
+            <span class="block text-sm md:text-base text-neutral-600 mt-1">{teaser}</span>
+        </span>
+        <span class="h-10 w-10 shrink-0 rounded-full bg-brand-sky text-white flex items-center justify-center transition-transform duration-300 ease-calm group-aria-expanded:rotate-180" aria-hidden="true">
+            <svg data-fold-icon class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" /></svg>
+        </span>
+    </a>
+    <div id={panelId} data-fold-panel role="region" aria-labelledby={id} hidden class="mt-4"></div>
+    <div data-fold-close-row hidden class="text-center mt-6">
+        <button type="button" data-fold-close class="btn btn-ghost-on-light mb-0 inline-flex items-center gap-2 px-6 py-3 text-base shadow-none">
+            Visa mindre
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M14.77 12.79a.75.75 0 0 1-1.06-.02L10 8.83l-3.71 3.94a.75.75 0 1 1-1.08-1.04l4.25-4.5a.75.75 0 0 1 1.08 0l4.25 4.5a.75.75 0 0 1-.02 1.06Z" clip-rule="evenodd" /></svg>
+        </button>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll<HTMLElement>('[data-fetch-fold]').forEach((fold) => {
+        const toggle = fold.querySelector<HTMLAnchorElement>('[data-fold-toggle]');
+        const panel = fold.querySelector<HTMLElement>('[data-fold-panel]');
+        const closeRow = fold.querySelector<HTMLElement>('[data-fold-close-row]');
+        const src = fold.dataset.src;
+        if (!toggle || !panel || !closeRow || !src) return;
+
+        toggle.setAttribute('role', 'button');
+        toggle.setAttribute('aria-expanded', 'false');
+        // A link only reacts to Enter; as a button it should react to Space too.
+        toggle.addEventListener('keydown', (event) => {
+            if (event.key !== ' ') return;
+            event.preventDefault();
+            toggle.click();
+        });
+
+        let request: Promise<string> | null = null;
+        // Start loading on hover/focus/touch, so the content is usually there by the time of the click.
+        const load = () =>
+            (request ??= fetch(src).then((r) => {
+                if (!r.ok) throw new Error(String(r.status));
+                return r.text();
+            }));
+        ['pointerenter', 'focus', 'touchstart'].forEach((type) => toggle.addEventListener(type, () => load().catch(() => {}), { once: true, passive: true }));
+
+        const setOpen = (open: boolean) => {
+            panel.hidden = !open;
+            closeRow.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+        };
+
+        toggle.addEventListener('click', async (event) => {
+            event.preventDefault();
+            if (toggle.getAttribute('aria-expanded') === 'true') return setOpen(false);
+            if (!panel.childElementCount) {
+                toggle.setAttribute('aria-busy', 'true');
+                try {
+                    panel.innerHTML = await load();
+                } catch {
+                    window.location.href = toggle.href;
+                    return;
+                } finally {
+                    toggle.removeAttribute('aria-busy');
+                }
+            }
+            setOpen(true);
+        });
+
+        fold.querySelector('[data-fold-close]')?.addEventListener('click', () => {
+            setOpen(false);
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            toggle.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+            toggle.focus({ preventScroll: true });
+        });
+    });
+</script>

@@ -1,0 +1,9 @@
+---
+// HTML fragment for the "Hur fungerar akupunktur?" fold-out on town pages (fetched by ui/FetchFold).
+// partial: no <!DOCTYPE>/<head>. Kept out of the sitemap and sent with X-Robots-Tag: noindex (public/_headers).
+import AkupunkturHowItWorks from '../../components/services/akupunktur/AkupunkturHowItWorks.astro';
+
+export const prerender = true;
+export const partial = true;
+---
+<AkupunkturHowItWorks embedded />

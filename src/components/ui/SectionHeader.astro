@@ -1,0 +1,19 @@
+---
+// Eyebrow + H2 + optional lead, the same rhythm on every design v2 section.
+interface Props {
+    eyebrow?: string;
+    title: string;
+    lead?: string;
+    align?: 'center' | 'left';
+    id?: string;
+    class?: string;
+}
+
+const { eyebrow, title, lead, align = 'center', id, class: className } = Astro.props;
+---
+<div class:list={[align === 'center' ? 'text-center mx-auto' : 'text-left', 'max-w-2xl mb-10 md:mb-12', className]}>
+    {eyebrow && <p class="eyebrow text-brand-earth m-0 mb-3">{eyebrow}</p>}
+    <h2 id={id} class="font-heading text-brand-earth-dark text-3xl md:text-4xl leading-tight m-0">{title}</h2>
+    {lead && <p class="text-lg text-neutral-700 m-0 mt-4">{lead}</p>}
+    <slot />
+</div>
