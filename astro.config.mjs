@@ -118,7 +118,11 @@ export default defineConfig({
   devToolbar: {
     enabled: false
   },
+  // Caches live in the checkout, not in node_modules, so git worktrees can symlink node_modules
+  // from the main checkout without sharing (and corrupting) each other's Vite/Astro caches.
+  cacheDir: './.cache/astro',
   vite: {
+    cacheDir: '.cache/vite',
     plugins: [tailwindcss()],
     optimizeDeps: {
       exclude: ['astro/compiler-runtime', 'mrmime']
@@ -142,7 +146,7 @@ export default defineConfig({
 
   site: 'https://www.medidraken.com',
   integrations: [exactRedirectSources(), sitemap({
-    filter: (page) => !page.includes('/legal/'),
+    filter: (page) => !page.includes('/legal/') && !page.includes('/fragment/'),
     serialize(item) {
       if (item.url === 'https://www.medidraken.com/') {
         item.changefreq = EnumChangefreq.WEEKLY;
@@ -151,6 +155,11 @@ export default defineConfig({
       else if (item.url.includes('/symtom/') || item.url.includes('/na-dina-halsomal/')) {
         item.changefreq = EnumChangefreq.MONTHLY;
         item.priority = 0.8;
+      }
+      // Town hubs and town pages (/nykoping/, /gnesta/…, /oxelosund/…)
+      else if (/^https:\/\/www\.medidraken\.com\/(nykoping|gnesta|oxelosund)\//.test(item.url)) {
+        item.changefreq = item.url.includes('/kurser/') ? EnumChangefreq.WEEKLY : EnumChangefreq.MONTHLY;
+        item.priority = 0.7;
       }
       else if (item.url.includes('/kurser/')) {
         item.changefreq = EnumChangefreq.WEEKLY;

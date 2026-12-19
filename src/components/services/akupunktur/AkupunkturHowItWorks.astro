@@ -1,0 +1,98 @@
+---
+// How akupunktur works: three steps plus complementary methods. Shown in full on the general page;
+// town pages load it on demand from /fragment/akupunktur-hur-fungerar/ (`embedded`: no section wrapper).
+import Icon from '../../Icon.astro';
+import SectionHeader from '../../ui/SectionHeader.astro';
+
+interface Props {
+    embedded?: boolean;
+}
+
+const { embedded = false } = Astro.props;
+const Wrapper = embedded ? 'div' : 'section';
+// Embedded, the fold-out's title is the level-3 heading, so the steps sit one level below it.
+const StepHeading = embedded ? 'h4' : 'h3';
+const MethodHeading = embedded ? 'h5' : 'h4';
+
+const steps = [
+    {
+        icon: 'yin_yang_broken',
+        iconClass: 'h-11 w-11 text-brand-earth',
+        title: 'Obalans uppstår',
+        text: 'När energiflödet blockeras av stress, skada eller osund livsstil uppstår smärta och ohälsa.',
+    },
+    {
+        icon: 'lightening',
+        iconClass: 'h-10 w-10 text-brand-accent-dark',
+        title: 'Aktivera signalen',
+        text: 'Genom specifika punkter kopplade till dina symtom eller hälsomål instrueras ditt energisystem att förstärkas och lösa upp blockeringar.',
+    },
+    {
+        icon: 'Yin_yang',
+        iconClass: 'h-9 w-9 text-brand-sky',
+        title: 'Återställ balans',
+        text: 'Kroppens naturliga läkningsförmåga tar vid. Blodcirkulationen ökar, stressen sjunker och balansen återställs.',
+    },
+];
+const methods = [
+    {
+        icon: 'oron_akupunktur2',
+        title: 'Ta med behandlingen hem med öronakupunktur',
+        text: 'Genom att fästa små medicinska kulor på punkter i örat skapas en konstant stimulering som varar i flera dagar. Värdefullt vid stress och sömnproblem.',
+    },
+    {
+        icon: 'moxa',
+        title: 'Värmande behandling',
+        text: 'Värmebehandling med örten gråbo stimulerar specifika punkter. Tillför energi och är effektivt vid tillstånd präglade av kyla.',
+    },
+];
+---
+<Wrapper id={embedded ? undefined : 'hur-fungerar'} class:list={[!embedded && 'section-standard bg-brand-earth-lightest scroll-mt-20']}>
+<div class:list={[embedded ? 'card-v2 p-5 sm:p-8 md:p-10 bg-brand-earth-lightest' : 'container-base max-w-5xl']}>
+    {embedded ? (
+        <p class="text-lg text-neutral-700 m-0 mb-8 max-w-2xl">Akupunktur är ett sätt att kommunicera med kroppens egna energisystem för självläkning och förstärkning.</p>
+    ) : (
+        <SectionHeader eyebrow="Så går det till" title="Hur fungerar akupunktur?"
+            lead="Akupunktur är ett sätt att kommunicera med kroppens egna energisystem för självläkning och förstärkning." />
+    )}
+    <ol class="list-none m-0 p-0 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+        {steps.map((step, i) => (
+            <li class="relative card-v2 p-6 md:p-7">
+                <div class="flex items-center justify-between mb-5">
+                    <span class="h-14 w-14 rounded-full bg-brand-earth-lightest flex items-center justify-center ring-1 ring-brand-earth/10">
+                        <Icon name={step.icon} stroke-width={step.icon === 'lightening' ? '1.5' : undefined} class={step.iconClass} />
+                    </span>
+                    <span class="font-heading text-4xl font-bold text-brand-earth/15 leading-none" aria-hidden="true">0{i + 1}</span>
+                </div>
+                <StepHeading class="font-heading text-xl font-bold text-brand-earth-dark m-0 mb-2"><span class="sr-only">Steg {i + 1}: </span>{step.title}</StepHeading>
+                <p class="text-neutral-700 text-[0.95rem] m-0">{step.text}</p>
+            </li>
+        ))}
+    </ol>
+
+    <details class="group mt-6 md:mt-8 rounded-card border border-brand-earth/10 bg-white/70 open:bg-white open:shadow-soft transition-shadow">
+        <summary class="flex items-center gap-4 p-5 md:p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
+            <span class="h-9 w-9 shrink-0 rounded-full border border-brand-earth/20 text-brand-earth flex items-center justify-center transition-transform duration-300 ease-calm group-open:rotate-45" aria-hidden="true">
+                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 4a.75.75 0 0 1 .75.75v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 10 4Z" /></svg>
+            </span>
+            <span class="flex-1">
+                <span class="block font-heading text-lg md:text-xl font-semibold text-brand-earth-dark">Kompletterande TCM-metoder vid behov</span>
+                <span class="block text-sm text-neutral-600 mt-0.5">Ibland kompletterar vi behandlingen med öronakupunktur eller värmande moxa.</span>
+            </span>
+        </summary>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 px-5 pb-6 md:px-6">
+            {methods.map((m) => (
+                <div class="rounded-2xl bg-brand-accent/10 p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="h-14 w-14 shrink-0 rounded-full bg-white flex items-center justify-center">
+                            <Icon name={m.icon} class="h-10 w-10 text-brand-accent-dark" />
+                        </span>
+                        <MethodHeading class="font-heading text-base md:text-lg font-semibold text-neutral-900 m-0">{m.title}</MethodHeading>
+                    </div>
+                    <p class="text-neutral-700 text-sm leading-relaxed m-0">{m.text}</p>
+                </div>
+            ))}
+        </div>
+    </details>
+</div>
+</Wrapper>

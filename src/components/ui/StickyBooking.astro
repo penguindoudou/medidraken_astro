@@ -1,0 +1,46 @@
+---
+// Phones only: a slim booking bar fixed to the bottom of the screen. It appears once the hero's buttons
+// have scrolled away and hides again while another booking section or the footer is on screen.
+import { siteConfig } from '../../data/site.ts';
+import { phoneLocal } from './phone.ts';
+
+interface Props {
+    href: string;
+    label?: string;
+}
+
+const { href, label = 'Boka tid' } = Astro.props;
+const phone = siteConfig.phones.linnea;
+---
+<div data-sticky-booking aria-hidden="true"
+    class="lg:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-300 ease-calm data-[show]:translate-y-0 border-t border-brand-earth/10 bg-white/95 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(60_50_42/0.25)]">
+    <div class="flex gap-3 max-w-md mx-auto">
+        <a href={href} tabindex="-1" class="btn btn-primary-on-dark mb-0 flex-1 text-center px-4 py-3 text-base">{label}</a>
+        <a href={`tel:${phone.clean}`} tabindex="-1" class="btn btn-ghost-on-light mb-0 inline-flex items-center gap-2 px-4 py-3 text-base shadow-none"
+            aria-label={`Ring ${phone.name} på ${phoneLocal(phone.display)}`}>
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 3.5h3.2l1.6 4.2-2.1 1.4a11.5 11.5 0 0 0 7.7 7.7l1.4-2.1 4.2 1.6v3.2a1.5 1.5 0 0 1-1.6 1.5C10.5 20.4 3.6 13.5 3 5.1a1.5 1.5 0 0 1 1.5-1.6Z" /></svg>
+            Ring
+        </a>
+    </div>
+</div>
+
+<script>
+    const bar = document.querySelector<HTMLElement>('[data-sticky-booking]');
+    const targets = document.querySelectorAll<HTMLElement>('[data-hero-actions], [data-booking-band], footer');
+    if (bar && targets.length && 'IntersectionObserver' in window) {
+        const onScreen = new Set<Element>();
+        const update = () => {
+            const show = onScreen.size === 0;
+            bar.toggleAttribute('data-show', show);
+            bar.setAttribute('aria-hidden', String(!show));
+            // Keep focused elements and scrolled-to anchors clear of the bar.
+            document.documentElement.style.scrollPaddingBottom = show ? '5rem' : '';
+            bar.querySelectorAll('a').forEach((a) => (show ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+        };
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target)));
+            update();
+        });
+        targets.forEach((el) => io.observe(el));
+    }
+</script>

@@ -1,0 +1,35 @@
+---
+// One clinic at a glance (for a town hero's right column): entrance photo if we have one, address,
+// hours, and links to directions further down and to Google Maps.
+import { Image } from 'astro:assets';
+import { imageQuality } from '../../data/image-quality.ts';
+import { locations, type TownSlug } from '../../data/locations.ts';
+
+interface Props {
+    town: TownSlug;
+    /** One line under the address, e.g. the parking tip. */
+    note?: string;
+    directionsHref?: string;
+}
+
+const { town, note, directionsHref = '#hitta-hit' } = Astro.props;
+const loc = locations[town];
+---
+<div class="rounded-card overflow-hidden bg-white text-neutral-700 shadow-lift">
+    {loc.entrancePhoto && (
+        <Image src={loc.entrancePhoto} alt={loc.entrancePhotoAlt ?? `Entrén ${loc.inName}`} quality={imageQuality.standard}
+            widths={[480, 800]} sizes="(min-width: 1024px) 448px, 100vw" loading="eager"
+            class="w-full aspect-[16/9] object-cover" />
+    )}
+    <div class="p-6">
+        <p class="eyebrow text-brand-earth m-0 mb-2">Mottagningen {loc.inName}</p>
+        <p class="font-heading text-2xl font-bold text-brand-earth-dark m-0 leading-tight">{loc.address.street}</p>
+        <p class="text-neutral-600 m-0 mt-1">{loc.address.zip} {loc.address.city}</p>
+        {note && <p class="text-neutral-700 m-0 mt-3 text-[0.95rem]">{note}</p>}
+        <p class="text-sm text-neutral-600 m-0 mt-3">Tid efter överenskommelse, alla dagar</p>
+        <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-semibold">
+            <a href={directionsHref} class="text-brand-sky hover:text-brand-sky-dark">Hitta hit &darr;</a>
+            <a href={loc.mapUrl} target="_blank" rel="noopener noreferrer" class="text-brand-sky hover:text-brand-sky-dark">Google Maps &rarr;</a>
+        </div>
+    </div>
+</div>
