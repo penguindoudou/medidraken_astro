@@ -4,3 +4,16 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Permissions-Policy: geolocation=(), microphone=(), camera=()
+
+# Only www.medidraken.com may be indexed. workers.dev covers the production worker URL and every
+# preview alias/version URL (<name>-medidraken.<account>.workers.dev). Pages rendered by the worker
+# get the same header from src/middleware.ts, since _headers only reaches static assets.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+https://medidraken.com/*
+  X-Robots-Tag: noindex
+
+# HTML fragments fetched by pages (e.g. the "Hur fungerar akupunktur?" fold-out), not pages of their own.
+/fragment/*
+  X-Robots-Tag: noindex
