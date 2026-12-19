@@ -7,8 +7,8 @@ Claude does everything it can itself; these are only what needs a person. Ticked
 2. [x] **Cloud environment** `medidraken` (default, Full network) for `penguindoudou/medidraken_astro`, with `PUBLIC_COURSES_SHEET_URL` (2026-12-19). Moves the heavy work off this PC.
 3. [x] **Cloudflare: builds for non-production branches**, on 2026-12-19 via the API (token `CLOUDFLARE_BUILDS_TOKEN`; trigger "Deploy non-production branches": `*` except `main`, `npx wrangler versions upload`, same env vars). Production stays `main`. Every pushed branch then gets a preview built on Cloudflare, not on this PC.
 4. [x] **DataForSEO**: account set up 2026-12-19, `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in `~/.config/secrets.env`, $5 starting credit (no top-up needed yet; minimum top-up $50).
-5. [ ] **End of a day:** double-click `Komprimera WSL-disken.bat` on the desktop (about 15 GB back on C:; it stops WSL).
-- [ ] Company email address for the QR codes and SMS texts.
+5. [ ] **End of a day:** double-click `Compact WSL disk.bat` on the desktop (about 15 GB back on C:; it stops WSL).
+- [x] Company email: info@medidraken.com (on the site).
 - [ ] Optional, later: photos of the clinics (Gnesta behandlingsstuga, Oxelösund entrance).
 
 ## Linnea and Johannes (after a treatment, about 30 seconds)
