@@ -17,9 +17,15 @@ interface Props {
 
 const { title, items, eyebrow = 'Vanliga frågor', id = 'vanliga-fragor', schema = true } = Astro.props;
 const plain = (item: FaqItem) =>
-    (item.answer ?? (item.html ?? '').replace(/<[^>]+>/g, ' '))
+    (item.answer ??
+        (item.html ?? '')
+            // A bold sub-heading or a list item/paragraph ends a sentence in plain text.
+            .replace(/<\/(strong|li|p)>/g, '. ')
+            .replace(/<[^>]+>/g, ' '))
         .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
-        .replace(/\s+/g, ' ').trim();
+        .replace(/\s+/g, ' ')
+        .replace(/([.:!?])(\s*\.)+/g, '$1')
+        .trim();
 const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

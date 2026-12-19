@@ -4,7 +4,7 @@ description: "Akupunktur i Gnesta hos TCM-läkare Linnéa Mao på Dalgatan 20, n
 h1: "Akupunktur i Gnesta"
 heroSubtitle: "På Dalgatan 20, nära Frejahallen"
 heroText: "I Gnesta tar vi emot på Dalgatan 20, ett par hundra meter söder om Frejahallen. Här får du akupunktur av Linnéa Mao, läkare i traditionell kinesisk medicin, mot smärta, stress och obalanser."
-introHeading: "Akupunktur på hemmaplan i Gnesta"
+introHeading: "Akupunktur i lugn miljö i Gnesta"
 trustPoint: "Parkering direkt utanför"
 clinicNote: "Knacka på huvudentrén när du kommer."
 faq:
