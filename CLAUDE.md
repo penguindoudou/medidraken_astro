@@ -2,7 +2,7 @@
 
 The live website of Medidraken: Traditional Chinese Medicine (TCM) with akupunktur, medicinsk kinesisk massage, oljemassage, and tai chi/qigong courses, at three clinics in Nyköping, Gnesta and Oxelösund. Astro on a Cloudflare Worker. **A push to `main` deploys medidraken.com.**
 
-**Goal** (Simon, 19 Dec 2026): more high-paying treatment clients who stay long term. SEO first, then design and UX. Prices are never on the site. Decisions in force, each with how to undo it: `plans/growth/decisions.md`. To-dos per person: `plans/growth/todos.md`. Town pages: `plans/seo/local-seo-plan.md`.
+**Goal** (Simon, 19 Dec 2026): more high-paying treatment clients who stay long term. SEO first, then design and UX. Prices never appear in anything public: not on the site, nor in the repo, PRs, commit messages or session briefs (Simon, 19 Dec). Decisions in force, each with how to undo it: `plans/growth/decisions.md`. To-dos per person: `plans/growth/todos.md`. Town pages: `plans/seo/local-seo-plan.md`.
 
 ## How we work
 
