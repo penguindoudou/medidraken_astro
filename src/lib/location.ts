@@ -12,7 +12,6 @@ function withTrailingSlash(path: string): string {
   return last.includes('.') ? path : `${path}/`;
 }
 
-/** Split "?query#hash" off an href. */
 function splitSuffix(href: string): { path: string; suffix: string } {
   const i = href.search(/[?#]/);
   return i === -1 ? { path: href, suffix: '' } : { path: href.slice(0, i), suffix: href.slice(i) };
@@ -26,7 +25,6 @@ export function splitTownPath(pathname: string): { town: TownSlug | null; basePa
   return { town: null, basePath: path };
 }
 
-/** Towns that have a town version of this general page. */
 export function townsFor(basePath: string, registry: Registry = localizedPages): TownSlug[] {
   return [...(registry[withTrailingSlash(basePath)] ?? [])];
 }
@@ -39,10 +37,6 @@ export function hubHref(town: TownSlug): string {
   return `/${town}/`;
 }
 
-/**
- * Point an internal link at the town version of its page when one exists.
- * Links that are external, already town-prefixed, or have no town version are returned unchanged.
- */
 export function localizeHref(href: string, town: TownSlug | null, registry: Registry = localizedPages): string {
   if (!town || !href.startsWith('/') || href.startsWith('//')) return href;
   const { path, suffix } = splitSuffix(href);
@@ -66,7 +60,6 @@ export function withLocationParam(href: string, town: TownSlug | null): string {
   return `${path}?${params.toString()}${hash}`;
 }
 
-/** Booking link to the contact form, preselecting subject and (optionally) the clinic. */
 export function bookingHref(opts: { subject?: string; sub?: string; town?: TownSlug | null }): string {
   const params = new URLSearchParams();
   if (opts.subject) params.set('subject', opts.subject);

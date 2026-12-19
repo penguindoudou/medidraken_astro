@@ -1,8 +1,5 @@
 ---
-// The local block. Top: where the clinic is (address, door, landmarks, hours, entrance photo, map).
-// Below: how to get here, one block per travel mode in the same style, so parking, bus stops and the
-// walking routes read as one story instead of scattered cards.
-// Everything comes from src/data/locations.ts; empty lists are simply not shown.
+// One block per travel mode in the same style, so parking, stops and walking routes read as one story, not scattered cards.
 import { Image } from 'astro:assets';
 import { siteConfig } from '../../data/site.ts';
 import { locations, HOURS_TEXT, type TownSlug } from '../../data/locations.ts';

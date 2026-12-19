@@ -25,7 +25,6 @@ const platforms = [
   'http://schema.org/AndroidPlatform',
 ];
 
-// All services require booking — split into personal and corporate actions.
 const bookingAction = [
   {
     '@type': 'ReserveAction',
