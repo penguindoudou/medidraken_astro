@@ -1,0 +1,28 @@
+# Medidraken
+
+The live website of Medidraken: Traditional Chinese Medicine (TCM) with akupunktur, medicinsk kinesisk massage, oljemassage, and tai chi/qigong courses, at three clinics in Nyköping, Gnesta and Oxelösund. Astro on a Cloudflare Worker. **A push to `main` deploys medidraken.com.**
+
+**Goal** (Simon, 19 Dec 2026): more high-paying treatment clients who stay long term. SEO first, then design and UX. Prices are never on the site. Decisions in force, each with how to undo it: `plans/growth/decisions.md`. To-dos per person: `plans/growth/todos.md`. Town pages: `plans/seo/local-seo-plan.md`.
+
+## How we work
+
+Adapted from Simon's `recorder/CLAUDE.md`. The main difference: this is a live business, so Simon approves what goes live.
+- **The main session** plans, delegates and decides with Simon. Building, fixing and reviewing run in other sessions, each with a brief: the plan, "Done when" and "How to check". Heavy work goes to cloud sessions. This PC is weak and shared with Simon's other work (3.7 GB RAM in WSL, C: nearly full): before a build, dev server or browser, check `free -h`, and run one heavy thing at a time.
+- **Decide or ask.** Two-way doors (cheap to undo) are Claude's to decide, logged in `decisions.md` with how to undo them. Ask Simon, with a recommendation, only at a one-way door where you're less than about 90% sure what he'd pick, or where it's his taste (design direction). Only the work behind that question waits; keep everything else moving without him. Put his questions in order of importance and make each easy to answer.
+- **Nothing reaches `main` before Simon has approved it on a preview.** Each batch: branch → preview URL → draft PR. The PR has a numbered list of changes (what, where, why), a separate list of changes to Simon's own wording (exact place and why), and the decisions made (how to undo each). Simon answers by number. Merge = deploy. Rollback: `git revert` the merge, or `npx wrangler rollback` for an instant one. Docs-only commits (`plans/`, `CLAUDE.md`) may go straight to `main`; they redeploy an identical site.
+- **Claude reviews all work, and nobody signs off their own.** A fresh review session checks each batch against its brief and `decisions.md`, and fixes small findings itself, before Simon sees anything. Simon gets a short numbered checklist of only what needs his eye.
+- **Models and effort:** Opus everywhere. High for the main session (planning, delegating, decision help) and for complex or creative work (design). Medium for building, reviews, fix checks and standard work. Low for purely mechanical jobs.
+- **Copy:** keep the tone of voice and the services. Clearer, more natural Swedish is welcome.
+- **Reuse, don't redo:** save research once as a short note with its sources under `plans/`, and search again only if it looks stale.
+- **Findings:** fix what is clearly unwanted and cheap; put big or taste questions in `decisions.md`.
+- **Text written for a model** (this file, plans, briefs) holds only what changes how that model works.
+
+## Facts a session needs (cloud sessions have no local memory)
+
+- Every `<Image>` gets `quality`: without it Cloudflare serves about 8× the bytes.
+- Orange text stays brand orange `#E89215` (Simon rejected a darker ochre).
+- Per-town copy rules (stairs in Nyköping, Gnesta trains, what not to mention): `local-seo-plan.md` P0.2/P0.2b.
+- `npm run build` takes about 10 min (image processing) and needs `PUBLIC_COURSES_SHEET_URL`.
+- Preview: `npx wrangler versions upload --preview-alias <name>`, or Cloudflare's branch builds. Never run `wrangler versions deploy` without Simon's OK.
+- Leads come from the contact forms, which post to a Telegram group (`src/lib/form-guard.ts`).
+- `npm run gsc:*` uses local credentials (`.env`), so it runs locally only.
