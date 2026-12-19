@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import { EnumChangefreq } from 'sitemap';
 import cloudflare from '@astrojs/cloudflare';
 import { appendFile } from 'node:fs/promises';
+import { reviewLinks, reviewShortPath, writeReviewUrl } from './src/data/reviews.ts';
 
 // With trailingSlash: 'always', the Cloudflare adapter writes each redirect source to _redirects with a
 // slash appended ('/taiji.html' becomes '/taiji.html/'). The URLs people actually request, such as
@@ -82,6 +83,16 @@ export default defineConfig({
 
     '/kontakt.html':      '/kontakt/',
     '/404.html':          '/',
+
+    // Short links to each clinic's Google review form, printed as QR codes. 302 so they can be repointed
+    // (and so browsers don't cache them for good); links to them carry rel="nofollow".
+    ...Object.fromEntries(
+      Object.keys(reviewLinks).map((town) => [
+        // Slash-less key: Astro adds the /…/ form, exactRedirectSources() the bare one.
+        reviewShortPath(/** @type {keyof typeof reviewLinks} */ (town)).replace(/\/$/, ''),
+        { status: 302, destination: writeReviewUrl(/** @type {keyof typeof reviewLinks} */ (town)) },
+      ]),
+    ),
   },
   // Downloaded at build time and self-hosted, so pages make no render-blocking request to fonts.googleapis.com.
   fonts: [

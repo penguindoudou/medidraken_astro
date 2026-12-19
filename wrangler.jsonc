@@ -10,6 +10,10 @@
     "directory": "./dist",
     "binding": "ASSETS"
   },
+  // Lead counting (src/lib/leads.ts, npm run leads). The dataset is created on the first write.
+  "analytics_engine_datasets": [
+    { "binding": "LEADS", "dataset": "medidraken_leads" }
+  ],
   "observability": {
     "enabled": true
   }

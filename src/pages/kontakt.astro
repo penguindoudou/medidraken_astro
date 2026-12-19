@@ -12,6 +12,8 @@ import heroImage from '../assets/images/Tai-Chi kurs 2.jpg';
 import { siteConfig } from '../data/site.ts';
 import { coursesTaiChi, coursesQigong, coursesNotEnded } from '../data/courses.ts';
 import { guardSubmission, sendToTelegram, TURNSTILE_SITE_KEY } from '../lib/form-guard.ts';
+import LeadPageField from '../components/LeadPageField.astro';
+import ReviewLinks from '../components/reviews/ReviewLinks.astro';
 import type { FormRules } from '../lib/form-spam-rules.ts';
 
 // Shows a "not reachable by phone" notice until returnDate passes.
@@ -589,6 +591,7 @@ if (Astro.request.method === "POST") {
                     {/* Honeypot: bots fill this hidden field, people do not */}
                     <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
                     <input type="hidden" name="form_started" value={Date.now()} />
+                    <LeadPageField />
 
                     <script id="nextTaiChiData" type="application/json" set:html={JSON.stringify(nextTaiChi || null)} />
                     <script id="nextQigongData" type="application/json" set:html={JSON.stringify(nextQigong || null)} />
@@ -1438,6 +1441,7 @@ if (Astro.request.method === "POST") {
                                 </path>
                             </svg>
                         </a>
+                        <ReviewLinks town="nykoping" class="mt-2" />
                     </div>
                 </div>
 
@@ -1472,6 +1476,7 @@ if (Astro.request.method === "POST") {
                                 </path>
                             </svg>
                         </a>
+                        <ReviewLinks town="gnesta" class="mt-2" />
                     </div>
                 </div>
 
@@ -1507,6 +1512,7 @@ if (Astro.request.method === "POST") {
                                 </path>
                             </svg>
                         </a>
+                        <ReviewLinks town="oxelosund" class="mt-2" />
                     </div>
                 </div>
 

@@ -9,6 +9,7 @@ import Icon from '../../components/Icon.astro';
 import heroImage from '../../assets/images/taichi_in_a_circle_instructor_johannes_teaching_several_white_crane_spreading_its_wings_grass_sunny_weather.jpg';
 import { siteConfig } from '../../data/site.ts';
 import { guardSubmission, sendToTelegram, TURNSTILE_SITE_KEY } from '../../lib/form-guard.ts';
+import LeadPageField from '../../components/LeadPageField.astro';
 import type { FormRules } from '../../lib/form-spam-rules.ts';
 
 const serviceGroups = [
@@ -227,6 +228,7 @@ if (Astro.request.method === "POST") {
                     {/* Honeypot: bots fill this hidden field, people do not */}
                     <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
                     <input type="hidden" name="form_started" value={Date.now()} />
+                    <LeadPageField />
 
                     <div class="space-y-5">
                         <h3 class="text-xl font-bold text-brand-earth-dark flex items-center">

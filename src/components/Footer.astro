@@ -2,6 +2,7 @@
 import { footerMenu } from '../data/menu.ts';
 import { siteConfig } from '../data/site.ts';
 import { getPublishedArticles } from '../data/articles.ts';
+import LeadClicks from './LeadClicks.astro';
 
 const hasArticles = (await getPublishedArticles()).length > 0;
 const footerItems = footerMenu.items.filter((item) => hasArticles || item.link !== '/artiklar/');
@@ -164,3 +165,4 @@ const activeSocialLinks = allPlatforms
 
     </div>
 </footer>
+<LeadClicks />

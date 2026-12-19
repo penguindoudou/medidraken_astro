@@ -1,3 +1,7 @@
+# Review short links (redirects to Google, see astro.config.mjs): never indexed.
+/omdome/*
+  X-Robots-Tag: noindex
+
 /*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
