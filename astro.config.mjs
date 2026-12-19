@@ -80,6 +80,18 @@ export default defineConfig({
     '/forelasningar':     '/for-foretag/',               // lectures discontinued
     '/forelasningar.html':'/for-foretag/',
 
+    // Old symptom and health-goal slugs that internal links still pointed to (404s found in the Dec 2026 audit)
+    '/symtom/huvudvark-yrsel':                          '/symtom/huvudvark/',
+    '/symtom/huvudvark-yrsel/yrsel-balansproblem':      '/symtom/huvudvark/balansproblem/',
+    '/symtom/huvudvark-yrsel/migran':                   '/symtom/huvudvark/migran/',
+    '/symtom/huvudvark-yrsel/spanningshuvudvark-stresshuvudvark': '/symtom/huvudvark/spanningshuvudvark-stresshuvudvark/',
+    '/symtom/huvudvark/spanningshuvudvark':             '/symtom/huvudvark/spanningshuvudvark-stresshuvudvark/',
+    '/symtom/somnproblem-insomnia':                     '/symtom/somnproblem/',
+    '/symtom/utbrandhet-trotthetssyndrom':              '/symtom/utbrandhet-trotthet/',
+    '/symtom/ledvark-idrottsskador/tennisarmbage-musarm-vark-i-handleder': '/symtom/ledvark-idrottsskador/tennisarmbage-musarm/',
+    '/na-dina-halsomal/starka-fokus-mental-styrka':     '/na-dina-halsomal/stark-fokus-mental-styrka/',
+    '/na-dina-halsomal/starka-immunforsvaret-bygga-motstandskraft': '/na-dina-halsomal/starka-motstandskraften/',
+
     '/kontakt.html':      '/kontakt/',
     '/404.html':          '/',
   },
