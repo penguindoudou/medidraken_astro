@@ -22,6 +22,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { textJs, diffText, newText, liveSentences, drawJs, itemKey, norm, COLORS, HAS_TEXT, pageTextJs, revealJs } from './text.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -218,19 +219,14 @@ const findAllJs = (loc) => `(()=>{
   return m.filter(e=>!m.some(o=>o!==e&&e.contains(o)));})()`;
 const findJs = (loc) => `(${findAllJs(loc)}[${loc.nth ?? 0}]||null)`;
 
-// Outline what changed, so the eye lands on it: mark: [{selector, text?, nth?, all?}].
-// Inline styles, since a CSP may block a <style> tag.
-async function markChanged(page, marks) {
-  let n = 0;
-  for (const m of marks ?? []) {
-    n += await page.eval(`(()=>{const els=${m.all ? findAllJs(m) : `[${findJs(m)}].filter(Boolean)`};
-      for(const e of els){e.style.setProperty('transition','none','important');
-        e.style.setProperty('outline','3px solid #e6007e','important');
-        e.style.setProperty('outline-offset','4px','important');}
-      return els.length})()`);
-  }
-  if (n) await sleep(150); // let the outline paint before the shot
-  return n;
+// Numbered outlines over what changed, so the eye lands on it and the number matches the card's list.
+// marks: [{selector, text?, nth?, all?, n?, color} | {r: [x0,y0,x1,y1], n, color}]. Returns boxes drawn per mark.
+async function drawMarks(page, marks, clip) {
+  if (!marks.length) return [];
+  await page.send('Page.bringToFront');
+  const drawn = await page.eval(drawJs(marks, clip, findAllJs));
+  await sleep(150); // let the boxes paint before the shot
+  return drawn;
 }
 
 async function runStep(page, st) {
@@ -295,6 +291,7 @@ async function screenshot(page, clip, file, quality) {
   const png = file.endsWith('.png'); // png: lossless, for the pixel diff
   const tries = png ? [[0, 1]] : quality ? [[quality, 1]] : TRIES;
   let buf;
+  await page.send('Page.bringToFront'); // a tab in the background draws no frames, so its screenshot would wait forever
   for (const [q, scale] of tries) {
     const { data } = await page.send('Page.captureScreenshot', {
       format: png ? 'png' : 'webp', ...(png ? {} : { quality: q }), clip: { ...clip, scale }, captureBeyondViewport: true,
@@ -413,7 +410,9 @@ async function staleFiles(card, group, head) {
 }
 // What a card's shots depend on, so a changed shot spec means a new capture.
 const specHash = (card, bases) => createHash('sha256')
-  .update(JSON.stringify([card.shots ?? [], card.anims ?? [], card.evidence ?? [], bases])).digest('hex').slice(0, 16);
+  .update(JSON.stringify([card.shots ?? [], card.anims ?? [], card.evidence ?? [], card.changes ?? [], card.text ?? [], bases, TEXT_VERSION]))
+  .digest('hex').slice(0, 16);
+const TEXT_VERSION = 5; // bump when the text diff changes, so every card is taken again
 
 // ---------- capture one batch ----------
 const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
@@ -435,6 +434,17 @@ for (const g of manifest.groups) heads[g.id] = await headSha(g);
 const { cdp, close } = await launch();
 const outCards = [];
 let reused = 0;
+let live = null; // the live site's sentences, read once per run when a card has a new page
+// Every fold-out and accordion opened first (revealJs), so text behind one counts as on the live site;
+// text that stays hidden (e.g. display:none with no way to open it) is left out and so counts as new.
+const readLive = async (url) => {
+  const page = await openPage(cdp, url, 'desktop');
+  try {
+    await page.eval(revealJs);
+    return (await page.eval(textJs(null))).map((b) => b.t);
+  } finally { await page.close().catch(() => {}); }
+};
+const corpus = async (base) => (live ??= await liveSentences(base, path.join(outDir, 'live-text.json'), readLive));
 
 try {
   for (const [i, card] of manifest.cards.entries()) {
@@ -452,45 +462,104 @@ try {
     if (keep) {
       const fresh = old.hash === hash && (await staleFiles(old, g, heads[card.group]))?.length === 0;
       outCards.push({ ...card, shots: old.shots ?? [], anims: old.anims ?? [], evidence: old.evidence ?? [],
-        hash: old.hash, sha: fresh ? heads[card.group] : old.sha, capturedAt: old.capturedAt });
+        items: old.items ?? [], reused: old.reused ?? [], textCount: old.textCount, allText: old.allText, hash: old.hash, sha: fresh ? heads[card.group] : old.sha, capturedAt: old.capturedAt });
       continue;
     }
     console.log(`[${i + 1}/${manifest.cards.length}] ${card.id}`);
-    const out = { ...card, shots: [], anims: [], evidence: [], hash, sha: heads[card.group], capturedAt: new Date().toISOString() };
+    const out = { ...card, shots: [], anims: [], evidence: [], items: [], reused: [], hash, sha: heads[card.group], capturedAt: new Date().toISOString() };
+    // The card's list of changes, numbered: the manifest's own items first (design, images), then
+    // every text change found in the shots, then the manifest's word pairs not already found.
+    const items = new Map(); // itemKey -> item
+    for (const ch of card.changes ?? []) items.set(`manual|${items.size}`, { n: items.size + 1, op: ch.type, text: ch.text, shots: [] });
+    const reusedText = new Set(); // new pages: text already on the live site
+    const allText = []; // new pages: every text block in the shots, in reading order, for "Show all text"
 
     for (const [k, shot] of (card.shots ?? []).entries()) {
       const vp = shot.viewport ?? 'mobile';
-      const res = { label: shot.label, viewport: vp, note: shot.note, marked: !!(shot.mark || shot.before?.mark || shot.after?.mark) };
+      const res = { label: shot.label, viewport: vp, note: shot.note, path: shot.path, items: [] };
       const sides = [['after', shot.path]];
       const bPath = shot.beforePath === undefined ? shot.path : shot.beforePath;
       if (bPath) sides.unshift(['before', bPath]);
       const base = `img/${slug(manifest.id)}-${slug(card.id)}-${k}-${vp}`;
       const wantDiff = bPath && shot.diff !== false;
+      const wantText = shot.text !== false;
       const rawDir = wantDiff ? await fs.mkdtemp(path.join(os.tmpdir(), 'review-frames-')) : null;
+      const open = {}; // side -> {page, spec, clip, blocks}
       try {
+        // Both sides open at once: the text on both is needed before either is marked.
         for (const [side, p] of sides) {
           const spec = { ...shot, ...(shot[side] ?? {}) }; // per-side overrides: before:{selector,...}
-          const file = `${base}-${side}.webp`;
-          let page;
           try {
-            page = await openPage(cdp, bases[side] + p, vp);
+            const page = await openPage(cdp, bases[side] + p, vp);
+            open[side] = { page, spec };
             for (const st of spec.steps ?? []) await runStep(page, st);
             // e.g. fixed bars that would float over a crop. Inline styles, since a CSP may block a <style> tag.
             if (manifest.hideInShots?.length)
               await page.eval(`document.querySelectorAll(${JSON.stringify(manifest.hideInShots.join(','))})
                 .forEach((e) => e.style.setProperty('display', 'none', 'important'))`);
-            const clip = await clipFor(page, spec);
-            if (rawDir) await screenshot(page, clip, path.join(rawDir, `${side}.png`)); // unmarked, lossless
-            if (spec.mark && !(await markChanged(page, spec.mark))) failures.push(`${card.id} shot ${k} ${side}: no element to mark`);
-            await screenshot(page, clip, path.join(outDir, file), spec.quality);
+            open[side].clip = await clipFor(page, spec);
+            if (wantText) {
+              open[side].blocks = await page.eval(textJs(open[side].clip));
+              open[side].pageText = await page.eval(pageTextJs);
+            }
+          } catch (e) {
+            failures.push(`${card.id} shot ${k} ${side}: ${e.message}`);
+            console.warn('  !', e.message);
+            await open[side]?.page.close().catch(() => {});
+            delete open[side];
+          }
+        }
+        // Text changes in this shot, numbered per card (the same change in two shots keeps one number).
+        let found = [];
+        if (wantText && open.after?.blocks) {
+          if (bPath && open.before?.blocks) found = diffText(open.before.blocks, open.after.blocks, { before: open.before.pageText, after: open.after.pageText });
+          else if (!bPath) {
+            // If the live site can't be read, this card's text all counts as new (never hidden) and the run goes on.
+            let set;
+            try { set = await corpus(manifest.before); }
+            catch (e) { set = new Set(); failures.push(`${card.id} shot ${k}: live site not read, all text marked new (${e.message})`); }
+            const r = newText(open.after.blocks, set);
+            found = r.items;
+            for (const t of r.reused) reusedText.add(t);
+            for (const b of r.all) if (!allText.some((x) => x.t === b.t)) allText.push(b);
+          }
+        }
+        for (const f of found) {
+          const key = itemKey(f);
+          let it = items.get(key);
+          if (!it) items.set(key, (it = { n: items.size + 1, op: f.op, before: f.before, after: f.after, parts: f.parts, btn: f.btn, fold: f.fold, shots: [] }));
+          if (!it.shots.includes(k)) it.shots.push(k);
+          f.n = it.n;
+          res.items.push(it.n);
+        }
+        for (const [side] of sides) {
+          const o = open[side];
+          if (!o) continue;
+          const file = `${base}-${side}.webp`;
+          try {
+            if (rawDir) await screenshot(o.page, o.clip, path.join(rawDir, `${side}.png`)); // unmarked, lossless
+            const design = (o.spec.mark ?? []).map((m) => ({ ...m, color: COLORS.design }));
+            for (const m of design) if (m.n && !res.items.includes(m.n)) res.items.push(m.n);
+            // Changes inside one closed fold-out share its outline: one box, numbered "3, 4".
+            const byRect = new Map();
+            for (const f of found) for (const r of side === 'after' ? f.ra : f.rb) {
+              const key = r.join(',');
+              const m = byRect.get(key);
+              if (m) m.n = `${m.n}, ${f.n}`;
+              else byRect.set(key, { r, n: f.n, color: side === 'before' ? COLORS.removed : COLORS[f.op] });
+            }
+            const textMarks = [...byRect.values()];
+            const drawn = await drawMarks(o.page, [...design, ...textMarks], o.clip);
+            if (design.some((_, j) => !drawn[j])) failures.push(`${card.id} shot ${k} ${side}: no element to mark`);
+            if (drawn.length) res.marked = true;
+            await screenshot(o.page, o.clip, path.join(outDir, file), o.spec.quality);
             res[side] = file;
           } catch (e) {
             failures.push(`${card.id} shot ${k} ${side}: ${e.message}`);
             console.warn('  !', e.message);
-          } finally {
-            await page?.close().catch(() => {});
           }
         }
+        res.items.sort((a, b) => a - b);
         if (rawDir && res.before && res.after) {
           try {
             const d = JSON.parse(execFileSync('python3', [
@@ -513,6 +582,7 @@ try {
           }
         }
       } finally {
+        for (const o of Object.values(open)) await o.page.close().catch(() => {});
         if (rawDir) await fs.rm(rawDir, { recursive: true, force: true });
       }
       res.afterUrl = bases.after + shot.path;
@@ -544,7 +614,7 @@ try {
           path.join(HERE, 'frames-to-webp.py'), path.join(outDir, file), framesDir,
           String(anim.width ?? (vp === 'mobile' ? 360 : 960)), String(anim.ms ?? 140),
         ]);
-        out.anims.push({ label: anim.label, viewport: vp, file, url: bases.after + anim.path, note: anim.note });
+        out.anims.push({ label: anim.label, viewport: vp, file, path: anim.path, url: bases.after + anim.path, note: anim.note });
       } catch (e) {
         failures.push(`${card.id} anim ${k}: ${e.message}`);
         console.warn('  !', e.message);
@@ -565,6 +635,39 @@ try {
         }
       }
       out.evidence.push(r);
+    }
+    // The manifest's word pairs (titles, meta descriptions, text outside the shots): merged with a
+    // found change when it is the same one, so its note shows there, else listed after them.
+    for (const t of card.text ?? []) {
+      const op = !t.before ? 'added' : !t.after ? 'removed' : 'changed';
+      const key = itemKey({ op, before: t.before, after: t.after });
+      const it = items.get(key)
+        // On a new page the same text was found as new.
+        ?? [...items.values()].find((x) => x.op === 'new' && t.after && norm(x.after).includes(norm(t.after)));
+      if (it) {
+        if (it.op === 'new' && op === 'changed') {
+          // Shown as this word diff only when it is the block's one change: every new sentence holds the
+          // pair, and with the old wording put back it is on the live site word for word. Otherwise the
+          // block stays "new" (all its new sentences shown) with the pair beside it, so nothing is hidden.
+          const pa = norm(t.after), pb = norm(t.before);
+          const only = !!live && (it.parts ?? []).every((x) => !x.new || (norm(x.t).includes(pa) && live.has(norm(x.t).replace(pa, pb))));
+          if (only) {
+            const after = norm(it.after);
+            Object.assign(it, { op, before: after.replace(pa, pb), after, parts: undefined });
+          } else it.pair = { before: t.before, after: t.after };
+        }
+        it.note = t.note;
+        continue;
+      }
+      items.set(key, { n: items.size + 1, op, before: t.before || undefined, after: t.after || undefined, btn: !!t.button, note: t.note, shots: [] });
+    }
+    out.items = [...items.values()].sort((a, b) => a.n - b.n);
+    out.reused = [...reusedText].filter((t) => HAS_TEXT.test(t));
+    if (allText.length) {
+      // Counted per sentence over the text in the shots, so the card can say "12 new sentences, 40 reused".
+      const parts = allText.flatMap((b) => b.parts).filter((x) => HAS_TEXT.test(x.t));
+      out.textCount = { new: parts.filter((x) => x.new).length, reused: parts.filter((x) => !x.new).length };
+      out.allText = allText;
     }
     outCards.push(out);
   }

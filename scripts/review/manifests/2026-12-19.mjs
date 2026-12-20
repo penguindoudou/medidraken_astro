@@ -4,6 +4,9 @@
 const AKU = 'https://claude-akupunktur-vertical-04d28e-medidraken.simonsaysautomate.workers.dev';
 const KIT = 'https://claude-review-kit-leads-015ed2-medidraken.simonsaysautomate.workers.dev';
 const LIVE = 'https://www.medidraken.com';
+// PR #3 as of e3bcec0, before the hub hero changed to the acupuncture figure (Cloudflare version preview, pinned).
+const AKU_E3BCEC0 = 'https://45b69634-medidraken.simonsaysautomate.workers.dev';
+const SINCE = 'Changed since your first review (commit e3bcec0: checked against Google Maps and Sörmlandstrafiken).';
 const GEN = '/behandling/akupunktur/';
 const NYK = '/nykoping/behandling/akupunktur/';
 
@@ -34,6 +37,15 @@ export default {
       intro:
         'Short links for asking clients for a Google review, review links on the contact page, and counting of form sends and phone/email clicks.',
     },
+    {
+      // Same PR as pr3; its own group only because "before" here is PR #3's earlier preview, not the live site.
+      id: 'pr3-hub-hero',
+      title: 'Akupunktur pages: hub photo',
+      pr: 'https://github.com/penguindoudou/medidraken_astro/pull/3',
+      before: AKU_E3BCEC0,
+      after: AKU,
+      intro: 'A change you asked for after the first review. "Before" is the earlier preview of these pages.',
+    },
   ],
   cards: [
     // ---------------- PR #3: open questions first ----------------
@@ -50,14 +62,20 @@ export default {
       detail:
         'The big heading in the hero is pale orange (#FDCB82) so it reads on navy; brand orange #E89215 stays everywhere else.',
       link: GEN,
+      answered: { on: '2026-12-20', words: 'likes the new design; check that the text isn’t too small', note: 'The text-size check is under way.' },
       options: [
         { id: 'yes', label: 'Yes, roll it out', rec: true },
         { id: 'changes', label: 'Yes, with changes (comment)' },
         { id: 'no', label: 'No, keep the current look' },
       ],
+      changes: [
+        { type: 'design', text: 'Headings: a navy hero with a large serif heading (Lora) in pale orange, over the same photo.' },
+        { type: 'design', text: 'Cards and sections further down: thin cards, smaller icons, more space (see "Calmer sections" below).' },
+        { type: 'design', text: 'Phones get a booking bar at the bottom of the screen (see "Booking bar" below).' },
+      ],
       shots: [
-        { label: 'First screen, desktop', path: GEN, viewport: 'desktop', fold: true },
-        { label: 'First screen, phone', path: GEN, viewport: 'mobile', fold: true },
+        { label: 'first screen of the akupunktur page (desktop)', path: GEN, viewport: 'desktop', fold: true, after: { mark: [{ selector: 'section:has(h1) h1', n: 1 }] } },
+        { label: 'first screen of the akupunktur page (phone)', path: GEN, viewport: 'mobile', fold: true, after: { mark: [{ selector: 'section:has(h1) h1', n: 1 }] } },
       ],
     },
     {
@@ -72,6 +90,7 @@ export default {
       blocks: 'Merging the akupunktur pages (PR #3).',
       why: 'Short, the same on every button, and it sits well next to the phone button. Your wording changes on these pages only.',
       link: GEN + '#boka',
+      answered: { on: '2026-12-20', words: 'Boka tid + phone number: yes' },
       options: [
         { id: 'boka-tid', label: 'Boka tid', rec: true },
         { id: 'keep', label: 'Keep "Hör av dig och boka behandling"' },
@@ -79,11 +98,11 @@ export default {
       ],
       shots: [
         {
-          label: 'Hero buttons, phone',
+          label: 'the buttons in the hero of the akupunktur page (phone)',
           path: GEN,
           viewport: 'mobile',
-          before: { selector: 'section.hero-section a', text: 'Hör av dig', pad: 24, mark: [{ selector: 'section.hero-section a', text: 'Hör av dig' }] },
-          after: { selector: '[data-hero-actions]', pad: 24, mark: [{ selector: '[data-hero-actions] a', text: 'Boka tid' }] },
+          before: { selector: 'section.hero-section a', text: 'Hör av dig', pad: 24 },
+          after: { selector: '[data-hero-actions]', pad: 24 },
         },
       ],
       text: [{ before: 'Hör av dig och boka behandling', after: 'Boka tid', note: 'Every booking button on the 7 akupunktur pages. The phone button next to it reads "Ring 070-581 40 98".' }],
@@ -98,14 +117,22 @@ export default {
       title: 'Do the three nearby Nyköping stops look right?',
       blocks: 'Merging the akupunktur pages (PR #3).',
       why: 'Stadshuset, Gripsholmsparken and Stockholmsvägen were researched by Claude, not checked by you. They now share one compact fold-out under the walking routes.',
+      detail: 'The recording and the screenshot come from the same page on the same preview (the Nyköping akupunktur page): the recording shows tapping the fold-out open, the screenshot shows it open in full.',
       link: NYK + '#hitta-hit',
+      changes: [{ type: 'design', text: 'The three nearby stops sit together in one compact fold-out, "Hållplatser närmare", under the walking routes.' }],
+      text: [
+        { before: 'Stadsbuss från busstationen', after: 'Stadsbuss 3 från busstationen och Brandholmen', note: SINCE },
+        { before: 'Gå till hörnet vid Hospitalsgatan och följ den norrut förbi Stora torget.', after: 'Gå till Behmbrogatan och följ den norrut förbi Stora torget.', note: SINCE },
+        { before: 'Stadsbuss från centralstationen och regionbussar, t.ex. från Gnesta', after: 'Stadsbuss 1 från centralstationen, Oppeby, Harg och Bryngelstorp, och vissa regionbussar från Gnesta', note: SINCE },
+        { before: 'Stadsbussar och regionbussar, t.ex. från Gnesta och Trosa', after: 'Stadsbuss 1 och 2, bland annat från Arnö, Brandkärr och Oppeby, och regionbussar från Trosa och Tystberga', note: SINCE },
+      ],
       options: [
         { id: 'ok', label: 'Yes, they are right', rec: true },
         { id: 'fix', label: 'Something is wrong (comment)' },
       ],
       anims: [
         {
-          label: 'Opening the fold-out (phone)',
+          label: 'tapping open "Hållplatser närmare" on the Nyköping town page (phone)',
           path: NYK,
           viewport: 'mobile',
           steps: [
@@ -118,7 +145,7 @@ export default {
       ],
       shots: [
         {
-          label: 'The fold-out, opened (phone)',
+          label: 'the same fold-out on the same page, opened in full (phone)',
           path: NYK,
           beforePath: null,
           viewport: 'mobile',
@@ -138,15 +165,20 @@ export default {
       kind: 'question',
       title: 'Do you have better photos?',
       blocks: 'Replacing the stand-in photos on the town pages and hubs.',
-      why: 'A recent, larger photo of Linnéa, and entrance photos for Gnesta and Oxelösund, would replace the small portrait (shown at about 96 px) and the massage photo standing in on the hubs. The larger Linnéa photo on file isn’t suitable for the site, so it was not used.',
+      why: 'The town hubs (/nykoping/, /gnesta/ and /oxelosund/) show a stand-in photo at the top, where a photo of each clinic’s entrance belongs. It was a massage photo; at your request it is now the acupuncture figure (first screenshot; see the "hub photo" card). The town pages show Linnéa in a small portrait, about 96 px wide (second screenshot); a recent, larger photo of her would replace it.',
       link: '/gnesta/',
+      answered: { on: '2026-12-20', words: 'no better photos for now; keep the current ones' },
       options: [
         { id: 'will-send', label: "Yes, I'll send them", rec: true },
         { id: 'none', label: 'No, keep these' },
       ],
+      changes: [
+        { type: 'image', text: 'Stand-in: the photo at the top of each town hub (now the acupuncture figure), where a photo of the clinic’s entrance belongs.' },
+        { type: 'image', text: 'Linnéa’s small portrait on the town pages.' },
+      ],
       shots: [
-        { label: 'Linnéa card, town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#din-akupunktor', maxHeight: 900, mark: [{ selector: '#din-akupunktor img' }] },
-        { label: 'Gnesta hub hero, stand-in photo (phone)', path: '/gnesta/', beforePath: null, viewport: 'mobile', selector: 'section:has(h1)' },
+        { label: 'the stand-in photo at the top of /gnesta/ (phone)', path: '/gnesta/', beforePath: null, viewport: 'mobile', selector: 'section:has(h1)', text: false, mark: [{ selector: 'section:has(h1) img', n: 1 }] },
+        { label: 'Linnéa’s card on the Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#din-akupunktor', maxHeight: 900, text: false, mark: [{ selector: '#din-akupunktor img', n: 2 }] },
       ],
     },
 
@@ -161,15 +193,10 @@ export default {
       title: 'New hero with booking and phone side by side',
       why: 'Booking and a phone option above the fold, plus three trust points before any scrolling. Same photo, now under navy.',
       link: GEN,
+      changes: [{ type: 'design', text: 'Navy hero over the same photo, with the booking and phone buttons side by side.' }],
       shots: [
-        {
-          label: 'Hero, phone',
-          path: GEN,
-          viewport: 'mobile',
-          before: { selector: 'section.hero-section', mark: [{ selector: 'section.hero-section a', text: 'Hör av dig' }] },
-          after: { selector: 'section:has(h1)', mark: [{ selector: '[data-hero-actions]' }, { selector: 'section:has(h1) ul' }] },
-          note: 'Marked: the booking buttons and the new trust points.',
-        },
+        { label: 'the hero of the akupunktur page (phone)', path: GEN, viewport: 'mobile', before: { selector: 'section.hero-section' }, after: { selector: 'section:has(h1)' } },
+        { label: 'the hero of the akupunktur page (desktop)', path: GEN, viewport: 'desktop', before: { selector: 'section.hero-section' }, after: { selector: 'section:has(h1)' } },
       ],
     },
     {
@@ -181,11 +208,15 @@ export default {
       kind: 'change',
       title: 'Booking bar at the bottom on phones',
       why: 'Appears once the hero buttons scroll away and hides over the booking section and the footer, so booking is one tap away on the whole page. Phones only.',
-      detail: 'Before: no bar.',
+      detail: 'Before: no bar. Phones only: a computer gets no bar.',
       link: GEN,
+      changes: [
+        { type: 'design', text: 'A booking bar slides up at the bottom of the screen on phones once the hero buttons have scrolled away.' },
+        { type: 'button', text: 'Its two buttons: "Boka tid" and "Ring".' },
+      ],
       anims: [
         {
-          label: 'Scrolling the akupunktur page (phone)',
+          label: 'scrolling the new akupunktur page (phone)',
           path: GEN,
           viewport: 'mobile',
           steps: [
@@ -208,14 +239,15 @@ export default {
       title: '"Möt din akupunktör" moves up, right after the hero',
       why: 'Trust before details: Linnéa, TCM-läkare, comes first instead of fourth.',
       link: GEN + '#din-akupunktor',
+      changes: [{ type: 'design', text: '"Möt din akupunktör" (Linnéa) moves up to right after the hero; before, it came fourth.' }],
       shots: [
         {
-          label: 'What comes right after the hero (desktop)',
+          label: 'what comes right after the hero (desktop)',
           path: GEN,
           viewport: 'desktop',
           note: 'Before, this spot held the conditions list; Linnéa came after "Hur fungerar akupunktur?".',
-          before: { selector: 'section.hero-section', extend: 1000, mark: [{ selector: 'section h2', text: 'Stressrelaterade' }] },
-          after: { selector: 'section:has(h1)', extend: 1000, mark: [{ selector: '#din-akupunktor h2' }] },
+          before: { selector: 'section.hero-section', extend: 1000 },
+          after: { selector: 'section:has(h1)', extend: 1000, mark: [{ selector: '#din-akupunktor h2', n: 1 }] },
         },
       ],
     },
@@ -229,11 +261,19 @@ export default {
       title: 'Calmer sections: conditions, steps, booking, questions',
       why: 'More space, smaller icons and thin cards. The FAQ uses the browser’s own fold-outs, so it works without JavaScript; same questions and answers.',
       link: GEN + '#besvar',
+      changes: [
+        { type: 'design', text: 'What akupunktur helps with: thin cards with smaller icons.' },
+        { type: 'design', text: 'How it works: three steps with large numbers 01–03.' },
+        { type: 'design', text: 'Booking section: calmer, with the clinic picker and trust boxes.' },
+        { type: 'design', text: 'Questions: the browser’s own fold-outs; the same questions and answers.' },
+      ],
       shots: [
-        { label: 'Conditions (phone)', path: GEN, viewport: 'mobile', maxHeight: 1500, before: prod('Stressrelaterade Tillstånd'), after: { selector: '#besvar' } },
-        { label: 'How it works, 3 steps (phone)', path: GEN, viewport: 'mobile', maxHeight: 1600, before: prod('Hur Fungerar Akupunktur?'), after: { selector: '#hur-fungerar' } },
-        { label: 'Booking section (phone)', path: GEN, viewport: 'mobile', before: prod('Redo att ta första steget?'), after: { selector: '#boka' } },
-        { label: 'Questions (phone)', path: GEN, viewport: 'mobile', maxHeight: 1400, before: prod('Vanliga Frågor om Akupunktur'), after: { selector: '#vanliga-fragor' } },
+        { label: 'what akupunktur helps with (phone)', path: GEN, viewport: 'mobile', maxHeight: 1500, before: prod('Stressrelaterade Tillstånd'), after: { selector: '#besvar', mark: [{ selector: '#besvar h2', n: 1 }] } },
+        { label: 'what akupunktur helps with (desktop)', path: GEN, viewport: 'desktop', maxHeight: 1300, before: prod('Stressrelaterade Tillstånd'), after: { selector: '#besvar', mark: [{ selector: '#besvar h2', n: 1 }] } },
+        { label: 'how it works, 3 steps (phone)', path: GEN, viewport: 'mobile', maxHeight: 1600, before: prod('Hur Fungerar Akupunktur?'), after: { selector: '#hur-fungerar', mark: [{ selector: '#hur-fungerar h2', n: 2 }] } },
+        { label: 'booking section (phone)', path: GEN, viewport: 'mobile', before: prod('Redo att ta första steget?'), after: { selector: '#boka', mark: [{ selector: '#boka h2', n: 3 }] } },
+        { label: 'booking section (desktop)', path: GEN, viewport: 'desktop', maxHeight: 1300, before: prod('Redo att ta första steget?'), after: { selector: '#boka', mark: [{ selector: '#boka h2', n: 3 }] } },
+        { label: 'questions (phone)', path: GEN, viewport: 'mobile', maxHeight: 1400, before: prod('Vanliga Frågor om Akupunktur'), after: { selector: '#vanliga-fragor', mark: [{ selector: '#vanliga-fragor h2', n: 4 }] } },
       ],
     },
 
@@ -248,7 +288,11 @@ export default {
       title: 'Town pages: trust and booking before directions',
       why: 'Order: hero → Linnéa and local intro → what akupunktur helps with → how it works → booking → directions → local questions.',
       link: NYK,
-      shots: [{ label: 'Nyköping town page, top part (phone)', path: NYK, beforePath: null, viewport: 'mobile', y: 0, height: 2600 }],
+      changes: [{ type: 'design', text: 'Order: hero → Linnéa and a local intro → what akupunktur helps with → how it works → booking → directions → local questions.' }],
+      shots: [
+        { label: 'the new Nyköping akupunktur page, top part (phone)', path: NYK, beforePath: null, viewport: 'mobile', y: 0, height: 2600 },
+        { label: 'the new Nyköping akupunktur page, top part (desktop)', path: NYK, beforePath: null, viewport: 'desktop', y: 0, height: 2000 },
+      ],
     },
     {
       id: 'fetch-fold',
@@ -260,9 +304,10 @@ export default {
       title: 'Town pages: "Hur fungerar akupunktur?" opens in place',
       why: 'The text is loaded when opened, so the three town pages don’t repeat the general page’s text (better for Google). It starts loading on touch, so it opens without delay. Without JavaScript it is a link to the general page.',
       link: NYK + '#besvar',
+      changes: [{ type: 'design', text: '"Hur fungerar akupunktur?" opens in place on the town pages, instead of repeating the text there.' }],
       anims: [
         {
-          label: 'Tapping the card (phone)',
+          label: 'tapping "Hur fungerar akupunktur?" on the Nyköping town page (phone)',
           path: NYK,
           viewport: 'mobile',
           steps: [
@@ -287,11 +332,11 @@ export default {
       link: NYK + '#boka',
       text: [
         { before: 'Det kan vara till hjälp om du upplever något av följande:', after: 'Akupunktur kan vara till hjälp om du upplever något av följande:', note: 'Town pages only: the sentence before it is left out there, so "Det" had nothing to refer to.' },
-        { before: 'Redo att ta första steget?', after: 'Boka akupunktur i Nyköping (Gnesta, Oxelösund)', note: 'Town pages only; the general page keeps your heading.' },
+        { before: 'Redo att ta första steget?', after: 'Boka akupunktur i Nyköping', note: 'Town pages only, with Gnesta and Oxelösund on theirs; the general page keeps your heading.' },
       ],
       shots: [
-        { label: 'Conditions intro, Nyköping (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#besvar', maxHeight: 700, mark: [{ selector: '#besvar p', text: 'Akupunktur kan vara till hjälp' }] },
-        { label: 'Booking section, Nyköping (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#boka', mark: [{ selector: '#boka h2' }] },
+        { label: 'what akupunktur helps with, Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#besvar', maxHeight: 700 },
+        { label: 'booking section, Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#boka' },
       ],
     },
     {
@@ -305,9 +350,16 @@ export default {
       why: 'Address, entrance photo and map first, then "Med bil" and "Med buss eller tåg". Your checked walking routes from the central station and bus station stay as fold-outs with maps.',
       detail: 'The Google map is blank in screenshots only (headless browsers don’t draw it).',
       link: NYK + '#hitta-hit',
+      changes: [{ type: 'design', text: 'Address, entrance photo and map first, then "Med bil" and "Med buss eller tåg"; your walking routes stay as fold-outs with maps.' }],
+      text: [
+        { before: 'Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.', after: 'Vissa bussar från Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare. Reseplaneraren visar om din buss gör det.', note: SINCE },
+        { before: 'Från Gnesta station (Mälartåg, eller pendeltåg från Stockholm med byte i Södertälje hamn) är det cirka 1 km, ungefär 15 minuters promenad.', after: 'Från Gnesta station (Mälartåg, eller pendeltåg från Stockholm med byte i Södertälje hamn) är det knappt 1 km, cirka 13 minuters promenad.', note: 'Gnesta town page, "Hitta hit". ' + SINCE },
+        { before: '', after: 'Närmaste busshållplats är Frejaskolan, cirka 4 minuters promenad.', note: 'Gnesta town page, "Hitta hit". ' + SINCE },
+        { before: 'Ja. Från Gnesta station, dit du kommer med Mälartåg eller pendeltåg från Stockholm (byte i Södertälje hamn), är det cirka 1 km, ungefär 15 minuters promenad.', after: 'Ja. Från Gnesta station, dit du kommer med Mälartåg eller pendeltåg från Stockholm (byte i Södertälje hamn), är det knappt 1 km, cirka 13 minuters promenad.', note: 'Gnesta town page, a question at the bottom. ' + SINCE },
+      ],
       shots: [
-        { label: 'Hitta hit, Nyköping (desktop)', path: NYK, beforePath: null, viewport: 'desktop', selector: '#hitta-hit' },
-        { label: 'Hitta hit, Nyköping (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#hitta-hit', maxHeight: 2400 },
+        { label: '"Hitta hit" on the Nyköping town page (desktop)', path: NYK, beforePath: null, viewport: 'desktop', selector: '#hitta-hit' },
+        { label: '"Hitta hit" on the Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#hitta-hit', maxHeight: 2400 },
       ],
     },
     {
@@ -322,12 +374,13 @@ export default {
       detail:
         'Gnesta heading: "Akupunktur på hemmaplan i Gnesta" became "Akupunktur i lugn miljö i Gnesta", which reads more clearly and describes the calm treatment cottage. The Oxelösund heading no longer repeats the page title.',
       link: NYK + '#din-akupunktor',
+      text: [{ before: 'Kommer du med tåg är det ungefär 15 minuters promenad från Gnesta station.', after: 'Kommer du med tåg är det cirka 13 minuters promenad från Gnesta station.', note: SINCE }],
       shots: [
-        { label: 'Nyköping intro (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#din-akupunktor', note: 'Marked: the new paragraph.', mark: [{ selector: '#din-akupunktor p', text: 'Stadsbron' }] },
-        { label: 'Gnesta intro (phone)', path: '/gnesta/behandling/akupunktur/', beforePath: null, viewport: 'mobile', selector: '#din-akupunktor', note: 'Marked: the new heading and paragraph.', mark: [{ selector: '#din-akupunktor h2' }, { selector: '#din-akupunktor p', text: 'behandlingsstuga' }] },
-        { label: 'Oxelösund intro (phone)', path: '/oxelosund/behandling/akupunktur/', beforePath: null, viewport: 'mobile', selector: '#din-akupunktor', note: 'Marked: the new heading and paragraph.', mark: [{ selector: '#din-akupunktor h2' }, { selector: '#din-akupunktor p', text: 'parkering' }] },
+        { label: 'local intro, Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#din-akupunktor' },
+        { label: 'local intro, Gnesta town page (phone)', path: '/gnesta/behandling/akupunktur/', beforePath: null, viewport: 'mobile', selector: '#din-akupunktor' },
+        { label: 'local intro, Oxelösund town page (phone)', path: '/oxelosund/behandling/akupunktur/', beforePath: null, viewport: 'mobile', selector: '#din-akupunktor' },
         {
-          label: 'New Nyköping question, opened (phone)',
+          label: 'the new Nyköping question, opened (phone)',
           path: NYK,
           beforePath: null,
           viewport: 'mobile',
@@ -349,7 +402,8 @@ export default {
       title: 'Town pages: one added line on Linnéa’s card',
       why: 'Taken from your own "Möt din akupunktör" text, which isn’t on the town pages: "Behandlar patienter i Sverige sedan 2007".',
       link: NYK + '#din-akupunktor',
-      shots: [{ label: 'Linnéa card, Gnesta (phone)', path: '/gnesta/behandling/akupunktur/', beforePath: null, viewport: 'mobile', selector: '#din-akupunktor', mark: [{ selector: '#din-akupunktor *', text: 'Behandlar patienter' }] }],
+      text: [{ before: '', after: 'Behandlar patienter i Sverige sedan 2007', note: 'From your own "Möt din akupunktör" text on the general page.' }],
+      shots: [{ label: 'Linnéa’s card on the Gnesta town page (phone)', path: '/gnesta/behandling/akupunktur/', beforePath: null, viewport: 'mobile', selector: '#din-akupunktor' }],
     },
     {
       id: 'hubs',
@@ -359,12 +413,29 @@ export default {
       files: ["src/pages/[town]/index.astro", "src/content/local/hub/nykoping.md", "src/content/local/hub/gnesta.md", "src/content/local/hub/oxelosund.md"],
       kind: 'new',
       title: 'Town hubs /nykoping/, /gnesta/, /oxelosund/',
-      why: 'One page per town listing everything offered there, with a short intro, booking and directions. They name Linnéa for akupunktur, since she gives all akupunktur. The hero photo is the homepage massage photo until Gnesta and Oxelösund have entrance photos.',
+      why: 'One page per town listing everything offered there, with a short intro, booking and directions. They name Linnéa for akupunktur, since she gives all akupunktur. The hero shows the acupuncture figure until there are clinic photos (see the hub photo card).',
       link: '/nykoping/',
       shots: [
-        { label: 'Nyköping hub, top (phone)', path: '/nykoping/', beforePath: null, viewport: 'mobile', y: 0, height: 1700 },
-        { label: 'Gnesta hub, first screen (desktop)', path: '/gnesta/', beforePath: null, viewport: 'desktop', fold: true },
-        { label: 'Oxelösund hub, first screen (desktop)', path: '/oxelosund/', beforePath: null, viewport: 'desktop', fold: true },
+        { label: 'the new /nykoping/ hub, top part (phone)', path: '/nykoping/', beforePath: null, viewport: 'mobile', y: 0, height: 1700 },
+        { label: 'the new /gnesta/ hub, first screen (desktop)', path: '/gnesta/', beforePath: null, viewport: 'desktop', fold: true },
+        { label: 'the new /oxelosund/ hub, first screen (desktop)', path: '/oxelosund/', beforePath: null, viewport: 'desktop', fold: true },
+      ],
+    },
+
+    {
+      id: 'hub-hero-figure',
+      prRef: 'item 17',
+      group: 'pr3-hub-hero',
+      impact: 'look',
+      files: ["src/pages/[town]/index.astro"],
+      kind: 'change',
+      title: 'Town hubs show the acupuncture figure in the hero',
+      why: 'Your request: the massage photo went flat and blue under the navy wash. The acupuncture figure works with the blue, as on the akupunktur pages. All three hubs use it until there are clinic photos.',
+      link: '/gnesta/',
+      changes: [{ type: 'image', text: 'Hero photo of the town hubs: the massage photo is replaced by the acupuncture figure.' }],
+      shots: [
+        { label: 'first screen of the /gnesta/ hub (desktop)', path: '/gnesta/', viewport: 'desktop', fold: true, diff: false, after: { mark: [{ selector: 'section:has(h1) img', n: 1 }] } },
+        { label: 'the hero of the /gnesta/ hub (phone)', path: '/gnesta/', viewport: 'mobile', selector: 'section:has(h1)', diff: false, after: { mark: [{ selector: 'section:has(h1) img', n: 1 }] } },
       ],
     },
 
@@ -380,12 +451,12 @@ export default {
       title: 'Lower-case words inside headings',
       shots: [
         {
-          label: 'Example heading (phone)',
+          label: 'an example heading on the akupunktur page (phone)',
           path: GEN,
           viewport: 'mobile',
           maxHeight: 520,
-          before: { ...prod('Hur Fungerar Akupunktur?'), mark: [{ selector: 'section h2', text: 'Hur Fungerar' }] },
-          after: { selector: '#hur-fungerar', mark: [{ selector: '#hur-fungerar h2' }] },
+          before: prod('Hur Fungerar Akupunktur?'),
+          after: { selector: '#hur-fungerar' },
         },
       ],
       why: 'Swedish writes only the first word with a capital. The words are the same.',
@@ -413,11 +484,11 @@ export default {
       title: 'Shorter trust boxes under the booking section',
       shots: [
         {
-          label: 'Trust boxes (phone)',
+          label: 'the trust boxes under the booking section (phone)',
           path: GEN,
           viewport: 'mobile',
-          before: { ...prod('Redo att ta första steget?'), mark: [{ selector: 'section *', text: 'Använd ditt bidrag' }, { selector: 'section *', text: 'Ge bort en behandling med presentkort' }, { selector: 'section *', text: 'Vi erbjuder behandlingar i' }] },
-          after: { selector: '#boka', mark: [{ selector: '#boka *', text: 'Alla våra behandlingar är godkända' }, { selector: '#boka *', text: 'Ge bort en behandling' }, { selector: '#boka *', text: 'Tre mottagningar' }] },
+          before: prod('Redo att ta första steget?'),
+          after: { selector: '#boka' },
         },
       ],
       why: 'Each box title already says the topic, so the line under it can be shorter.',
@@ -578,13 +649,8 @@ export default {
       why: '"Se omdömen · Lämna ett omdöme" under "Visa på Google Maps" on each clinic card, so happy clients find the review box. The only new words on the site.',
       link: '/kontakt/#mottagningar',
       shots: [
-        {
-          label: 'Clinic cards on /kontakt/ (phone)',
-          path: '/kontakt/',
-          viewport: 'mobile',
-          selector: '#mottagningar',
-          after: { mark: [{ selector: '#mottagningar a', text: 'Se omdömen', all: true }, { selector: '#mottagningar a', text: 'Lämna ett omdöme', all: true }] },
-        },
+        { label: 'the clinic cards on /kontakt/ (phone)', path: '/kontakt/', viewport: 'mobile', selector: '#mottagningar' },
+        { label: 'the clinic cards on /kontakt/ (desktop)', path: '/kontakt/', viewport: 'desktop', selector: '#mottagningar' },
       ],
     },
     {

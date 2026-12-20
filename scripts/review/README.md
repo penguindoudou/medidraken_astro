@@ -5,7 +5,7 @@ everything that waits for him, in this order:
 
 1. **Choices that hold up work**: `question` cards, Claude's pick marked, "Accept Claude's pick" for all.
 2. **Site changes** to accept or reject (`change`, `new`, `wording`), grouped per PR, "Accept all" per PR.
-3. **Routine technical fixes** (`fix`) in one card with "Accept all".
+3. **Routine technical fixes** (`fix`), one card per PR with "Accept all".
 4. **Phone checks** (`phone`): things to look at on a real phone; no bulk accept.
 5. **To-dos** with a done toggle, for Simon and for Linnea/Johannes, from `plans/growth/todos.md`.
 
@@ -49,6 +49,32 @@ the page says so, leaves it out of "Accept all", and doesn't count its Accept as
 prints the `--only` command that re-captures exactly those. Without GitHub (offline, limit hit)
 nothing is reused and nothing is marked outdated.
 
+**Text changes (what Simon checks first).** For every shot, `text.mjs` reads the visible text of the
+whole page on both sides (one block per paragraph, heading, button or list item; hidden text such as
+`sr-only` is left out, but text in a closed fold-out, `<details>` or a script accordion (`x-show`), is read and placed at it, marked "inside a
+closed fold-out"; a block counts if it has a letter or a digit, so a changed phone number or opening
+hours is listed) and matches it across the whole page, so text that only moved is not reported.
+Fold-out text whose exact wording is also on the other side, there in an accordion closed by script,
+only moved between two kinds of fold-out and is not listed either.
+What is left, where it touches the shot, becomes a numbered item at the top of the card: ✏️ changed
+(word diff), ➕ added (green), ➖ removed (red), 🔘 for a button. Matched blocks pair up when their words
+are similar; buttons in the shot pair up by order. A new page (`beforePath: null`) is checked against
+the live site instead: the visible text of every page in its sitemap, read in Chrome with every fold-out
+and script accordion (`x-show`) opened (cached a day in `live-text.json` in the output folder). A sentence counts as reused only if it is
+word for word one of the live site's sentences: case and punctuation count, only whitespace and quote
+styles are evened out. Anything else, including text that is only hidden on the live site, is ➕ new.
+When in doubt, new: nothing is hidden. The card says "N new sentences, M already on the live site", and
+"Show all text" lists every block in the pictures, new in green and reused in grey, for a spot check.
+`npm run review:test` proves this on fixture pages whose changes are known (`test/site/`). The same items are
+outlined on the shots with their numbers (green on the after side, red on the before side). The card's
+`changes` (🎨 design, 🖼 image, 🔘 button) come first, numbered 1…; a `mark` with `n` outlines one of them
+in pink with that number. `text` pairs are merged into a found item when it is the same change, else
+listed after them. On a new page, a pair turns a new block into a word diff only when it is the block's
+one change (every new sentence holds the pair, and with the old wording back it is on the live site word
+for word); otherwise the block stays new and the pair is shown under it ("Within it: …"). If the live
+site can't be read, that card's text all counts as new and the run goes on (listed as a failure).
+`text: false` on a shot skips its text (e.g. a photo question).
+
 **Highlight what changed.** For each before/after shot, both sides are also captured lossless and
 unmarked, and `diff-shots.py` lines up the pixel rows (so an inserted line doesn't mark everything
 below it) and writes pink overlays of the differing pixels. The toggle is offered only when at least
@@ -76,7 +102,8 @@ per card, id `<batch>--<card id>` (the same as the old per-batch pages, so answe
 the documents):
 `{ batch, card, n, ref, title, group, kind, impact, choice, choiceLabel, reason, reasonLabel, comment, sha, outdated, at }`.
 
-- `choice`: `accept`, `reject`, one of the card's option ids, or null (unanswered again).
+- `choice`: `accept`, `reject`, one of the card's option ids, null (unanswered again), or `chat`
+  (answered in chat: `comment` holds Simon's words, `via: 'chat'`; written by Claude only from his own words).
 - `reason` (Reject only, optional): `wording` | `looks` | `wrong-info` | `not-now`.
 - `ref`: the PR description's numbers, e.g. `PR #3 · item 7`, so chat, PR and page agree.
 - `sha`: the commit the card's shots show. If `outdated` is true, or `sha` is older than a commit that
@@ -115,14 +142,23 @@ One `.mjs` per batch in `manifests/`, default-exporting:
   - `files`: paths changed in the PR; each becomes a link to that file's diff
     (`<pr>/files#diff-<sha256 of the path>`), and they decide when the card is outdated. Without files
     the card links to the PR's file list.
+  - `changes`: `{ type: 'design' | 'image' | 'button' | 'added' | 'removed' | 'text', text }`, every change a
+    picture or diff can't name by itself, listed first and numbered 1… (see "Text changes").
+  - `answered` (questions answered outside the page, in Simon's own words only):
+    `{ on: 'YYYY-MM-DD', words, note? }`. The card shows "Answered in chat", counts as answered and folds;
+    a tap on the page still overrides it.
   - `title` (one line), `why` (one or two plain sentences), `detail` (optional), `link` (path on the
     preview, with `#anchor`; without it the card links to its first shot's page), `links` (extra
     `{label, url}` buttons).
   - `options` for questions: `{ id, label, rec }`; `rec: true` marks Claude's pick. Other kinds get
     Accept / Reject.
   - `shots`: `{ label, path, beforePath?, viewport: 'mobile'|'desktop', note?, steps?, diff?, crop?, <crop> }`.
-    `beforePath: null` = after only. `mark: [{selector, text?, nth?, all?}]` outlines what changed in
-    pink (per side too, e.g. `after: { mark: [...] }`); skip it when the change is the whole crop. Crop:
+    `beforePath: null` = after only. Labels name the page and the device ("the hero of the akupunktur
+    page (phone)"); the page adds "Screenshot:", "Before: live site" / "After: preview", a link to
+    each source and its version (the PR commit and when it was taken; "as of" for the live site), and
+    says so when a recording and a screenshot show the same page and version. Give a desktop shot too where the layout differs. `mark: [{selector, text?, nth?, all?, n?}]`
+    outlines a design change in pink with number `n` (per side too, e.g. `after: { mark: [...] }`);
+    text changes are outlined automatically. `text: false` skips the text diff. Crop:
     `selector` (+ `text` to pick the match containing that text, `nth`), `pad`, `extend` (px below the
     element), `maxHeight`, `offsetY`; or `fold: true` (the first screen); or `y` + `height`. Per-side
     overrides go in `before: {…}` / `after: {…}` (e.g. a different selector on the live site). With
@@ -133,8 +169,9 @@ One `.mjs` per batch in `manifests/`, default-exporting:
   - `steps` (shots and anims): `{ scrollTo: px | {selector,text,offset}, smooth }`,
     `{ scrollBy: px, smooth }`, `{ click | hover | tap: {selector,text} }`, `{ eval: 'js' }`,
     `{ wait: ms }` before and `{ after: ms }` after.
-  - `text`: wording pairs `{ before, after, note? }`, shown as a word diff (old struck through in red,
-    new in green). Pair them with a shot whose `mark` outlines the same text.
+  - `text`: wording pairs `{ before, after, note? }` for text the shots can't show (titles, meta
+    descriptions, a hidden heading: `before: ''`), or to add a note to a found change. Shown as a word
+    diff (old struck through in red, new in green).
   - `evidence`: `{ label, before: probe, after: probe }`. Probes: `{ text }` (literal),
     `{ type: 'status', url }` (follows redirects), `{ type: 'headers', url, headers: [...] }`
     (no redirect following, so a 302 shows its `location`), `{ type: 'regex', url, pattern, max,
