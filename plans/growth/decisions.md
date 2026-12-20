@@ -5,7 +5,6 @@ Goal and way of working: `CLAUDE.md`.
 ## Waiting for Simon (most important first)
 
 1. **Nyköping "how to get here"**: which bus stops to name, and whether to name residential areas. Research is checking the stops against Google Maps and Sörmlandstrafiken first (`plans/seo/nykoping-access-and-areas.md` when done).
-2. **Opening hours** in the clinic schema (all three say 09–20 every day): they should match the Google Business Profiles.
 
 ## Decided (with how to undo)
 
@@ -20,3 +19,4 @@ Goal and way of working: `CLAUDE.md`.
 - **Design direction approved** (Simon, 2026-12-20: "it actually looks better"). The akupunktur pages go first. The rest of the site follows page by page, each through review. Readable text is a rule: on phones, body text at least 16 px, small text at least 14 px, line height at least 1.5, and grey text at WCAG AA contrast. Undo: per page, revert its PR.
 - **Booking button: "Boka tid" plus the phone number** (Simon, 2026-12-20). The extra call to action and the bullet points stay.
 - **Photos: keep the current ones** (Simon, 2026-12-20). Swap in entrance photos for Gnesta and Oxelösund, or a new photo of Linnéa, when they exist.
+- **Opening hours stay "usually every day 09–20, flexible"** (Simon, 2026-12-20): there are no fixed hours; times are by arrangement. The site says this consistently: the kontakt page, private lessons, the town pages and the schema (Mon–Sun 09:00–20:00). Keep any new page in line with `HOURS_TEXT` in `src/data/locations.ts`. Once the GBP API is approved, check that the three profiles show the same hours.
