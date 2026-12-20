@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 
 @theme {
   --color-brand-earth-lightest: #F4EFE9;

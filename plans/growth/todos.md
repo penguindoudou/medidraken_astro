@@ -9,6 +9,7 @@ Claude does everything it can itself; these are only what needs a person. Ticked
 4. [x] **DataForSEO**: account set up 2026-12-19, `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in `~/.config/secrets.env`, $5 starting credit (no top-up needed yet; minimum top-up $50).
 5. [ ] **End of a day:** double-click `Compact WSL disk.bat` on the desktop (about 15 GB back on C:; it stops WSL).
 - [x] Company email: info@medidraken.com (on the site).
+- [ ] When convenient (2 min): in Cloudflare → API Tokens, edit the token behind `CLOUDFLARE_BUILDS_TOKEN` and add *Account Analytics: Read*, so `npm run leads` can read the lead counts.
 - [ ] Optional, later: photos of the clinics (Gnesta behandlingsstuga, Oxelösund entrance).
 
 ## Linnea and Johannes (after a treatment, about 30 seconds)
