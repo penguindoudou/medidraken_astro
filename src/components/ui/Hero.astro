@@ -1,0 +1,58 @@
+---
+// Design v2 page hero: photo under a navy wash, left-aligned copy, booking actions and trust points
+// above the fold. The `aside` slot fills the right column on desktop (e.g. a clinic card).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { imageQuality } from '../../data/image-quality.ts';
+import BookingActions from './BookingActions.astro';
+import TrustList from './TrustList.astro';
+
+interface Props {
+    image: ImageMetadata;
+    imageAlt: string;
+    /** CSS object-position for the photo, e.g. "70% center". */
+    imagePosition?: string;
+    eyebrow?: string;
+    title: string;
+    subtitle?: string;
+    lead?: string;
+    bookingHref: string;
+    bookingLabel?: string;
+    trust?: string[];
+}
+
+const {
+    image,
+    imageAlt,
+    imagePosition = 'center',
+    eyebrow,
+    title,
+    subtitle,
+    lead,
+    bookingHref,
+    bookingLabel,
+    trust = [],
+} = Astro.props;
+const hasAside = Astro.slots.has('aside');
+const widths = [...[640, 960, 1280, 1600].filter((w) => w < image.width), Math.min(image.width, 1920)];
+---
+<section class="relative isolate overflow-hidden bg-brand-sky-dark text-white">
+    <Image src={image} alt={imageAlt} quality={imageQuality.standard} priority
+        widths={widths} sizes="100vw"
+        class="absolute inset-0 -z-20 h-full w-full object-cover" style={`object-position: ${imagePosition}`} />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-sky-dark/80 via-brand-sky-dark/90 to-brand-sky-dark lg:bg-gradient-to-r lg:from-brand-sky-dark lg:via-brand-sky-dark/85 lg:to-brand-sky-dark/10" aria-hidden="true"></div>
+
+    <div class:list={['container-base py-12 sm:py-16 lg:py-24 grid gap-10 lg:gap-14 items-center', hasAside && 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]']}>
+        <div class="max-w-2xl">
+            {eyebrow && <p class="eyebrow text-brand-accent-light m-0 mb-4">{eyebrow}</p>}
+            <h1 class="font-heading text-brand-accent-light text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl tracking-tight m-0">{title}</h1>
+            {subtitle && <p class="font-heading italic text-xl sm:text-2xl text-white m-0 mt-4 leading-snug">{subtitle}</p>}
+            {lead && <p class="text-[1.0625rem] sm:text-lg text-white/85 m-0 mt-4 max-w-xl leading-relaxed">{lead}</p>}
+            <div class="mt-7" data-hero-actions>
+                <BookingActions href={bookingHref} label={bookingLabel} tone="dark" />
+            </div>
+            {trust.length > 0 && <TrustList items={trust} tone="dark" class="mt-7" />}
+        </div>
+        {hasAside && <div class="w-full max-w-md lg:max-w-none lg:justify-self-end"><slot name="aside" /></div>}
+    </div>
+</section>

@@ -1,0 +1,62 @@
+---
+// FAQ as native <details> (works without JS, one open at a time) plus FAQPage JSON-LD.
+// `html` answers may hold simple markup; the schema gets their plain text.
+export interface FaqItem {
+    question: string;
+    answer?: string;
+    html?: string;
+}
+
+interface Props {
+    title: string;
+    items: FaqItem[];
+    eyebrow?: string;
+    id?: string;
+    schema?: boolean;
+}
+
+const { title, items, eyebrow = 'Vanliga frågor', id = 'vanliga-fragor', schema = true } = Astro.props;
+const plain = (item: FaqItem) =>
+    (item.answer ??
+        (item.html ?? '')
+            // A bold sub-heading or a list item/paragraph ends a sentence in plain text.
+            .replace(/<\/(strong|li|p)>/g, '. ')
+            .replace(/<[^>]+>/g, ' '))
+        .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
+        .replace(/\s+/g, ' ')
+        .replace(/([.:!?])(\s*\.)+/g, '$1')
+        .trim();
+const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: plain(item) },
+    })),
+};
+---
+<section class="section-standard bg-white" id={id}>
+    <div class="container-base max-w-3xl">
+        <div class="text-center mb-10 md:mb-12">
+            <p class="eyebrow text-brand-earth m-0 mb-3">{eyebrow}</p>
+            <h2 class="font-heading text-brand-earth-dark text-3xl md:text-4xl leading-tight m-0">{title}</h2>
+        </div>
+        <div class="divide-y divide-brand-earth/10 border-y border-brand-earth/10">
+            {items.map((item) => (
+                <details name={id} class="group">
+                    <summary class="flex items-center justify-between gap-6 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40 rounded-md">
+                        <span class="font-heading text-lg md:text-xl font-semibold text-brand-earth-dark leading-snug">{item.question}</span>
+                        <span class="h-8 w-8 shrink-0 rounded-full border border-brand-earth/20 text-brand-earth flex items-center justify-center transition-transform duration-300 ease-calm group-open:rotate-45" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 4a.75.75 0 0 1 .75.75v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 10 4Z" /></svg>
+                        </span>
+                    </summary>
+                    <div class="pb-6 pr-2 md:pr-14 text-[1.0625rem] text-neutral-700 leading-relaxed space-y-3 [&_p]:text-[1.0625rem]">
+                        {item.html ? <Fragment set:html={item.html} /> : <p class="m-0">{item.answer}</p>}
+                    </div>
+                </details>
+            ))}
+        </div>
+    </div>
+</section>
+{schema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}

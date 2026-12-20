@@ -1,0 +1,76 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Hero from '../../../components/ui/Hero.astro';
+import ClinicCard from '../../../components/ui/ClinicCard.astro';
+import FetchFold from '../../../components/ui/FetchFold.astro';
+import Faq from '../../../components/ui/Faq.astro';
+import SectionHeader from '../../../components/ui/SectionHeader.astro';
+import StickyBooking from '../../../components/ui/StickyBooking.astro';
+import AkupunkturConditions from '../../../components/services/akupunktur/AkupunkturConditions.astro';
+import AkupunkturPractitioner from '../../../components/services/akupunktur/AkupunkturPractitioner.astro';
+import AkupunkturCTA from '../../../components/services/akupunktur/AkupunkturCTA.astro';
+import Breadcrumbs from '../../../components/local/Breadcrumbs.astro';
+import LocationSwitcher from '../../../components/local/LocationSwitcher.astro';
+import LocationInfo from '../../../components/local/LocationInfo.astro';
+import { locations, type TownSlug } from '../../../data/locations.ts';
+import { siteConfig } from '../../../data/site.ts';
+import { bookingHref, hubHref, townHref, townsFor } from '../../../lib/location.ts';
+import { townServiceSchema } from '../../../lib/location-schema.ts';
+import heroImage from '../../../assets/images/hero_aku8.png';
+
+export const prerender = true;
+
+const BASE_PATH = '/behandling/akupunktur/';
+
+export function getStaticPaths() {
+    return townsFor('/behandling/akupunktur/').map((town) => ({ params: { town } }));
+}
+
+const town = Astro.params.town as TownSlug;
+const loc = locations[town];
+const entry = await getEntry('local', `akupunktur/${town}`);
+if (!entry) throw new Error(`Missing local copy: src/content/local/akupunktur/${town}.md`);
+const { Content } = await render(entry);
+const page = entry.data;
+
+const ctaHref = bookingHref({ subject: 'behandling', sub: 'terapeutisk', town });
+const pageUrl = `${siteConfig.url}${townHref(BASE_PATH, town)}`;
+const serviceSchema = townServiceSchema({
+    town,
+    name: 'Akupunktur',
+    serviceType: 'Acupuncture',
+    pageUrl,
+    description: page.description,
+});
+---
+
+<BaseLayout title={page.title} description={page.description} location={town} extraSchema={[serviceSchema]}>
+    <Hero image={heroImage} imageAlt="Akupunkturdocka med meridianer och akupunkturpunkter framför bambu" imagePosition="85% center"
+        eyebrow={page.heroSubtitle} title={page.h1} lead={page.heroText} bookingHref={ctaHref}
+        trust={['Linnéa har hjälpt patienter i Sverige sedan 2007', 'Godkänt för friskvårdsbidrag', ...(page.trustPoint ? [page.trustPoint] : [])]}>
+        <ClinicCard slot="aside" town={town} note={page.clinicNote} />
+    </Hero>
+
+    <LocationSwitcher basePath={BASE_PATH} current={town} />
+    <Breadcrumbs items={[{ name: loc.name, path: hubHref(town) }, { name: 'Akupunktur', path: townHref(BASE_PATH, town) }]} />
+
+    <AkupunkturPractitioner>
+        <SectionHeader align="left" eyebrow={`Akupunktur ${loc.inName}`} title={page.introHeading} flush>
+            <div class="mt-5 space-y-4 text-lg text-neutral-700 [&_p]:text-lg">
+                <Content />
+            </div>
+        </SectionHeader>
+    </AkupunkturPractitioner>
+
+    <AkupunkturConditions variant="compact">
+        {/* The shared "how it works" text is fetched when opened (ui/FetchFold), so it is not repeated in every town page's HTML. */}
+        <FetchFold id="hur-fungerar-akupunktur" src="/fragment/akupunktur-hur-fungerar/" fallbackHref="/behandling/akupunktur/#hur-fungerar"
+            title="Hur fungerar akupunktur?" teaser="Från obalans till balans i tre steg, och hur vi ibland kompletterar med öronakupunktur och moxa." />
+    </AkupunkturConditions>
+
+    <AkupunkturCTA ctaHref={ctaHref} town={town} />
+    <LocationInfo town={town} ctaHref={ctaHref} />
+    {page.faq.length > 0 && <Faq title={`Vanliga frågor om akupunktur ${loc.inName}`} items={page.faq} />}
+    <StickyBooking href={ctaHref} />
+</BaseLayout>

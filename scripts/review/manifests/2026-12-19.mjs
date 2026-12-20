@@ -4,6 +4,8 @@
 const AKU = 'https://claude-akupunktur-vertical-04d28e-medidraken.simonsaysautomate.workers.dev';
 const KIT = 'https://claude-review-kit-leads-015ed2-medidraken.simonsaysautomate.workers.dev';
 const LIVE = 'https://www.medidraken.com';
+// PR #3 as of e3bcec0, before the hub hero changed to the acupuncture figure (Cloudflare version preview, pinned).
+const AKU_E3BCEC0 = 'https://45b69634-medidraken.simonsaysautomate.workers.dev';
 const GEN = '/behandling/akupunktur/';
 const NYK = '/nykoping/behandling/akupunktur/';
 
@@ -33,6 +35,15 @@ export default {
       after: KIT,
       intro:
         'Short links for asking clients for a Google review, review links on the contact page, and counting of form sends and phone/email clicks.',
+    },
+    {
+      // Same PR as pr3; its own group only because "before" here is PR #3's earlier preview, not the live site.
+      id: 'pr3-hub-hero',
+      title: 'Akupunktur pages: hub photo',
+      pr: 'https://github.com/penguindoudou/medidraken_astro/pull/3',
+      before: AKU_E3BCEC0,
+      after: AKU,
+      intro: 'A change you asked for after the first review. "Before" is the earlier preview of these pages.',
     },
   ],
   cards: [
@@ -359,12 +370,28 @@ export default {
       files: ["src/pages/[town]/index.astro", "src/content/local/hub/nykoping.md", "src/content/local/hub/gnesta.md", "src/content/local/hub/oxelosund.md"],
       kind: 'new',
       title: 'Town hubs /nykoping/, /gnesta/, /oxelosund/',
-      why: 'One page per town listing everything offered there, with a short intro, booking and directions. They name Linnéa for akupunktur, since she gives all akupunktur. The hero photo is the homepage massage photo until Gnesta and Oxelösund have entrance photos.',
+      why: 'One page per town listing everything offered there, with a short intro, booking and directions. They name Linnéa for akupunktur, since she gives all akupunktur. The hero shows the acupuncture figure until there are clinic photos (see the hub photo card).',
       link: '/nykoping/',
       shots: [
         { label: 'Nyköping hub, top (phone)', path: '/nykoping/', beforePath: null, viewport: 'mobile', y: 0, height: 1700 },
         { label: 'Gnesta hub, first screen (desktop)', path: '/gnesta/', beforePath: null, viewport: 'desktop', fold: true },
         { label: 'Oxelösund hub, first screen (desktop)', path: '/oxelosund/', beforePath: null, viewport: 'desktop', fold: true },
+      ],
+    },
+
+    {
+      id: 'hub-hero-figure',
+      prRef: 'item 17',
+      group: 'pr3-hub-hero',
+      impact: 'look',
+      files: ["src/pages/[town]/index.astro"],
+      kind: 'change',
+      title: 'Town hubs show the acupuncture figure in the hero',
+      why: 'Your request: the massage photo went flat and blue under the navy wash. The acupuncture figure works with the blue, as on the akupunktur pages. All three hubs use it until there are clinic photos.',
+      link: '/gnesta/',
+      shots: [
+        { label: 'Gnesta hub, first screen (desktop)', path: '/gnesta/', viewport: 'desktop', fold: true, diff: false },
+        { label: 'Gnesta hub, hero (phone)', path: '/gnesta/', viewport: 'mobile', selector: 'section:has(h1)', diff: false },
       ],
     },
 

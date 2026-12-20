@@ -1,0 +1,45 @@
+---
+// Booking band with the trust links underneath (clinics, friskvårdsbidrag, presentkort).
+// On town pages the first link goes to this town's hub instead of all clinics.
+import Icon from '../../Icon.astro';
+import BookingBand from '../../ui/BookingBand.astro';
+import { locations, type TownSlug } from '../../../data/locations.ts';
+import { hubHref } from '../../../lib/location.ts';
+
+interface Props {
+    ctaHref: string;
+    town?: TownSlug;
+}
+
+const { ctaHref, town } = Astro.props;
+const loc = town ? locations[town] : undefined;
+const links = [
+    loc
+        ? { icon: 'pin', title: `Mottagningen ${loc.inName}`, text: 'Allt vi erbjuder här', href: hubHref(loc.slug) }
+        : { icon: 'pin', title: 'Tre mottagningar', text: 'Nyköping, Gnesta och Oxelösund', href: '#mottagningar' },
+    { icon: 'shield_health', title: 'Friskvårdsbidrag', text: 'Alla våra behandlingar är godkända', href: '/friskvardsbidrag/' },
+    { icon: 'present', title: 'Presentkort', text: 'Ge bort en behandling', href: '/presentkort/' },
+];
+---
+<BookingBand title={loc ? `Boka akupunktur ${loc.inName}` : 'Redo att ta första steget?'} href={ctaHref} eyebrow={loc ? 'Nästa steg' : 'Boka tid'}>
+    <p>
+        Vi hjälper dig att hitta rätt behandling för just dig. Många av våra klienter upplever tydlig
+        skillnad i smärta och funktion efter cirka 3 behandlingar.
+    </p>
+    <ul slot="links" class="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+        {links.map((l) => (
+            <li>
+                <a href={l.href} data-no-localize={l.icon === 'pin' ? '' : undefined}
+                    class="group flex items-center gap-3 rounded-2xl p-3 text-white hover:bg-white/10 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+                    <span class="h-10 w-10 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-brand-accent-light">
+                        <Icon name={l.icon} class="h-5 w-5" />
+                    </span>
+                    <span>
+                        <span class="block font-semibold">{l.title}</span>
+                        <span class="block text-sm leading-normal text-white/70">{l.text}</span>
+                    </span>
+                </a>
+            </li>
+        ))}
+    </ul>
+</BookingBand>

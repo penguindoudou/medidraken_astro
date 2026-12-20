@@ -1,0 +1,28 @@
+---
+// The two ways to book, side by side: the booking form (primary) and a call to Linnéa.
+import { siteConfig } from '../../data/site.ts';
+import { phoneLocal } from './phone.ts';
+
+interface Props {
+    href: string;
+    label?: string;
+    tone?: 'dark' | 'light';
+    class?: string;
+}
+
+const { href, label = 'Boka tid', tone = 'light', class: className } = Astro.props;
+const phone = siteConfig.phones.linnea;
+const primary = tone === 'dark' ? 'btn-primary-on-dark' : 'btn-primary-on-light';
+const ghost = tone === 'dark' ? 'btn-ghost-on-dark' : 'btn-ghost-on-light';
+---
+<div class:list={['flex flex-col sm:flex-row sm:flex-wrap gap-3', className]}>
+    <a href={href} class:list={['btn', primary, 'mb-0 inline-flex items-center justify-center gap-2 px-7 py-3.5 text-lg shadow-lg shadow-black/10']}>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5" /><path stroke-linecap="round" d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>
+        {label}
+    </a>
+    <a href={`tel:${phone.clean}`} class:list={['btn', ghost, 'mb-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 text-lg shadow-none']}
+        aria-label={`Ring ${phone.name} på ${phoneLocal(phone.display)}`}>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 3.5h3.2l1.6 4.2-2.1 1.4a11.5 11.5 0 0 0 7.7 7.7l1.4-2.1 4.2 1.6v3.2a1.5 1.5 0 0 1-1.6 1.5C10.5 20.4 3.6 13.5 3 5.1a1.5 1.5 0 0 1 1.5-1.6Z" /></svg>
+        Ring {phoneLocal(phone.display)}
+    </a>
+</div>

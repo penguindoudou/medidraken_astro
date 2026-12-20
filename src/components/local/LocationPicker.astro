@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import { imageQuality } from '../../data/image-quality.ts';
+import { locationList } from '../../data/locations.ts';
+import { townsFor, townHref } from '../../lib/location.ts';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+    basePath: string;
+    serviceName: string;
+    heading?: string;
+    intro?: string;
+}
+
+const {
+    basePath,
+    serviceName,
+    heading = 'Var vill du bli behandlad?',
+    intro = 'Vi har tre mottagningar i Sörmland. Välj ort för adress, karta och vägbeskrivning.',
+} = Astro.props;
+const towns = locationList.filter((loc) => townsFor(basePath).includes(loc.slug));
+---
+<section class="section-standard bg-brand-earth-lightest" id="mottagningar">
+    <div class="container-base max-w-5xl">
+        <SectionHeader eyebrow="Tre mottagningar" title={heading} lead={intro} />
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+            {towns.map((loc) => (
+                <a href={townHref(basePath, loc.slug)} data-no-localize data-set-town={loc.slug}
+                    class="group flex flex-col card-v2 overflow-hidden text-neutral-700 transition-all duration-300 ease-calm hover:shadow-lift hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
+                    {loc.entrancePhoto ? (
+                        <Image src={loc.entrancePhoto} alt={loc.entrancePhotoAlt ?? `Entrén ${loc.inName}`} quality={imageQuality.standard}
+                            widths={[400, 800]} sizes="(min-width: 768px) 33vw, 100vw"
+                            class="h-40 w-full object-cover" />
+                    ) : (
+                        <div class="h-40 w-full bg-gradient-to-br from-brand-sky-dark to-brand-sky flex items-center justify-center">
+                            <span class="font-heading text-3xl font-bold text-brand-accent-light">{loc.name}</span>
+                        </div>
+                    )}
+                    <div class="p-5 flex flex-col flex-grow">
+                        <h3 class="font-heading text-xl font-bold text-brand-earth-dark m-0 mb-1">{loc.name}</h3>
+                        <p class="text-neutral-600 text-sm leading-normal flex-grow m-0">{loc.address.full}</p>
+                        <span class="mt-4 font-semibold text-brand-sky group-hover:text-brand-sky-dark">
+                            {serviceName} {loc.inName} <span class="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                        </span>
+                    </div>
+                </a>
+            ))}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,29 @@
+---
+// General akupunktur FAQ (text kept from the original page).
+import Faq, { type FaqItem } from '../../ui/Faq.astro';
+
+const items: FaqItem[] = [
+    {
+        question: 'Gör det ont?',
+        answer: 'De flesta upplever inte en behandling som smärtsam. Linnéas mjuka och inkännande teknik gör att de allra flesta snabbt slappnar av.',
+    },
+    {
+        question: 'Är det säkert?',
+        answer: 'Ja. Eftersom din behandling utförs av Linnéa Mao, läkare i traditionell kinesisk medicin, kan du känna dig helt trygg med att den genomförs på ett säkert och professionellt sätt.',
+    },
+    {
+        question: 'Hur känner man sig efteråt?',
+        answer: 'Många känner sig djupt avslappnade, lugna och ibland behagligt trötta direkt efter en behandling. Det är ett tecken på att kroppen har svarat och att läkningsprocesser har startat.',
+    },
+    {
+        question: 'Vad kan jag göra själv för att förbättra resultatet?',
+        html: `<p class="m-0">Din delaktighet är avgörande för ett hållbart resultat. Ett framgångsrikt upplägg bygger ofta på tre delar som samverkar:</p>
+<ul class="list-none m-0 p-0 space-y-4">
+<li><strong class="text-brand-earth-dark block mb-1">Effektiva verktyg för hälsa & läkning</strong>För att skapa en varaktig förändring använder vi flera metoder. Våra djupgående behandlingar fokuserar på att effektivt återhämta och stärka kroppen och skapa förutsättningar för minskad smärta och förbättrad funktionell rörlighet, medan Medicinsk Qigong och Tai Chi ger dig verktyg att bygga och upprätthålla en stark och stabil hälsa på sikt.</li>
+<li><strong class="text-brand-earth-dark block mb-1">Skapa hållbara vanor för långsiktigt välmående</strong>Nyckeln till ett hållbart resultat är att skapa och upprätthålla goda vanor. Här ser vi regelbunden praktik av Medicinsk Qigong & Tai Chi som en viktig del för att hantera stress och bygga och upprätthålla stärkande rutiner.</li>
+<li><strong class="text-brand-earth-dark block mb-1">Använd oss som ditt stöd och bollplank</strong>Vi ser din hälsoresa som ett samspel. En öppen dialog är en naturlig del av vår process, oavsett om det handlar om din vardag eller hur våra metoder kan samverka med annan vård. <span class="text-brand-sky font-semibold">Vi är här för att stödja dig på vägen.</span></li>
+</ul>`,
+    },
+];
+---
+<Faq title="Vanliga frågor om akupunktur" items={items} />

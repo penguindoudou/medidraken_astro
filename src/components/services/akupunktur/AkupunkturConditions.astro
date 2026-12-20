@@ -1,0 +1,81 @@
+---
+// What akupunktur can help with, linking to the symptom pages. `compact` (town pages): one short list
+// without the two intro sentences, so town pages stay mostly local. The default slot goes at the end.
+import Icon from '../../Icon.astro';
+import SectionHeader from '../../ui/SectionHeader.astro';
+
+interface Props {
+    variant?: 'full' | 'compact';
+}
+
+const { variant = 'full' } = Astro.props;
+
+const groups = [
+    {
+        title: 'Fysiska tillstånd',
+        icon: 'ryggont',
+        tone: 'accent',
+        items: [
+            { label: 'Ryggsmärta, ländryggsvärk & ischias', href: '/symtom/rygg-landrygg/', icon: 'ryggont' },
+            { label: 'Värk & spänningar i nacke och axlar', href: '/symtom/nacke-axlar-skuldror/', icon: 'nackont' },
+            { label: 'Huvudvärk, migrän & yrsel', href: '/symtom/huvudvark/', icon: 'huvudvark' },
+            { label: 'Tennisarmbåge & musarm', href: '/symtom/ledvark-idrottsskador/tennisarmbage-musarm/', icon: 'tennisarmbage' },
+            { label: 'Ledvärk, artrosbesvär & idrottsskador', href: '/symtom/ledvark-idrottsskador/', icon: 'ledvark' },
+        ],
+    },
+    {
+        title: 'Stressrelaterade tillstånd',
+        icon: 'stress3',
+        tone: 'sky',
+        items: [
+            { label: 'Stress & oro', href: '/na-dina-halsomal/minska-stress-hitta-inre-lugn/', icon: 'stress3' },
+            { label: 'Utbrändhet & trötthet', href: '/symtom/utbrandhet-trotthet/', icon: 'outlined_wilted_leaf' },
+            { label: 'Sömnproblem & insomnia', href: '/symtom/somnproblem/', icon: 'broken_moon_with_stars' },
+            { label: 'Ofta förkyld', href: '/symtom/ofta-forkyld/', icon: 'broken_shield' },
+        ],
+    },
+];
+const compact = variant === 'compact';
+---
+<section class:list={['section-standard', compact ? 'bg-brand-earth-lightest' : 'bg-white']} id="besvar">
+    <div class="container-base max-w-5xl">
+        {compact ? (
+            <SectionHeader eyebrow="Vad akupunktur kan hjälpa mot" title="Fysiska & stressrelaterade tillstånd"
+                lead="Akupunktur kan vara till hjälp om du upplever något av följande:" />
+        ) : (
+            <SectionHeader eyebrow="Vad akupunktur kan hjälpa mot" title="Fysiska & stressrelaterade tillstånd">
+                <p class="text-lg text-neutral-700 m-0 mt-4">
+                    Akupunktur är ett mångsidigt verktyg som behandlar både specifika fysiska symtom och stärker din
+                    hälsa på ett djupare plan vid stress och energibrist. Det kan vara till hjälp om du upplever något av följande:
+                </p>
+            </SectionHeader>
+        )}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+            {groups.map((g) => (
+                <div class="card-v2 p-5 md:p-7">
+                    <h3 class:list={['flex items-center gap-3 font-heading text-xl md:text-2xl m-0 mb-3', g.tone === 'sky' ? 'text-brand-sky' : 'text-brand-earth-dark']}>
+                        <span class:list={['h-11 w-11 shrink-0 rounded-full flex items-center justify-center', g.tone === 'sky' ? 'bg-brand-sky/10' : 'bg-brand-accent/15']}>
+                            <Icon name={g.icon} class={`h-8 w-8 ${g.tone === 'sky' ? 'text-brand-sky' : 'text-brand-accent-dark'}`} />
+                        </span>
+                        {g.title}
+                    </h3>
+                    <ul class="list-none m-0 p-0 divide-y divide-brand-earth/10">
+                        {g.items.map((item) => (
+                            <li>
+                                <a href={item.href} class="group flex items-center gap-3 py-3 text-neutral-800 hover:text-brand-sky focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40 rounded-md">
+                                    <Icon name={item.icon} class={`h-7 w-7 shrink-0 ${g.tone === 'sky' ? 'text-brand-sky' : 'text-brand-accent-dark'}`} />
+                                    <span class="flex-1 font-medium">{item.label}</span>
+                                    <span class="text-brand-sky/60 transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
+        </div>
+        <p class="text-center mt-8 m-0">
+            <a href="/symtom/" class="font-semibold text-brand-sky hover:text-brand-sky-dark">Visa alla besvär vi kan hjälpa dig med &rarr;</a>
+        </p>
+        {Astro.slots.has('default') && <div class="mt-10 md:mt-12"><slot /></div>}
+    </div>
+</section>
