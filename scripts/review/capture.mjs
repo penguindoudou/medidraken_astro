@@ -22,7 +22,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { textJs, diffText, newText, liveSentences, drawJs, itemKey, norm, COLORS } from './text.mjs';
+import { textJs, diffText, newText, liveSentences, drawJs, itemKey, norm, COLORS, HAS_TEXT, pageTextJs, revealJs } from './text.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -412,7 +412,7 @@ async function staleFiles(card, group, head) {
 const specHash = (card, bases) => createHash('sha256')
   .update(JSON.stringify([card.shots ?? [], card.anims ?? [], card.evidence ?? [], card.changes ?? [], card.text ?? [], bases, TEXT_VERSION]))
   .digest('hex').slice(0, 16);
-const TEXT_VERSION = 4; // bump when the text diff changes, so every card is taken again
+const TEXT_VERSION = 5; // bump when the text diff changes, so every card is taken again
 
 // ---------- capture one batch ----------
 const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
@@ -435,12 +435,12 @@ const { cdp, close } = await launch();
 const outCards = [];
 let reused = 0;
 let live = null; // the live site's sentences, read once per run when a card has a new page
-// Every fold-out opened first, so text behind one counts as on the live site; text that stays hidden
-// (e.g. a menu only drawn by script) is left out and so counts as new: when in doubt, new.
+// Every fold-out and accordion opened first (revealJs), so text behind one counts as on the live site;
+// text that stays hidden (e.g. display:none with no way to open it) is left out and so counts as new.
 const readLive = async (url) => {
   const page = await openPage(cdp, url, 'desktop');
   try {
-    await page.eval(`document.querySelectorAll('details').forEach((d) => (d.open = true))`);
+    await page.eval(revealJs);
     return (await page.eval(textJs(null))).map((b) => b.t);
   } finally { await page.close().catch(() => {}); }
 };
@@ -498,7 +498,10 @@ try {
               await page.eval(`document.querySelectorAll(${JSON.stringify(manifest.hideInShots.join(','))})
                 .forEach((e) => e.style.setProperty('display', 'none', 'important'))`);
             open[side].clip = await clipFor(page, spec);
-            if (wantText) open[side].blocks = await page.eval(textJs(open[side].clip));
+            if (wantText) {
+              open[side].blocks = await page.eval(textJs(open[side].clip));
+              open[side].pageText = await page.eval(pageTextJs);
+            }
           } catch (e) {
             failures.push(`${card.id} shot ${k} ${side}: ${e.message}`);
             console.warn('  !', e.message);
@@ -509,9 +512,13 @@ try {
         // Text changes in this shot, numbered per card (the same change in two shots keeps one number).
         let found = [];
         if (wantText && open.after?.blocks) {
-          if (bPath && open.before?.blocks) found = diffText(open.before.blocks, open.after.blocks);
+          if (bPath && open.before?.blocks) found = diffText(open.before.blocks, open.after.blocks, { before: open.before.pageText, after: open.after.pageText });
           else if (!bPath) {
-            const r = newText(open.after.blocks, await corpus(manifest.before));
+            // If the live site can't be read, this card's text all counts as new (never hidden) and the run goes on.
+            let set;
+            try { set = await corpus(manifest.before); }
+            catch (e) { set = new Set(); failures.push(`${card.id} shot ${k}: live site not read, all text marked new (${e.message})`); }
+            const r = newText(open.after.blocks, set);
             found = r.items;
             for (const t of r.reused) reusedText.add(t);
             for (const b of r.all) if (!allText.some((x) => x.t === b.t)) allText.push(b);
@@ -520,7 +527,7 @@ try {
         for (const f of found) {
           const key = itemKey(f);
           let it = items.get(key);
-          if (!it) items.set(key, (it = { n: items.size + 1, op: f.op, before: f.before, after: f.after, parts: f.parts, btn: f.btn, shots: [] }));
+          if (!it) items.set(key, (it = { n: items.size + 1, op: f.op, before: f.before, after: f.after, parts: f.parts, btn: f.btn, fold: f.fold, shots: [] }));
           if (!it.shots.includes(k)) it.shots.push(k);
           f.n = it.n;
           res.items.push(it.n);
@@ -533,8 +540,15 @@ try {
             if (rawDir) await screenshot(o.page, o.clip, path.join(rawDir, `${side}.png`)); // unmarked, lossless
             const design = (o.spec.mark ?? []).map((m) => ({ ...m, color: COLORS.design }));
             for (const m of design) if (m.n && !res.items.includes(m.n)) res.items.push(m.n);
-            const textMarks = found.flatMap((f) => (side === 'after' ? f.ra : f.rb).map((r) => ({
-              r, n: f.n, color: side === 'before' ? COLORS.removed : COLORS[f.op] })));
+            // Changes inside one closed fold-out share its outline: one box, numbered "3, 4".
+            const byRect = new Map();
+            for (const f of found) for (const r of side === 'after' ? f.ra : f.rb) {
+              const key = r.join(',');
+              const m = byRect.get(key);
+              if (m) m.n = `${m.n}, ${f.n}`;
+              else byRect.set(key, { r, n: f.n, color: side === 'before' ? COLORS.removed : COLORS[f.op] });
+            }
+            const textMarks = [...byRect.values()];
             const drawn = await drawMarks(o.page, [...design, ...textMarks], o.clip);
             if (design.some((_, j) => !drawn[j])) failures.push(`${card.id} shot ${k} ${side}: no element to mark`);
             if (drawn.length) res.marked = true;
@@ -628,14 +642,19 @@ try {
       const op = !t.before ? 'added' : !t.after ? 'removed' : 'changed';
       const key = itemKey({ op, before: t.before, after: t.after });
       const it = items.get(key)
-        // On a new page the same sentence was found as new text: show it as this word diff instead.
-        // On a new page the same text was found as new: show it as this word diff instead (the whole block,
-        // when the pair is part of a longer block).
+        // On a new page the same text was found as new.
         ?? [...items.values()].find((x) => x.op === 'new' && t.after && norm(x.after).includes(norm(t.after)));
       if (it) {
         if (it.op === 'new' && op === 'changed') {
-          const after = norm(it.after);
-          Object.assign(it, { op, before: after.replace(norm(t.after), norm(t.before)), after, parts: undefined });
+          // Shown as this word diff only when it is the block's one change: every new sentence holds the
+          // pair, and with the old wording put back it is on the live site word for word. Otherwise the
+          // block stays "new" (all its new sentences shown) with the pair beside it, so nothing is hidden.
+          const pa = norm(t.after), pb = norm(t.before);
+          const only = !!live && (it.parts ?? []).every((x) => !x.new || (norm(x.t).includes(pa) && live.has(norm(x.t).replace(pa, pb))));
+          if (only) {
+            const after = norm(it.after);
+            Object.assign(it, { op, before: after.replace(pa, pb), after, parts: undefined });
+          } else it.pair = { before: t.before, after: t.after };
         }
         it.note = t.note;
         continue;
@@ -643,10 +662,10 @@ try {
       items.set(key, { n: items.size + 1, op, before: t.before || undefined, after: t.after || undefined, btn: !!t.button, note: t.note, shots: [] });
     }
     out.items = [...items.values()].sort((a, b) => a.n - b.n);
-    out.reused = [...reusedText].filter((t) => /\p{L}/u.test(t));
+    out.reused = [...reusedText].filter((t) => HAS_TEXT.test(t));
     if (allText.length) {
       // Counted per sentence over the text in the shots, so the card can say "12 new sentences, 40 reused".
-      const parts = allText.flatMap((b) => b.parts).filter((x) => /\p{L}/u.test(x.t));
+      const parts = allText.flatMap((b) => b.parts).filter((x) => HAS_TEXT.test(x.t));
       out.textCount = { new: parts.filter((x) => x.new).length, reused: parts.filter((x) => !x.new).length };
       out.allText = allText;
     }

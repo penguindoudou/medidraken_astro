@@ -51,12 +51,16 @@ nothing is reused and nothing is marked outdated.
 
 **Text changes (what Simon checks first).** For every shot, `text.mjs` reads the visible text of the
 whole page on both sides (one block per paragraph, heading, button or list item; hidden text such as
-`sr-only` is left out) and matches it across the whole page, so text that only moved is not reported.
+`sr-only` is left out, but text in a closed fold-out, `<details>` or a script accordion (`x-show`), is read and placed at it, marked "inside a
+closed fold-out"; a block counts if it has a letter or a digit, so a changed phone number or opening
+hours is listed) and matches it across the whole page, so text that only moved is not reported.
+Fold-out text whose exact wording is also on the other side, there in an accordion closed by script,
+only moved between two kinds of fold-out and is not listed either.
 What is left, where it touches the shot, becomes a numbered item at the top of the card: ✏️ changed
 (word diff), ➕ added (green), ➖ removed (red), 🔘 for a button. Matched blocks pair up when their words
 are similar; buttons in the shot pair up by order. A new page (`beforePath: null`) is checked against
 the live site instead: the visible text of every page in its sitemap, read in Chrome with every fold-out
-opened (cached a day in `live-text.json` in the output folder). A sentence counts as reused only if it is
+and script accordion (`x-show`) opened (cached a day in `live-text.json` in the output folder). A sentence counts as reused only if it is
 word for word one of the live site's sentences: case and punctuation count, only whitespace and quote
 styles are evened out. Anything else, including text that is only hidden on the live site, is ➕ new.
 When in doubt, new: nothing is hidden. The card says "N new sentences, M already on the live site", and
@@ -65,7 +69,11 @@ When in doubt, new: nothing is hidden. The card says "N new sentences, M already
 outlined on the shots with their numbers (green on the after side, red on the before side). The card's
 `changes` (🎨 design, 🖼 image, 🔘 button) come first, numbered 1…; a `mark` with `n` outlines one of them
 in pink with that number. `text` pairs are merged into a found item when it is the same change, else
-listed after them. `text: false` on a shot skips its text (e.g. a photo question).
+listed after them. On a new page, a pair turns a new block into a word diff only when it is the block's
+one change (every new sentence holds the pair, and with the old wording back it is on the live site word
+for word); otherwise the block stays new and the pair is shown under it ("Within it: …"). If the live
+site can't be read, that card's text all counts as new and the run goes on (listed as a failure).
+`text: false` on a shot skips its text (e.g. a photo question).
 
 **Highlight what changed.** For each before/after shot, both sides are also captured lossless and
 unmarked, and `diff-shots.py` lines up the pixel rows (so an inserted line doesn't mark everything

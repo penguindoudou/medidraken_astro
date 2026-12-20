@@ -346,7 +346,9 @@ function itemLine(it, more) {
   else body = h('span', {}, it.text ?? '');
   const quoted = /^(changed|added|removed|new)$/.test(it.op);
   return h('li', { class: more ? 'more-item' : null }, h('span', { class: 'bn ' + it.op }, it.n), h('span', { class: 'ic', 'aria-hidden': 'true' }, icon),
-    h('div', {}, h('span', { class: 'lab' }, label + (quoted ? ': ' : ' · ')), body, it.note ? h('small', {}, it.note) : null));
+    h('div', {}, h('span', { class: 'lab' }, label + (it.fold ? ' (inside a closed fold-out)' : '') + (quoted ? ': ' : ' · ')), body,
+      it.pair ? h('small', {}, 'Within it: ', wordDiff(it.pair.before, it.pair.after)) : null,
+      it.note ? h('small', {}, it.note) : null));
 }
 const SHOW = 8;
 function changeList(c) {
@@ -366,7 +368,7 @@ function changeList(c) {
     box.append(h('p', { class: 'count-line' }, `Text in these pictures: ${t.new} new sentence${t.new === 1 ? '' : 's'} (green), ${t.reused} already on the live site word for word (grey).`));
   }
   if (c.allText?.length) {
-    const all = h('ol', { class: 'alltext', hidden: true }, c.allText.map((b) => h('li', {}, b.parts.map((p, i) => [i ? ' ' : '', p.new ? h('ins', {}, p.t) : h('span', { class: 'reusedtxt' }, p.t)]))));
+    const all = h('ol', { class: 'alltext', hidden: true }, c.allText.map((b) => h('li', {}, b.fold ? h('small', {}, '(inside a closed fold-out) ') : null, b.parts.map((p, i) => [i ? ' ' : '', p.new ? h('ins', {}, p.t) : h('span', { class: 'reusedtxt' }, p.t)]))));
     const btn = h('button', { type: 'button', class: 'btn small', 'aria-pressed': 'false', style: 'margin-top:8px' }, 'Show all text');
     btn.addEventListener('click', () => { const on = all.hidden; all.hidden = !on; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Hide all text' : 'Show all text'; });
     box.append(btn, all);
@@ -604,7 +606,7 @@ function paint(k) {
   const ans = $('ans-' + k);
   const chat = !s.choice && c?.answered;
   if (ans) { ans.textContent = ''; ans.append(h('span', { class: 'a' }, chat ? chatLabel(c) : s.choiceLabel ?? 'Unanswered'), s.reasonLabel ? ` (${s.reasonLabel})` : '',
-    chat ? [' ', h('q', {}, c.answered.words)] : s.comment ? [' ', h('q', {}, s.comment)] : ''); }
+    ...(chat ? [' ', h('q', {}, c.answered.words)] : s.comment ? [' ', h('q', {}, s.comment)] : [])); }
   if (!s.choice && !chat) collapse(k, false);
 }
 function progress() {

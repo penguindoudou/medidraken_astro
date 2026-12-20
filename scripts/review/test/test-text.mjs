@@ -5,7 +5,13 @@
 // 1. before/after: one reused paragraph (not reported), one changed word, one added and one removed sentence.
 // 2. a new page against the fixture's "live site": only sentences that aren't on it word for word are new
 //    (a re-cased sentence and a sentence that is only hidden on the live site count as new; quote style
-//    and text behind a fold-out don't). Exit code 1 if anything differs.
+//    and text behind a fold-out don't).
+// 3. before/after: a block of digits only (a phone number) that changed, new opening hours, and a
+//    changed answer inside a closed fold-out are all listed, also when it was in a script accordion
+//    before; an answer that only moved from a script accordion into a fold-out, word for word, is not.
+// 4. a new page: a word pair in a block with another new sentence keeps the block "new" (the pair shown
+//    beside it); a pair that is its block's only change becomes a word diff; digits-only text and text in
+//    a closed fold-out are new. Exit code 1 if anything differs.
 
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -37,6 +43,9 @@ await fs.writeFile(manifest, `export default { id: 'text-test', title: 'test', b
   cards: [
     { id: 'diff', group: 'g', kind: 'change', title: 'diff', shots: [{ label: 'x', path: '/after/', beforePath: '/before/', selector: '#s', pad: 10 }] },
     { id: 'new', group: 'g', kind: 'new', title: 'new', shots: [{ label: 'x', path: '/new/', beforePath: null, selector: '#s', pad: 10 }] },
+    { id: 'diff2', group: 'g', kind: 'change', title: 'diff2', shots: [{ label: 'x', path: '/after2/', beforePath: '/before2/', selector: '#s', pad: 10 }] },
+    { id: 'cases', group: 'g', kind: 'new', title: 'cases', shots: [{ label: 'x', path: '/cases/', beforePath: null, selector: '#s', pad: 10 }],
+      text: [{ before: 'Torget', after: 'Stationen', note: 'p1' }, { before: 'alla dagar', after: 'vardagar', note: 'p2' }] },
   ] };\n`);
 
 let ok = true;
@@ -73,6 +82,19 @@ try {
   check('new page: listed items are exactly the blocks with new text', card('new').items.map((i) => i.after), [
     'Ring oss gärna idag.', 'Helt ny mening om Gnesta.', 'vi tar emot dig i en lugn miljö mitt i stan.', 'Dold text på live.',
   ]);
+  check('digits only, opening hours, closed fold-out: listed', card('diff2').items.map((i) => [i.op, i.before ?? null, i.after ?? null, !!i.fold]), [
+    ['changed', '070-581 40 98', '070-581 40 99', false],
+    ['added', null, '09–20', false],
+    ['changed', 'Svaret med Stor Bokstav här.', 'Svaret med stor bokstav här.', true], // was in a script accordion
+    ['changed', 'Cirka en timme.', 'Ungefär en timme.', true],
+  ]);
+  check('new page: pairs, digits only, closed fold-out', card('cases').items.map((i) => [i.op, i.before ?? null, i.after ?? null, i.pair ?? null, !!i.fold, i.note ?? null]), [
+    ['new', null, 'Bussen stannar vid Stationen. En helt ny mening här.', { before: 'Torget', after: 'Stationen' }, false, 'p1'],
+    ['changed', 'Öppet alla dagar.', 'Öppet vardagar.', null, false, 'p2'],
+    ['new', null, '09–20', null, false, null],
+    ['new', null, 'Ett helt nytt svar.', null, true, null],
+  ]);
+  check('new page with cases: counts (text behind a live accordion is reused)', card('cases').textCount, { new: 5, reused: 2 }); // "Fråga" (twice, listed once) and the accordion answer
 } finally {
   server.close();
   await fs.rm(tmp, { recursive: true, force: true });

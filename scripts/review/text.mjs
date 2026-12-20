@@ -3,6 +3,7 @@
 // - textJs(clip): page script returning the visible text blocks of the whole page, each flagged
 //   inClip when it lies in the shot. A block is the text of one non-inline element (a paragraph,
 //   heading, button, list item); hidden text (display:none, sr-only, clipped away) is left out.
+//   Text in a closed fold-out (<details>, Alpine x-show accordion) is kept, flagged fold, placed at it.
 // - diffText(before, after): blocks matched across the WHOLE page, so text that only moved is not
 //   reported; then reported only where it touches the shot. Unmatched blocks pair up when their
 //   words are similar ("changed"), else they are "added" or "removed". Buttons pair by order.
@@ -38,20 +39,35 @@ export const textJs = (clip) => `(()=>{
     return (bg||border)&&r.height<90&&a.textContent.trim().length<=60;};
   const blocks=new Map(), range=document.createRange();
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:(n)=>n.data.trim()?1:2});
+  const vis=(e)=>!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true});
+  // Text inside a closed fold-out (<details>, or an accordion closed by script: Alpine x-show) is read
+  // too, so its wording counts as on the page. It is placed at the closed <details>, or at the visible
+  // element around the accordion. Text hidden in other ways inside it (display:none, sr-only) stays out.
+  const foldOf=(p)=>{let d=null;
+    if(style(p).visibility==='hidden')return null;
+    for(let a=p;a&&a!==document.body;a=a.parentElement){const s=style(a);
+      if(a.tagName==='DETAILS'&&!a.open){const sum=[...a.children].find((c)=>c.tagName==='SUMMARY');if(!(sum&&sum.contains(p)))d=a;continue;}
+      if(a.hasAttribute('x-show')&&s.display==='none'){d=a;continue;}
+      if(s.display==='none'||(s.clip&&/rect\\(0(px)?,?\\s*0(px)?,?\\s*0(px)?,?\\s*0(px)?\\)/.test(s.clip))
+        ||(s.overflowX!=='visible'&&(parseFloat(s.width)<3||parseFloat(s.height)<3)))return null;}
+    const at=d&&(d.tagName==='DETAILS'?d:d.parentElement);
+    return at&&vis(at)?at:null;};
   for(let n;(n=w.nextNode());){const p=n.parentElement;
     if(!p||p.closest('script,style,noscript,template,title'))continue;
-    if(p.checkVisibility&&!p.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
-    range.selectNodeContents(n);
-    const rs=[...range.getClientRects()].filter((r)=>r.width>2&&r.height>2).map((r)=>visiblePart(p,[r.left,r.top,r.right,r.bottom])).filter(Boolean);
+    let rs,fold=null;
+    if(!vis(p)){fold=foldOf(p);if(!fold)continue;const q=fold.getBoundingClientRect();rs=[visiblePart(fold,[q.left,q.top,q.right,q.bottom])].filter(Boolean);}
+    else{range.selectNodeContents(n);
+      rs=[...range.getClientRects()].filter((r)=>r.width>2&&r.height>2).map((r)=>visiblePart(p,[r.left,r.top,r.right,r.bottom])).filter(Boolean);}
     if(!rs.length)continue;
     const b=blockOf(p);let e=blocks.get(b);if(!e)blocks.set(b,e={t:'',r:null,el:b});
+    if(fold)e.fold=true;
     e.t+=n.data;
     for(const r of rs){const d=[r[0]+scrollX,r[1]+scrollY,r[2]+scrollX,r[3]+scrollY];
       e.r=e.r?[Math.min(e.r[0],d[0]),Math.min(e.r[1],d[1]),Math.max(e.r[2],d[2]),Math.max(e.r[3],d[3])]:d;}}
   const out=[];
   for(const e of blocks.values()){const t=e.t.replace(/\\s+/g,' ').trim();if(!t)continue;
     const inClip=!clip||(e.r[1]<clip.y+clip.height&&e.r[3]>clip.y&&e.r[0]<clip.x+clip.width&&e.r[2]>clip.x);
-    out.push({t,btn:isBtn(e.el),r:e.r.map(Math.round),inClip});}
+    out.push({t,btn:isBtn(e.el),r:e.r.map(Math.round),inClip,...(e.fold?{fold:true}:{})});}
   return out;})()`;
 
 const words = (s) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
@@ -65,8 +81,16 @@ function similarity(a, b) {
 }
 export const SIMILAR = 0.5;
 
+// The page's whole text, hidden parts included (scripts and the like left out), whitespace evened out.
+export const pageTextJs = `(()=>{const c=document.body.cloneNode(true);
+  c.querySelectorAll('script,style,noscript,template').forEach((e)=>e.remove());
+  return c.textContent.replace(/\\s+/g,' ');})()`;
+
 // Items: {op, before?, after?, btn, rb: [rects on before], ra: [rects on after]}, the same text grouped.
-export function diffText(before, after) {
+// pages: {before, after}, each side's pageTextJs. Text in a closed fold-out whose exact wording is
+// also on the other side, only hidden there in another way (an accordion closed by script), is
+// unchanged wording behind a click on both sides, so it is not listed as added or removed.
+export function diffText(before, after, pages = {}) {
   const left = new Map(); // text -> before blocks not yet matched
   for (const b of before) (left.get(b.t) ?? left.set(b.t, []).get(b.t)).push(b);
   const ua = [];
@@ -95,8 +119,9 @@ export function diffText(before, after) {
     usedA.add(btnA[i]); usedB.add(btnB[i]);
     raw.push({ op: 'changed', before: btnB[i].t, after: btnA[i].t, btn: true, a: btnA[i], b: btnB[i] });
   }
-  for (const a of ua) if (!usedA.has(a) && a.inClip) raw.push({ op: 'added', after: a.t, btn: a.btn, a });
-  for (const b of ub) if (!usedB.has(b) && b.inClip) raw.push({ op: 'removed', before: b.t, btn: b.btn, b });
+  const hiddenOn = (side, x) => x.fold && pages[side] != null && norm(pages[side]).includes(norm(x.t));
+  for (const a of ua) if (!usedA.has(a) && a.inClip && !hiddenOn('before', a)) raw.push({ op: 'added', after: a.t, btn: a.btn, a });
+  for (const b of ub) if (!usedB.has(b) && b.inClip && !hiddenOn('after', b)) raw.push({ op: 'removed', before: b.t, btn: b.btn, b });
   return group(raw.filter((x) => (x.a?.inClip || x.b?.inClip)));
 }
 
@@ -108,12 +133,15 @@ function group(raw) {
     const key = itemKey(x);
     let it = by.get(key);
     if (!it) by.set(key, (it = { op: x.op, before: x.before, after: x.after, parts: x.parts, btn: x.btn, ra: [], rb: [] }));
+    if ((x.a ?? x.b).fold) it.fold = true; // inside a closed fold-out
     if (x.a?.inClip) it.ra.push(x.a.r);
     if (x.b?.inClip) it.rb.push(x.b.r);
   }
-  // Text with no letters (an arrow, a dot between links, a step number) is decoration, not wording.
-  return [...by.values()].filter((it) => /\p{L}/u.test(`${it.before ?? ''} ${it.after ?? ''}`));
+  // Text with neither letters nor digits (an arrow, a dot between links) is decoration, not wording.
+  // Digits count: a changed phone number or opening hours is a real change.
+  return [...by.values()].filter((it) => HAS_TEXT.test(`${it.before ?? ''} ${it.after ?? ''}`));
 }
+export const HAS_TEXT = /[\p{L}\p{N}]/u;
 export const itemKey = (x) => `${x.op}|${norm(x.before ?? '')}|${norm(x.after ?? '')}`;
 
 // Only whitespace and quote styles are evened out: case, words and punctuation must match exactly,
@@ -129,19 +157,25 @@ export function newText(after, live) {
   for (const a of after) {
     if (!a.inClip) continue;
     const parts = sentences(a.t).map((x) => ({ t: x, new: !live.has(norm(x)) }));
-    all.push({ t: a.t, parts, btn: a.btn });
+    all.push({ t: a.t, parts, btn: a.btn, ...(a.fold ? { fold: true } : {}) });
     if (parts.some((p) => p.new)) raw.push({ op: 'new', after: a.t, parts, btn: a.btn, a });
     else reused.push(a.t);
   }
   return { items: group(raw), reused, all };
 }
 
+// For reading the live site: open every fold-out and every accordion a visitor can open (<details>,
+// Alpine x-show/x-collapse), so their text counts as on the site. Text hidden any other way stays out.
+export const revealJs = `(()=>{document.querySelectorAll('details').forEach((d)=>(d.open=true));
+  document.querySelectorAll('[x-show],[x-collapse],[x-cloak]').forEach((e)=>{e.removeAttribute('x-cloak');
+    for(const [k,v] of [['display','block'],['height','auto'],['max-height','none'],['overflow','visible']])e.style.setProperty(k,v,'important');});})()`;
+
 // The live site's sentences: the visible text of every page in its sitemap, read in a browser by
 // readPage(url) -> [block text]. Cached for a day in file.
 export async function liveSentences(base, file, readPage, log = console.log) {
   try {
     const c = JSON.parse(await fs.readFile(file, 'utf8'));
-    if (c.base === base && c.version === 2 && Date.now() - Date.parse(c.at) < 24 * 3600 * 1000) return new Set(c.sentences);
+    if (c.base === base && c.version === 3 && Date.now() - Date.parse(c.at) < 24 * 3600 * 1000) return new Set(c.sentences);
   } catch {}
   const get = async (u) => { const r = await fetch(u, { headers: { 'user-agent': 'medidraken-review-capture' } }); if (!r.ok) throw new Error(`${r.status} for ${u}`); return r.text(); };
   const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
@@ -155,7 +189,7 @@ export async function liveSentences(base, file, readPage, log = console.log) {
     catch (e) { failed.push(`${u}: ${e.message}`); }
   }
   if (failed.length) log(`  ! ${failed.length} live page(s) could not be read; their text counts as new:\n  ${failed.join('\n  ')}`);
-  await fs.writeFile(file, JSON.stringify({ base, version: 2, at: new Date().toISOString(), pages: urls.length, failed, sentences: [...set] }));
+  await fs.writeFile(file, JSON.stringify({ base, version: 3, at: new Date().toISOString(), pages: urls.length, failed, sentences: [...set] }));
   return set;
 }
 
