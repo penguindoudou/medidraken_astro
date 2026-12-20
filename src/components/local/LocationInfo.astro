@@ -57,7 +57,7 @@ const modes = [
                         <Image src={loc.entrancePhoto} alt={loc.entrancePhotoAlt ?? `Entrén ${loc.inName}`} quality={imageQuality.standard}
                             widths={[600, 1200]} sizes="(min-width: 1024px) 560px, 100vw"
                             class="w-full rounded-card object-cover shadow-soft" />
-                        <figcaption class="text-sm text-neutral-600 mt-2">Entrén på {loc.address.street}, {loc.address.city}</figcaption>
+                        <figcaption class="text-sm leading-normal text-neutral-600 mt-2">Entrén på {loc.address.street}, {loc.address.city}</figcaption>
                     </figure>
                 )}
                 <div class="w-full h-72 rounded-card overflow-hidden bg-neutral-100 border border-brand-earth/10">
@@ -88,7 +88,7 @@ const modes = [
                                 {m.key === 'transit' && (
                                     <p class="pt-1">
                                         <a href="https://sormlandstrafiken.se/" target="_blank" rel="noopener noreferrer" class="font-semibold text-brand-sky hover:text-brand-sky-dark">Sök buss- och tågtider på sormlandstrafiken.se &rarr;</a>
-                                        <span class="block text-sm text-neutral-600 mt-0.5">Sök på "{loc.address.street}, {loc.address.city}" som mål.</span>
+                                        <span class="block text-sm leading-normal text-neutral-600 mt-0.5">Sök på "{loc.address.street}, {loc.address.city}" som mål.</span>
                                     </p>
                                 )}
                             </div>
@@ -108,8 +108,8 @@ const modes = [
                                         </span>
                                         <span class="flex-1 min-w-0">
                                             <span class="block font-heading text-lg md:text-xl font-bold text-brand-earth-dark leading-snug">{r.from}</span>
-                                            <span class="block text-sm md:text-base text-neutral-600 mt-0.5">Cirka {r.minutes} minuters promenad, {r.distance}</span>
-                                            {r.servedBy && <span class="block text-sm text-neutral-600 mt-0.5">{r.servedBy}</span>}
+                                            <span class="block text-sm md:text-base leading-normal text-neutral-600 mt-0.5">Cirka {r.minutes} minuters promenad, {r.distance}</span>
+                                            {r.servedBy && <span class="block text-sm leading-normal text-neutral-600 mt-0.5">{r.servedBy}</span>}
                                         </span>
                                         <span class="h-9 w-9 shrink-0 rounded-full bg-brand-sky text-white flex items-center justify-center transition-transform duration-300 ease-calm group-open:rotate-180" aria-hidden="true">
                                             <svg viewBox="0 0 20 20" class="h-5 w-5" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
@@ -134,7 +134,7 @@ const modes = [
                                                 <Image src={r.map} alt={r.mapAlt} quality={imageQuality.standard} widths={[600, 900, 1200]} sizes="(min-width: 1152px) 660px, (min-width: 768px) 58vw, 100vw"
                                                     loading="lazy" class="w-full h-auto" />
                                             </a>
-                                            <figcaption class="text-xs text-neutral-600 mt-2">Karta: © OpenStreetMap-bidragsgivare</figcaption>
+                                            <figcaption class="text-sm leading-normal text-neutral-600 mt-2">Karta: © OpenStreetMap-bidragsgivare</figcaption>
                                         </figure>
                                     </div>
                                 </details>
@@ -144,7 +144,7 @@ const modes = [
                                     <summary class="flex items-center gap-4 p-4 md:p-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
                                         <span class="flex-1 min-w-0">
                                             <span class="block font-semibold text-brand-earth-dark">Hållplatser närmare mottagningen</span>
-                                            <span class="block text-sm text-neutral-600 mt-0.5">{nearbyRoutes.map((r) => `${r.from.replace(/^Från hållplats /, '')} (${r.minutes} min)`).join(' · ')}</span>
+                                            <span class="block text-sm leading-normal text-neutral-600 mt-0.5">{nearbyRoutes.map((r) => `${r.from.replace(/^Från hållplats /, '')} (${r.minutes} min)`).join(' · ')}</span>
                                         </span>
                                         <span class="h-8 w-8 shrink-0 rounded-full border border-brand-earth/20 text-brand-earth flex items-center justify-center transition-transform duration-300 ease-calm group-open:rotate-180" aria-hidden="true">
                                             <svg viewBox="0 0 20 20" class="h-4 w-4" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
@@ -154,8 +154,8 @@ const modes = [
                                         {nearbyRoutes.map((r) => (
                                             <div>
                                                 <p class="font-semibold text-brand-earth-dark m-0">{r.from}</p>
-                                                <p class="text-sm text-neutral-600 m-0 mt-0.5">Cirka {r.minutes} minuter, {r.distance}{r.servedBy ? `. ${r.servedBy}` : ''}</p>
-                                                <ol class="list-decimal pl-5 mt-3 space-y-1.5 text-[0.95rem] text-neutral-700">
+                                                <p class="text-sm leading-normal text-neutral-600 m-0 mt-0.5">Cirka {r.minutes} minuter, {r.distance}{r.servedBy ? `. ${r.servedBy}` : ''}</p>
+                                                <ol class="list-decimal pl-5 mt-3 space-y-1.5 text-base text-neutral-700">
                                                     {r.steps.map((step) => <li>{step}</li>)}
                                                 </ol>
                                                 <a href={r.directionsUrl} target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-sm font-semibold text-brand-sky hover:text-brand-sky-dark">Öppna i Google Maps &rarr;</a>

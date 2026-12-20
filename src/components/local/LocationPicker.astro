@@ -38,7 +38,7 @@ const towns = locationList.filter((loc) => townsFor(basePath).includes(loc.slug)
                     )}
                     <div class="p-5 flex flex-col flex-grow">
                         <h3 class="font-heading text-xl font-bold text-brand-earth-dark m-0 mb-1">{loc.name}</h3>
-                        <p class="text-neutral-600 text-sm flex-grow m-0">{loc.address.full}</p>
+                        <p class="text-neutral-600 text-sm leading-normal flex-grow m-0">{loc.address.full}</p>
                         <span class="mt-4 font-semibold text-brand-sky group-hover:text-brand-sky-dark">
                             {serviceName} {loc.inName} <span class="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
                         </span>

@@ -25,8 +25,8 @@ const loc = locations[town];
         <p class="eyebrow text-brand-earth m-0 mb-2">Mottagningen {loc.inName}</p>
         <p class="font-heading text-2xl font-bold text-brand-earth-dark m-0 leading-tight">{loc.address.street}</p>
         <p class="text-neutral-600 m-0 mt-1">{loc.address.zip} {loc.address.city}</p>
-        {note && <p class="text-neutral-700 m-0 mt-3 text-[0.95rem]">{note}</p>}
-        <p class="text-sm text-neutral-600 m-0 mt-3">Tid efter överenskommelse, alla dagar</p>
+        {note && <p class="text-neutral-700 m-0 mt-3 text-base">{note}</p>}
+        <p class="text-sm leading-normal text-neutral-600 m-0 mt-3">Tid efter överenskommelse, alla dagar</p>
         <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-semibold">
             <a href={directionsHref} class="text-brand-sky hover:text-brand-sky-dark">Hitta hit &darr;</a>
             <a href={loc.mapUrl} target="_blank" rel="noopener noreferrer" class="text-brand-sky hover:text-brand-sky-dark">Google Maps &rarr;</a>
