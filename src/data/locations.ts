@@ -64,7 +64,8 @@ export interface WalkingRoute {
   minutes: number;
   /** "1,4 km" */
   distance: string;
-  /** Who gets off here, e.g. "Regionbussar, t.ex. från Oxelösund". No line numbers: they change. */
+  /** Who gets off here, e.g. "Regionbussar, t.ex. från Oxelösund". City lines 1–3 may be named (unchanged since 2019);
+   * regional line numbers stay out: they change. */
   servedBy?: string;
   /** Short turn-by-turn steps, matching the drawn route. */
   steps: string[];
@@ -145,28 +146,30 @@ export const locations: Record<TownSlug, Location> = {
     // "Källbrinken" are still in OpenStreetMap but are NOT stops any more: don't name them.
     transit: [
       // The nearby stops themselves are listed in LocationInfo's "Hållplatser närmare mottagningen" fold.
-      'Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.',
+      'Vissa bussar från Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare. Reseplaneraren visar om din buss gör det.',
     ],
     landmarks: ['Ett par minuters promenad från Stora torget och Sankt Nicolai kyrka.'],
     // Times and distances as Google Maps walking directions show them (owner checked 2026-11-28); steps match the streets
     // drawn in the map images. Nearby-stop links are the owner's, tracking params swapped for ?hl=sv. The station link
-    // ends in !5i1 so Google opens the Brunnsgatan alternative, not its riverside default. servedBy from Sörmlandstrafiken
-    // sample trips 2026-11-28 (Stadshuset: city line 3; Gripsholmsparken: city line 1 + regional 525/554/759;
-    // Stockholmsvägen: city 1, 2 + regional 510/525/554/656/710/759).
+    // ends in !5i1 so Google opens the Brunnsgatan alternative, not its riverside default; the Stockholmsvägen link opens
+    // the Skjutsaregatan one the same way. !5i1 only works if the counts before it are raised too (!4m15!4m14, as Google's
+    // own URL after clicking an alternative); checked in Chromium 2026-12-20. servedBy from Sörmlandstrafiken sample trips
+    // 2026-11-28 and 2026-12-20 (Stadshuset: city line 3; Gripsholmsparken: city line 1 + some regional runs from Gnesta;
+    // Stockholmsvägen: city 1, 2 + regional 510/525/554/656/710/759). Areas per plans/seo/nykoping-access-and-areas.md.
     walkingRoutes: [
       {
         from: 'Från hållplats Stadshuset',
         minutes: 5,
         distance: '350 m',
-        servedBy: 'Stadsbuss från busstationen',
+        servedBy: 'Stadsbuss 3 från busstationen och Brandholmen',
         steps: [
-          'Gå till hörnet vid Hospitalsgatan och följ den norrut förbi Stora torget.',
+          'Gå till Behmbrogatan och följ den norrut förbi Stora torget.',
           'Sväng höger in på gågatan Västra Storgatan och gå över Stadsbron.',
           'Mottagningen ligger direkt efter bron, på höger sida: Östra Storgatan 2.',
         ],
         map: nykopingRouteStadshuset,
         mapAlt:
-          'Karta över gångvägen från hållplats Stadshuset via Hospitalsgatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
+          'Karta över gångvägen från hållplats Stadshuset via Behmbrogatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
         directionsUrl:
           'https://www.google.com/maps/dir/Stadshuset,+611+32+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7530219,17.0086347,17z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d71e97049f3:0x67ac01c06e7451ed!2m2!1d17.0097089!2d58.75209!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
       },
@@ -174,7 +177,7 @@ export const locations: Record<TownSlug, Location> = {
         from: 'Från hållplats Gripsholmsparken',
         minutes: 5,
         distance: '400 m',
-        servedBy: 'Stadsbuss från centralstationen och regionbussar, t.ex. från Gnesta',
+        servedBy: 'Stadsbuss 1 från centralstationen, Oppeby, Harg och Bryngelstorp, och vissa regionbussar från Gnesta',
         steps: [
           'Gå västerut längs Östra Storgatan, mot ån.',
           'Mottagningen ligger på vänster sida, precis före Stadsbron: Östra Storgatan 2.',
@@ -188,7 +191,7 @@ export const locations: Record<TownSlug, Location> = {
         from: 'Från hållplats Stockholmsvägen',
         minutes: 7,
         distance: '500 m',
-        servedBy: 'Stadsbussar och regionbussar, t.ex. från Gnesta och Trosa',
+        servedBy: 'Stadsbuss 1 och 2, bland annat från Arnö, Brandkärr och Oppeby, och regionbussar från Trosa och Tystberga',
         steps: [
           'Gå söderut längs Skjutsaregatan.',
           'Sväng höger in på Östra Storgatan.',
@@ -197,7 +200,7 @@ export const locations: Record<TownSlug, Location> = {
         map: nykopingRouteStockholmsvagen,
         mapAlt: 'Karta över gångvägen från hållplats Stockholmsvägen via Skjutsaregatan och Östra Storgatan till Medidraken på Östra Storgatan 2',
         directionsUrl:
-          'https://www.google.com/maps/dir/Stockholmsv%C3%A4gen,+611+33+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7554074,17.0113586,17z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d76d75be0dd:0x6af1e4dad8cd6014!2m2!1d17.0153!2d58.756886!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2?hl=sv',
+          'https://www.google.com/maps/dir/Stockholmsv%C3%A4gen,+611+33+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7554074,17.0113586,17z/data=!3m1!4b1!4m15!4m14!1m5!1m1!1s0x465f2d76d75be0dd:0x6af1e4dad8cd6014!2m2!1d17.0153!2d58.756886!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2!5i1?hl=sv',
       },
       {
         from: 'Från Nyköpings busstation',
@@ -233,7 +236,7 @@ export const locations: Record<TownSlug, Location> = {
         mapAlt:
           'Karta över gångvägen från Nyköpings centralstation via Södra Bangårdsgatan, Brunnsgatan och Västra Storgatan över Stadsbron till Medidraken på Östra Storgatan 2',
         directionsUrl:
-          'https://www.google.com/maps/dir/Nyk%C3%B6ping+Centralstation,+611+30+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7545019,16.9988921,16z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x465f2d0dabd0480f:0x205d60b51cafe83f!2m2!1d16.9953599!2d58.75597!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2!5i1?hl=sv',
+          'https://www.google.com/maps/dir/Nyk%C3%B6ping+Centralstation,+611+30+Nyk%C3%B6ping/Medidraken+H%C3%A4lsans+Mottagning,+%C3%96stra+Storgatan+2,+611+34+Nyk%C3%B6ping/@58.7545019,16.9988921,16z/data=!3m1!4b1!4m15!4m14!1m5!1m1!1s0x465f2d0dabd0480f:0x205d60b51cafe83f!2m2!1d16.9953599!2d58.75597!1m5!1m1!1s0x465f2d6dfff389ed:0xc91c9c843caa656a!2m2!1d17.0129832!2d58.7539233!3e2!5i1?hl=sv',
       },
     ],
     offers: allServices,
@@ -249,12 +252,17 @@ export const locations: Record<TownSlug, Location> = {
     mapUrl: a.gnesta.mapUrl,
     embedUrl: a.gnesta.embedUrl,
     // Source: research 2026-11-27 (OSRM walking route, sormlandstrafiken.se); parking, door, stuga and trains from owner.
+    // 2026-12-20: Google Maps walk station → clinic 850 m, 13 min; SL planner: Stockholm City → line 40, change at
+    // Södertälje hamn → line 48; Frejaskolan stop 350 m, 4 min (lines 525, 543, 589).
     // Copy describes only the behandlingsstuga.
     findUs:
       'Knacka på huvudentrén när du kommer. Behandlingarna ges oftast i vår egen behandlingsstuga på tomten, i en lugn och avskild miljö.',
     courseNote: 'När vädret är fint tränar vi gärna utomhus.',
     parking: ['Du parkerar direkt utanför mottagningen.'],
-    transit: ['Från Gnesta station (Mälartåg, eller pendeltåg från Stockholm med byte i Södertälje hamn) är det cirka 1 km, ungefär 15 minuters promenad.'],
+    transit: [
+      'Från Gnesta station (Mälartåg, eller pendeltåg från Stockholm med byte i Södertälje hamn) är det knappt 1 km, cirka 13 minuters promenad.',
+      'Närmaste busshållplats är Frejaskolan, cirka 4 minuters promenad.',
+    ],
     landmarks: ['Ett par hundra meter söder om Frejahallen och Frejaskolan.'],
     offers: allServices,
   },
