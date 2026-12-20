@@ -149,11 +149,18 @@ async function launch() {
   const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
   const ws = new WebSocket(webSocketDebuggerUrl);
   await new Promise((r, j) => ((ws.onopen = r), (ws.onerror = j)));
+  // Chrome writes its profile (cache, crash reports) as it quits: wait until it has exited before the
+  // folder is removed, else it writes after the rm and leaves review-chrome-* behind.
+  const exited = new Promise((r) => (proc.exitCode !== null || proc.signalCode !== null ? r() : proc.once('exit', r)));
+  const within = (ms) => Promise.race([exited.then(() => true), sleep(ms).then(() => false)]);
   const close = async () => {
+    try { ws.send(JSON.stringify({ id: 999999, method: 'Browser.close' })); } catch {}
+    if (!(await within(5000))) {
+      proc.kill('SIGTERM');
+      if (!(await within(3000))) { kill(); await within(2000); }
+    }
     try { ws.close(); } catch {}
-    proc.kill('SIGTERM');
-    await sleep(300);
-    await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+    await fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
   };
   return { cdp: new CDP(ws), close };
 }
@@ -412,7 +419,9 @@ async function staleFiles(card, group, head) {
 const specHash = (card, bases) => createHash('sha256')
   .update(JSON.stringify([card.shots ?? [], card.anims ?? [], card.evidence ?? [], card.changes ?? [], card.text ?? [], bases, TEXT_VERSION]))
   .digest('hex').slice(0, 16);
-const TEXT_VERSION = 5; // bump when the text diff changes, so every card is taken again
+const FRAME_MS = 280; // a recording frame, about half the speed it was taken at
+const HOLD_MS = 1200; // a step's key frame (e.g. before a tap)
+const TEXT_VERSION = 6; // bump when the text diff changes, so every card is taken again
 
 // ---------- capture one batch ----------
 const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
@@ -598,23 +607,26 @@ try {
       try {
         page = await openPage(cdp, bases.after + anim.path, vp);
         let n = 0;
-        const frame = async () => {
+        const durations = []; // how long each frame shows
+        const frame = async (ms) => {
           const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
           await fs.writeFile(path.join(framesDir, `f${String(n++).padStart(3, '0')}.png`), Buffer.from(data, 'base64'));
+          durations.push(ms);
         };
+        // Played at about half speed, with a pause on each step's key frame (Simon, 20 Dec: too fast to follow).
         for (const st of anim.steps) {
           await runStep(page, st);
-          if (st.frame) await frame();
+          if (st.frame) await frame(anim.hold ?? HOLD_MS);
           for (let f = 0; f < (st.frames ?? 0); f++) {
-            await frame();
+            await frame(anim.ms ?? FRAME_MS);
             await sleep(st.every ?? 120);
           }
         }
         execFileSync('python3', [
           path.join(HERE, 'frames-to-webp.py'), path.join(outDir, file), framesDir,
-          String(anim.width ?? (vp === 'mobile' ? 360 : 960)), String(anim.ms ?? 140),
+          String(anim.width ?? (vp === 'mobile' ? 360 : 960)), String(anim.ms ?? FRAME_MS), JSON.stringify(durations),
         ]);
-        out.anims.push({ label: anim.label, viewport: vp, file, path: anim.path, url: bases.after + anim.path, note: anim.note });
+        out.anims.push({ label: anim.label, viewport: vp, file, path: anim.path, url: bases.after + anim.path, note: anim.note, slow: true });
       } catch (e) {
         failures.push(`${card.id} anim ${k}: ${e.message}`);
         console.warn('  !', e.message);

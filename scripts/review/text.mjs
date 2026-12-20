@@ -81,15 +81,21 @@ function similarity(a, b) {
 }
 export const SIMILAR = 0.5;
 
-// The page's whole text, hidden parts included (scripts and the like left out), whitespace evened out.
-export const pageTextJs = `(()=>{const c=document.body.cloneNode(true);
-  c.querySelectorAll('script,style,noscript,template').forEach((e)=>e.remove());
-  return c.textContent.replace(/\\s+/g,' ');})()`;
+// The text of every block on the page, hidden ones included (scripts and the like left out), whitespace
+// evened out: blocks as in textJs, so whole blocks can be compared.
+export const pageTextJs = `(()=>{
+  const cs=new Map(), style=(e)=>{let s=cs.get(e);if(!s){s=getComputedStyle(e);cs.set(e,s);}return s;};
+  const blockOf=(e)=>{while(e&&e!==document.body&&/^(inline|contents)$/.test(style(e).display))e=e.parentElement;return e||document.body;};
+  const m=new Map(), w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:(n)=>n.data.trim()?1:2});
+  for(let n;(n=w.nextNode());){const p=n.parentElement;if(!p||p.closest('script,style,noscript,template,title'))continue;
+    const b=blockOf(p);m.set(b,(m.get(b)??'')+n.data);}
+  return [...m.values()].map((t)=>t.replace(/\\s+/g,' ').trim()).filter(Boolean);})()`;
 
 // Items: {op, before?, after?, btn, rb: [rects on before], ra: [rects on after]}, the same text grouped.
-// pages: {before, after}, each side's pageTextJs. Text in a closed fold-out whose exact wording is
-// also on the other side, only hidden there in another way (an accordion closed by script), is
-// unchanged wording behind a click on both sides, so it is not listed as added or removed.
+// pages: {before, after}, each side's pageTextJs. A block in a closed fold-out that is, whole and word
+// for word, a block on the other side too, only hidden there in another way, is unchanged wording
+// behind a click on both sides, so it is not listed as added or removed. Part of a longer block
+// ("Ja" against "Ja, vi har …") doesn't count: that is a change.
 export function diffText(before, after, pages = {}) {
   const left = new Map(); // text -> before blocks not yet matched
   for (const b of before) (left.get(b.t) ?? left.set(b.t, []).get(b.t)).push(b);
@@ -119,7 +125,9 @@ export function diffText(before, after, pages = {}) {
     usedA.add(btnA[i]); usedB.add(btnB[i]);
     raw.push({ op: 'changed', before: btnB[i].t, after: btnA[i].t, btn: true, a: btnA[i], b: btnB[i] });
   }
-  const hiddenOn = (side, x) => x.fold && pages[side] != null && norm(pages[side]).includes(norm(x.t));
+  const sets = {};
+  const hiddenOn = (side, x) => x.fold && Array.isArray(pages[side])
+    && (sets[side] ??= new Set(pages[side].map(norm))).has(norm(x.t));
   for (const a of ua) if (!usedA.has(a) && a.inClip && !hiddenOn('before', a)) raw.push({ op: 'added', after: a.t, btn: a.btn, a });
   for (const b of ub) if (!usedB.has(b) && b.inClip && !hiddenOn('after', b)) raw.push({ op: 'removed', before: b.t, btn: b.btn, b });
   return group(raw.filter((x) => (x.a?.inClip || x.b?.inClip)));

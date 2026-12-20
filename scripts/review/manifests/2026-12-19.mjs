@@ -7,6 +7,7 @@ const LIVE = 'https://www.medidraken.com';
 // PR #3 as of e3bcec0, before the hub hero changed to the acupuncture figure (Cloudflare version preview, pinned).
 const AKU_E3BCEC0 = 'https://45b69634-medidraken.simonsaysautomate.workers.dev';
 const SINCE = 'Changed since your first review (commit e3bcec0: checked against Google Maps and Sörmlandstrafiken).';
+const AFTER_COMMENT = 'Changed after your comment on this card (commit 5f07d5d): "i eller runt" instead of "med omnejd", symptoms grouped as on the rest of the site.';
 const GEN = '/behandling/akupunktur/';
 const NYK = '/nykoping/behandling/akupunktur/';
 
@@ -292,6 +293,12 @@ export default {
       shots: [
         { label: 'the new Nyköping akupunktur page, top part (phone)', path: NYK, beforePath: null, viewport: 'mobile', y: 0, height: 2600 },
         { label: 'the new Nyköping akupunktur page, top part (desktop)', path: NYK, beforePath: null, viewport: 'desktop', y: 0, height: 2000 },
+      ],
+      // The town intros as of 5f07d5d, after Simon's comment here; Gnesta and Oxelösund aren't in the pictures.
+      text: [
+        { before: 'De flesta av våra klienter kommer från Nyköping med omnejd, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil. Här behandlar Linnéa Mao bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur. Vid behov kompletteras behandlingen med öronakupunktur eller värmande moxa.', after: 'De flesta av våra klienter bor i eller runt Nyköping, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil. Här behandlar Linnéa Mao bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur. Vid behov kompletteras behandlingen med öronakupunktur eller värmande moxa.', note: AFTER_COMMENT },
+        { before: 'Här tar vi emot dig som bor i Gnesta med omnejd och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje. Linnéa Mao behandlar bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.', after: 'Här tar vi emot dig som bor i eller runt Gnesta och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje. Linnéa Mao behandlar bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.', note: `Gnesta page, not in the pictures. ${AFTER_COMMENT}` },
+        { before: 'Mottagningen i Oxelösund är till för dig som bor i Oxelösund med omnejd. Linnéa Mao behandlar bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.', after: 'Mottagningen i Oxelösund är till för dig som bor i eller runt Oxelösund. Linnéa Mao behandlar bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.', note: `Oxelösund page, not in the pictures. ${AFTER_COMMENT}` },
       ],
     },
     {
