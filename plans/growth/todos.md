@@ -22,4 +22,4 @@ Claude does everything it can itself; these are only what needs a person. Ticked
 - [ ] Lead counting: form sends and phone clicks per page and town, no personal data
 - [ ] Rank tracker (DataForSEO), weekly, from Nyköping, Gnesta and Oxelösund
 - [ ] Business Profile: audit, then the routine and dashboard once the API is approved
-- [ ] Next review-page upgrade: screen recordings play too fast to follow (Simon, 20 Dec, on the sticky-bar card; the preview link was clearer). Slow them down, or show a few numbered stills with a link to the preview.
+- [x] Review-page upgrade (PR #11, 20 Dec): screen recordings played too fast to follow (Simon, 20 Dec, on the sticky-bar card; the preview link was clearer). Now about half speed, with a "try it on the preview" button by each.
