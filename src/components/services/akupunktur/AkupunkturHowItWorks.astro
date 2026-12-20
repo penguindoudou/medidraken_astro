@@ -1,6 +1,7 @@
 ---
 // How akupunktur works: three steps plus complementary methods. Shown in full on the general page;
-// town pages load it on demand from /fragment/akupunktur-hur-fungerar/ (`embedded`: no section wrapper).
+// town pages load it on demand from /fragment/akupunktur-hur-fungerar/ (`embedded`: a compact version without
+// the section wrapper, sized to fit the screen when the fold opens, with a link to the full page).
 import Icon from '../../Icon.astro';
 import SectionHeader from '../../ui/SectionHeader.astro';
 
@@ -9,27 +10,28 @@ interface Props {
 }
 
 const { embedded = false } = Astro.props;
-const Wrapper = embedded ? 'div' : 'section';
-// Embedded, the fold-out's title is the level-3 heading, so the steps sit one level below it.
-const StepHeading = embedded ? 'h4' : 'h3';
-const MethodHeading = embedded ? 'h5' : 'h4';
+// Embedded, the fold-out's title is the level-3 heading, so the steps are h4 and the methods h5.
+const lead = 'Akupunktur är ett sätt att kommunicera med kroppens egna energisystem för självläkning och förstärkning.';
 
 const steps = [
     {
         icon: 'yin_yang_broken',
         iconClass: 'h-11 w-11 text-brand-earth',
+        iconSmall: 'h-7 w-7 text-brand-earth',
         title: 'Obalans uppstår',
         text: 'När energiflödet blockeras av stress, skada eller osund livsstil uppstår smärta och ohälsa.',
     },
     {
         icon: 'lightening',
         iconClass: 'h-10 w-10 text-brand-accent-dark',
+        iconSmall: 'h-6 w-6 text-brand-accent-dark',
         title: 'Aktivera signalen',
         text: 'Genom specifika punkter kopplade till dina symtom eller hälsomål instrueras ditt energisystem att förstärkas och lösa upp blockeringar.',
     },
     {
         icon: 'Yin_yang',
         iconClass: 'h-9 w-9 text-brand-sky',
+        iconSmall: 'h-6 w-6 text-brand-sky',
         title: 'Återställ balans',
         text: 'Kroppens naturliga läkningsförmåga tar vid. Blodcirkulationen ökar, stressen sjunker och balansen återställs.',
     },
@@ -47,14 +49,60 @@ const methods = [
     },
 ];
 ---
-<Wrapper id={embedded ? undefined : 'hur-fungerar'} class:list={[!embedded && 'section-standard bg-brand-earth-lightest scroll-mt-20']}>
-<div class:list={[embedded ? 'card-v2 p-5 sm:p-8 md:p-10 bg-brand-earth-lightest' : 'container-base max-w-5xl']}>
-    {embedded ? (
-        <p class="text-lg text-neutral-700 m-0 mb-8 max-w-2xl">Akupunktur är ett sätt att kommunicera med kroppens egna energisystem för självläkning och förstärkning.</p>
-    ) : (
-        <SectionHeader eyebrow="Så går det till" title="Hur fungerar akupunktur?"
-            lead="Akupunktur är ett sätt att kommunicera med kroppens egna energisystem för självläkning och förstärkning." />
-    )}
+{embedded ? (
+    <div class="card-v2 bg-brand-earth-lightest p-4 sm:p-6 md:p-7">
+        <p class="text-base md:text-lg leading-normal text-neutral-700 m-0 mb-4 md:mb-5 max-w-2xl">{lead}</p>
+        <ol class="list-none m-0 p-0 grid grid-cols-1 md:grid-cols-3 gap-2.5 md:gap-4">
+            {steps.map((step, i) => (
+                <li class="flex md:flex-col items-start gap-3.5 md:gap-3 rounded-2xl bg-white p-4 md:p-5 ring-1 ring-brand-earth/10">
+                    <span class="h-11 w-11 shrink-0 rounded-full bg-brand-earth-lightest flex items-center justify-center" aria-hidden="true">
+                        <Icon name={step.icon} stroke-width={step.icon === 'lightening' ? '1.5' : undefined} class={step.iconSmall} />
+                    </span>
+                    <div class="min-w-0">
+                        <h4 class="font-heading text-lg font-bold text-brand-earth-dark leading-snug m-0">
+                            <span class="sr-only">Steg {i + 1}: </span><span class="text-brand-accent-dark mr-1" aria-hidden="true">{i + 1}.</span>{step.title}
+                        </h4>
+                        <p class="text-base leading-normal text-neutral-700 m-0 mt-1">{step.text}</p>
+                    </div>
+                </li>
+            ))}
+        </ol>
+
+        <details class="group mt-3 md:mt-4 rounded-2xl border border-brand-earth/10 bg-white/70 open:bg-white transition-colors">
+            <summary class="flex items-center gap-3 p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
+                <span class="h-8 w-8 shrink-0 rounded-full border border-brand-earth/20 text-brand-earth flex items-center justify-center transition-transform duration-300 ease-calm group-open:rotate-45" aria-hidden="true">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 4a.75.75 0 0 1 .75.75v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 10 4Z" /></svg>
+                </span>
+                <span class="flex-1 min-w-0">
+                    <span class="block font-heading text-base md:text-lg font-semibold text-brand-earth-dark leading-snug">Kompletterande TCM-metoder vid behov</span>
+                    <span class="block text-sm leading-normal text-neutral-600 mt-0.5">Öronakupunktur och värmande moxa.</span>
+                </span>
+            </summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 px-4 pb-4">
+                {methods.map((m) => (
+                    <div class="rounded-2xl bg-brand-accent/10 p-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="h-11 w-11 shrink-0 rounded-full bg-white flex items-center justify-center" aria-hidden="true">
+                                <Icon name={m.icon} class="h-8 w-8 text-brand-accent-dark" />
+                            </span>
+                            <h5 class="font-heading text-base font-semibold text-neutral-900 leading-snug m-0">{m.title}</h5>
+                        </div>
+                        <p class="text-neutral-700 text-base leading-normal m-0">{m.text}</p>
+                    </div>
+                ))}
+            </div>
+        </details>
+
+        <p class="m-0 mt-4">
+            <a href="/behandling/akupunktur/" data-no-localize class="inline-flex items-center gap-1.5 text-base font-semibold text-brand-sky hover:text-brand-sky-dark">
+                Läs mer om akupunktur <span aria-hidden="true">&rarr;</span>
+            </a>
+        </p>
+    </div>
+) : (
+<section id="hur-fungerar" class="section-standard bg-brand-earth-lightest scroll-mt-20">
+<div class="container-base max-w-5xl">
+    <SectionHeader eyebrow="Så går det till" title="Hur fungerar akupunktur?" lead={lead} />
     <ol class="list-none m-0 p-0 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
         {steps.map((step, i) => (
             <li class="relative card-v2 p-6 md:p-7">
@@ -64,7 +112,7 @@ const methods = [
                     </span>
                     <span class="font-heading text-4xl font-bold text-brand-earth/15 leading-none" aria-hidden="true">0{i + 1}</span>
                 </div>
-                <StepHeading class="font-heading text-xl font-bold text-brand-earth-dark m-0 mb-2"><span class="sr-only">Steg {i + 1}: </span>{step.title}</StepHeading>
+                <h3 class="font-heading text-xl font-bold text-brand-earth-dark m-0 mb-2"><span class="sr-only">Steg {i + 1}: </span>{step.title}</h3>
                 <p class="text-neutral-700 text-base m-0">{step.text}</p>
             </li>
         ))}
@@ -87,7 +135,7 @@ const methods = [
                         <span class="h-14 w-14 shrink-0 rounded-full bg-white flex items-center justify-center">
                             <Icon name={m.icon} class="h-10 w-10 text-brand-accent-dark" />
                         </span>
-                        <MethodHeading class="font-heading text-base md:text-lg font-semibold text-neutral-900 m-0">{m.title}</MethodHeading>
+                        <h4 class="font-heading text-base md:text-lg font-semibold text-neutral-900 m-0">{m.title}</h4>
                     </div>
                     <p class="text-neutral-700 text-base leading-relaxed m-0">{m.text}</p>
                 </div>
@@ -95,4 +143,5 @@ const methods = [
         </div>
     </details>
 </div>
-</Wrapper>
+</section>
+)}

@@ -30,6 +30,8 @@ const local = defineCollection({
     trustPoint: z.string().optional(),
     /** One line under the address on the hero's clinic card. */
     clinicNote: z.string().optional(),
+    /** Practical facts beside the intro (AkupunkturTownIntro): an icon from src/icons and one short line. */
+    facts: z.array(z.object({ icon: z.enum(['pin', 'walk', 'car', 'bus', 'calendar']), text: z.string() })).default([]),
     faq: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
   }),
 });

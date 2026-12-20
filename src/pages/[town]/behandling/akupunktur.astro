@@ -9,6 +9,7 @@ import SectionHeader from '../../../components/ui/SectionHeader.astro';
 import StickyBooking from '../../../components/ui/StickyBooking.astro';
 import AkupunkturConditions from '../../../components/services/akupunktur/AkupunkturConditions.astro';
 import AkupunkturPractitioner from '../../../components/services/akupunktur/AkupunkturPractitioner.astro';
+import AkupunkturTownIntro from '../../../components/services/akupunktur/AkupunkturTownIntro.astro';
 import AkupunkturCTA from '../../../components/services/akupunktur/AkupunkturCTA.astro';
 import Breadcrumbs from '../../../components/local/Breadcrumbs.astro';
 import LocationSwitcher from '../../../components/local/LocationSwitcher.astro';
@@ -57,9 +58,9 @@ const serviceSchema = townServiceSchema({
 
     <AkupunkturPractitioner>
         <SectionHeader align="left" eyebrow={`Akupunktur ${loc.inName}`} title={page.introHeading} flush>
-            <div class="mt-5 space-y-4 text-lg text-neutral-700 [&_p]:text-lg">
+            <AkupunkturTownIntro facts={page.facts}>
                 <Content />
-            </div>
+            </AkupunkturTownIntro>
         </SectionHeader>
     </AkupunkturPractitioner>
 

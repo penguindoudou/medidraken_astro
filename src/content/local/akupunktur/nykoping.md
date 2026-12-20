@@ -7,6 +7,15 @@ heroText: "Vår mottagning i Nyköping ligger på Östra Storgatan 2, ett par mi
 introHeading: "Akupunktur mitt i Nyköping"
 trustPoint: "Mitt i centrum, nära Stora torget"
 clinicNote: "Glasdörren mellan Rockbaren och Brovakten, vid Stadsbron."
+facts:
+  - icon: pin
+    text: "Östra Storgatan vid Stadsbron, ett par minuter från Stora torget och Sankt Nicolai kyrka"
+  - icon: walk
+    text: "Cirka 19 minuters promenad från centralstationen och 13 från busstationen"
+  - icon: car
+    text: "Kommer du med bil är vårt tips att parkera vid Culturum"
+  - icon: calendar
+    text: "Efter tidsbokning alla dagar i veckan, utan fasta mottagningsdagar"
 faq:
   - question: "Var ligger er mottagning i Nyköping?"
     answer: "Vi finns på Östra Storgatan 2, 611 34 Nyköping. Entrén är glasdörren med skylten \"Medidraken Hälsans Mottagning\", mellan Rockbaren och Brovakten, ett par minuters promenad från Stora torget och Sankt Nicolai kyrka."
@@ -20,8 +29,4 @@ faq:
     answer: "Från Nyköpings centralstation är det cirka 19 minuters promenad och från busstationen cirka 13 minuter. Det finns också busshållplatser närmare mottagningen. Vägbeskrivningar finns under Hitta hit på den här sidan."
 ---
 
-De flesta av våra klienter bor i eller runt Nyköping, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil. Här behandlar Linnéa Mao bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur. Vid behov kompletteras behandlingen med öronakupunktur eller värmande moxa.
-
-Mottagningen ligger på Östra Storgatan, direkt vid Stadsbron där gågatan Västra Storgatan fortsätter över ån. Till Stora torget och Sankt Nicolai kyrka är det bara ett par minuters promenad. Från centralstationen går du hit på cirka 19 minuter och från busstationen på cirka 13. Kommer du med bil är vårt tips att parkera vid Culturum.
-
-Alla besök sker efter tidsbokning. Vi har inga fasta mottagningsdagar, utan bokar tid efter vad som passar dig, alla dagar i veckan.
+De flesta av våra klienter bor i eller runt Nyköping, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil.

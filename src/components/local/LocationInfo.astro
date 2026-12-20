@@ -2,6 +2,7 @@
 // Address, map and photo first; then one card per travel mode; then the checked walking routes as fold-outs
 // and the other nearby stops together in one compact fold, so directions stay short unless opened.
 import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
 import { imageQuality } from '../../data/image-quality.ts';
 import SectionHeader from '../ui/SectionHeader.astro';
 import { phoneLocal } from '../ui/phone.ts';
@@ -76,9 +77,9 @@ const modes = [
                             <div class="flex items-center gap-3 mb-3">
                                 <span class="h-11 w-11 shrink-0 rounded-full bg-white flex items-center justify-center text-brand-earth" aria-hidden="true">
                                     {m.key === 'car' ? (
-                                        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+                                        <Icon name="car" class="h-6 w-6" />
                                     ) : (
-                                        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></svg>
+                                        <Icon name="bus" class="h-6 w-6" />
                                     )}
                                 </span>
                                 <h4 class="font-heading text-xl font-bold text-brand-earth-dark m-0">{m.title}</h4>
@@ -104,7 +105,7 @@ const modes = [
                                 <details name={`gangvagar-${town}`} class="group card-v2 open:shadow-lift transition-shadow">
                                     <summary class="flex items-center gap-4 md:gap-5 p-4 md:p-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
                                         <span class="hidden sm:flex h-11 w-11 shrink-0 rounded-full bg-brand-earth-lightest items-center justify-center text-brand-sky" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>
+                                            <Icon name="walk" class="h-6 w-6" />
                                         </span>
                                         <span class="flex-1 min-w-0">
                                             <span class="block font-heading text-lg md:text-xl font-bold text-brand-earth-dark leading-snug">{r.from}</span>

@@ -7,6 +7,13 @@ heroText: "I Oxelösund tar vi emot på Föreningsgatan 30. Här får du akupunk
 introHeading: "Akupunktur nära centrum i Oxelösund"
 trustPoint: "Gratis kundparkering precis utanför"
 clinicNote: "Busshållplatsen Trädgårdsgatan ligger cirka 100 meter bort."
+facts:
+  - icon: pin
+    text: "En kort promenad nordost om centrum, nära brandstationen"
+  - icon: car
+    text: "Egen stor parkering precis utanför, gratis under besöket"
+  - icon: calendar
+    text: "Efter tidsbokning alla dagar i veckan"
 faq:
   - question: "Var ligger er mottagning i Oxelösund?"
     answer: "Vi finns på Föreningsgatan 30, 613 31 Oxelösund, en kort promenad nordost om centrum, nära brandstationen."
@@ -20,8 +27,4 @@ faq:
     answer: "Ja, alla våra behandlingar är godkända för friskvårdsbidrag."
 ---
 
-Mottagningen i Oxelösund är till för dig som bor i eller runt Oxelösund. Linnéa Mao behandlar bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.
-
-Mottagningen ligger en kort promenad nordost om centrum, nära brandstationen. Vi har en egen stor parkering precis utanför där du parkerar gratis under besöket.
-
-Alla besök sker efter tidsbokning, alla dagar i veckan.
+Mottagningen i Oxelösund är till för dig som bor i eller runt Oxelösund.

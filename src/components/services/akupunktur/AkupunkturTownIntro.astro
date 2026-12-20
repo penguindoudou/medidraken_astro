@@ -1,0 +1,51 @@
+---
+// Town page intro, beside Linnéa's card: a short lead (the page's markdown body, the default slot), what she
+// treats as linked symptom chips, and the practical facts in a small panel, so it scans instead of reading
+// as a wall of text. Symptom links and icons match AkupunkturConditions.
+import Icon from '../../Icon.astro';
+
+interface Props {
+    /** From the page's frontmatter: one short line each, e.g. parking or the walk from the station. */
+    facts: { icon: string; text: string }[];
+}
+
+const { facts } = Astro.props;
+
+const symptoms = [
+    { label: 'Ryggont', href: '/symtom/rygg-landrygg/', icon: 'ryggont' },
+    { label: 'Värk i nacke och axlar', href: '/symtom/nacke-axlar-skuldror/', icon: 'nackont' },
+    { label: 'Huvudvärk', href: '/symtom/huvudvark/', icon: 'huvudvark' },
+    { label: 'Stress', href: '/na-dina-halsomal/minska-stress-hitta-inre-lugn/', icon: 'stress3' },
+    { label: 'Sömnproblem', href: '/symtom/somnproblem/', icon: 'broken_moon_with_stars' },
+];
+---
+<div class="mt-5 space-y-4 text-lg text-neutral-700 [&_p]:text-lg">
+    <slot />
+</div>
+
+<p class="text-base font-semibold text-brand-earth-dark m-0 mt-6">Linnéa Mao behandlar bland annat:</p>
+<ul class="list-none m-0 mt-3 p-0 flex flex-wrap gap-2.5">
+    {symptoms.map((s) => (
+        <li>
+            <a href={s.href}
+                class="inline-flex items-center gap-2 rounded-full border border-brand-earth/15 bg-white px-3.5 py-2 text-base leading-normal font-medium text-brand-earth-dark no-underline shadow-sm transition-colors duration-200 hover:border-brand-sky/40 hover:text-brand-sky focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40">
+                <Icon name={s.icon} class="h-5 w-5 shrink-0 text-brand-accent-dark" />
+                {s.label}
+            </a>
+        </li>
+    ))}
+</ul>
+<p class="text-base leading-normal text-neutral-600 m-0 mt-3">Vid behov kompletteras akupunkturen med öronakupunktur eller värmande moxa.</p>
+
+{facts.length > 0 && (
+    <ul class="list-none m-0 mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 rounded-card bg-brand-earth-lightest p-5 md:p-6">
+        {facts.map((f) => (
+            <li class="flex items-start gap-3 text-base leading-normal text-neutral-700">
+                <span class="h-9 w-9 shrink-0 rounded-full bg-white text-brand-earth flex items-center justify-center" aria-hidden="true">
+                    <Icon name={f.icon} class="h-5 w-5" />
+                </span>
+                <span class="pt-1.5">{f.text}</span>
+            </li>
+        ))}
+    </ul>
+)}
