@@ -133,4 +133,6 @@ import logoImage from '../assets/images/medidraken-logo_white_background.png';
     </div>
 </header>
 
-<script is:inline src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<!-- defer: the script sat in the body without it, so the browser stopped parsing (and showing) everything below the header
+     until Alpine had downloaded from the CDN. Pinned to an exact version so the CDN can cache it long-term. -->
+<script is:inline defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js"></script>
