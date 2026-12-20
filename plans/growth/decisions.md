@@ -4,10 +4,11 @@ Goal and way of working: `CLAUDE.md`.
 
 ## Waiting for Simon (most important first)
 
-1. **Nyköping "how to get here"**: which bus stops to name, and whether to name residential areas. Research is checking the stops against Google Maps and Sörmlandstrafiken first (`plans/seo/nykoping-access-and-areas.md` when done).
+Nothing right now. Open items reach Simon on the review page.
 
 ## Decided (with how to undo)
 
+- **Nyköping "how to get here"** (2026-12-20, from `plans/seo/nykoping-access-and-areas.md`): the stops PR #3 names are right; it gets four fixes (Behmbrogatan, "vissa bussar" from Gnesta/Trosa, the Stockholmsvägen Maps link, Gnesta's Frejaskolan stop). Residential areas: no separate list (keyword-stuffing risk, no search demand). Instead about six areas go into the existing "Hållplatser närmare mottagningen" fold, each tied to its stop and city line. City lines 1–3 are named (same lines since 2019); regional line numbers stay out. Simon sees it on the review page with PR #3. Undo: edit the three stop texts.
 - **Town structure kept** (2026-12-19): general page + `/<town>/…` pages + town hubs, as in `plans/seo/local-seo-plan.md`. Built vertically: akupunktur fully, then massage, then oljemassage, then symptom pages.
 - **Symptom × town pages** only where Search Console shows town demand for that symptom, and only with real local content. Symptom pages first get the Nyköping-first treatment (local-seo-plan T2). Why: about 66 near-identical pages risk Google's doorway-page policy, and demand is tiny today.
 - **"Hur fungerar akupunktur?" fold-out stays on town pages**, but its text loads when opened instead of being in the page's HTML. The visitor gets the same experience, and Google doesn't see four copies of the same long section. Undo: render it inline again.
