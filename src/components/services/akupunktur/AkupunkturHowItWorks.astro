@@ -17,21 +17,21 @@ const steps = [
     {
         icon: 'yin_yang_broken',
         iconClass: 'h-11 w-11 text-brand-earth',
-        iconSmall: 'h-7 w-7 text-brand-earth',
+        iconSmall: 'h-6 w-6 text-brand-earth',
         title: 'Obalans uppstår',
         text: 'När energiflödet blockeras av stress, skada eller osund livsstil uppstår smärta och ohälsa.',
     },
     {
         icon: 'lightening',
         iconClass: 'h-10 w-10 text-brand-accent-dark',
-        iconSmall: 'h-6 w-6 text-brand-accent-dark',
+        iconSmall: 'h-5 w-5 text-brand-accent-dark',
         title: 'Aktivera signalen',
         text: 'Genom specifika punkter kopplade till dina symtom eller hälsomål instrueras ditt energisystem att förstärkas och lösa upp blockeringar.',
     },
     {
         icon: 'Yin_yang',
         iconClass: 'h-9 w-9 text-brand-sky',
-        iconSmall: 'h-6 w-6 text-brand-sky',
+        iconSmall: 'h-5 w-5 text-brand-sky',
         title: 'Återställ balans',
         text: 'Kroppens naturliga läkningsförmåga tar vid. Blodcirkulationen ökar, stressen sjunker och balansen återställs.',
     },
@@ -50,20 +50,20 @@ const methods = [
 ];
 ---
 {embedded ? (
-    <div class="card-v2 bg-brand-earth-lightest p-4 sm:p-6 md:p-7">
-        <p class="text-base md:text-lg leading-normal text-neutral-700 m-0 mb-4 md:mb-5 max-w-2xl">{lead}</p>
+    <div class="card-v2 bg-brand-earth-lightest p-3.5 sm:p-6 md:p-7">
+        <p class="text-base md:text-lg leading-normal text-neutral-700 m-0 mb-3.5 md:mb-5 px-1 sm:px-0 max-w-2xl">{lead}</p>
         <ol class="list-none m-0 p-0 grid grid-cols-1 md:grid-cols-3 gap-2.5 md:gap-4">
             {steps.map((step, i) => (
-                <li class="flex md:flex-col items-start gap-3.5 md:gap-3 rounded-2xl bg-white p-4 md:p-5 ring-1 ring-brand-earth/10">
-                    <span class="h-11 w-11 shrink-0 rounded-full bg-brand-earth-lightest flex items-center justify-center" aria-hidden="true">
-                        <Icon name={step.icon} stroke-width={step.icon === 'lightening' ? '1.5' : undefined} class={step.iconSmall} />
-                    </span>
-                    <div class="min-w-0">
+                <li class="rounded-2xl bg-white p-4 md:p-5 ring-1 ring-brand-earth/10">
+                    <div class="flex items-center gap-3">
+                        <span class="h-10 w-10 shrink-0 rounded-full bg-brand-earth-lightest flex items-center justify-center" aria-hidden="true">
+                            <Icon name={step.icon} stroke-width={step.icon === 'lightening' ? '1.5' : undefined} class={step.iconSmall} />
+                        </span>
                         <h4 class="font-heading text-lg font-bold text-brand-earth-dark leading-snug m-0">
                             <span class="sr-only">Steg {i + 1}: </span><span class="text-brand-accent-dark mr-1" aria-hidden="true">{i + 1}.</span>{step.title}
                         </h4>
-                        <p class="text-base leading-normal text-neutral-700 m-0 mt-1">{step.text}</p>
                     </div>
+                    <p class="text-base leading-normal text-neutral-700 m-0 mt-2">{step.text}</p>
                 </li>
             ))}
         </ol>
