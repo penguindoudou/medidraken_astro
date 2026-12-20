@@ -6,9 +6,10 @@
 // - diffText(before, after): blocks matched across the WHOLE page, so text that only moved is not
 //   reported; then reported only where it touches the shot. Unmatched blocks pair up when their
 //   words are similar ("changed"), else they are "added" or "removed". Buttons pair by order.
-// - newText(after, corpus): for a new page with no before, each block's sentences are checked against
-//   the live site's text: sentences found nowhere on it are "new", the rest "reused".
-// - prodCorpus(base, file): the live site's text, from its sitemap, cached for a day.
+// - newText(after, live): for a new page with no before, each block's sentences are checked against
+//   the live site's sentences: a sentence that isn't exactly one of them (case and punctuation too)
+//   is "new", the rest "reused".
+// - liveSentences(base, file, readPage): the visible text of every live page in the sitemap, cached a day.
 // - drawJs(marks): numbered outlines on the page (green: new or changed text, red: removed, pink: design).
 
 import fs from 'node:fs/promises';
@@ -113,52 +114,49 @@ function group(raw) {
   // Text with no letters (an arrow, a dot between links, a step number) is decoration, not wording.
   return [...by.values()].filter((it) => /\p{L}/u.test(`${it.before ?? ''} ${it.after ?? ''}`));
 }
-export const itemKey = (x) => `${x.op === 'new' ? 'new' : x.op}|${norm(x.before ?? '')}|${norm(x.after ?? '')}`;
+export const itemKey = (x) => `${x.op}|${norm(x.before ?? '')}|${norm(x.after ?? '')}`;
 
-// Lower case, letters and digits only: "Hur Fungerar Akupunktur?" and "hur fungerar akupunktur" are the same sentence.
-export const norm = (s) => String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const sentences = (t) => t.split(/(?<=[.!?…])\s+(?=[\p{Lu}\p{N}"“(])/u).filter((s) => s.trim());
+// Only whitespace and quote styles are evened out: case, words and punctuation must match exactly,
+// so a reworded or re-cased sentence counts as new. When in doubt, text is new; no change is hidden.
+export const norm = (s) => String(s).normalize('NFC')
+  .replace(/[‘’‚‛′`´]/g, "'").replace(/[“”„‟″«»]/g, '"').replace(/\s+/g, ' ').trim();
+export const sentences = (t) => String(t).split(/(?<=[.!?…])\s+(?=[\p{Lu}\p{N}"“(])/u).map((x) => x.trim()).filter(Boolean);
 
-export function newText(after, corpus) {
-  const raw = [], reused = [];
+// A new page's text against the live site's sentences (a Set of normalized sentences). Every block in
+// the shot is kept in reading order (all), so the page can show all text for a spot check.
+export function newText(after, live) {
+  const raw = [], reused = [], all = [];
   for (const a of after) {
     if (!a.inClip) continue;
-    const parts = sentences(a.t).map((s) => ({ t: s, new: !!norm(s) && !corpus.includes(norm(s)) }));
+    const parts = sentences(a.t).map((x) => ({ t: x, new: !live.has(norm(x)) }));
+    all.push({ t: a.t, parts, btn: a.btn });
     if (parts.some((p) => p.new)) raw.push({ op: 'new', after: a.t, parts, btn: a.btn, a });
     else reused.push(a.t);
   }
-  return { items: group(raw), reused };
+  return { items: group(raw), reused, all };
 }
 
-// ---------- the live site's text ----------
-const decodeEntities = (s) => s
-  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&#x([\da-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&rarr;/g, '→').replace(/&ndash;/g, '–').replace(/&mdash;/g, '—');
-export const htmlText = (html) => decodeEntities(
-  (html.match(/<body[\s\S]*<\/body>/i)?.[0] ?? html)
-    .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' '));
-
-// Every page in the live sitemap, as normalized text joined by newlines (never matched across pages).
-export async function prodCorpus(base, cacheFile, log = console.log) {
+// The live site's sentences: the visible text of every page in its sitemap, read in a browser by
+// readPage(url) -> [block text]. Cached for a day in file.
+export async function liveSentences(base, file, readPage, log = console.log) {
   try {
-    const c = JSON.parse(await fs.readFile(cacheFile, 'utf8'));
-    if (c.base === base && Date.now() - Date.parse(c.at) < 24 * 3600 * 1000) return c.text;
+    const c = JSON.parse(await fs.readFile(file, 'utf8'));
+    if (c.base === base && c.version === 2 && Date.now() - Date.parse(c.at) < 24 * 3600 * 1000) return new Set(c.sentences);
   } catch {}
   const get = async (u) => { const r = await fetch(u, { headers: { 'user-agent': 'medidraken-review-capture' } }); if (!r.ok) throw new Error(`${r.status} for ${u}`); return r.text(); };
   const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
   let urls = [];
   for (const sm of locs(await get(`${base}/sitemap-index.xml`))) urls.push(...locs(await get(sm)));
   urls = [...new Set([`${base}/`, ...urls])];
-  log(`Reading the live site's text (${urls.length} pages) to tell new text from reused text…`);
-  const texts = [];
-  for (let i = 0; i < urls.length; i += 6)
-    texts.push(...(await Promise.all(urls.slice(i, i + 6).map((u) => get(u).then((h) => norm(htmlText(h)), () => '')))));
-  const text = texts.filter(Boolean).join('\n');
-  await fs.writeFile(cacheFile, JSON.stringify({ base, at: new Date().toISOString(), pages: urls.length, text }));
-  return text;
+  log(`Reading the visible text of the live site (${urls.length} pages) to tell new text from reused text…`);
+  const set = new Set(), failed = [];
+  for (const u of urls) {
+    try { for (const t of await readPage(u)) for (const x of sentences(t)) set.add(norm(x)); }
+    catch (e) { failed.push(`${u}: ${e.message}`); }
+  }
+  if (failed.length) log(`  ! ${failed.length} live page(s) could not be read; their text counts as new:\n  ${failed.join('\n  ')}`);
+  await fs.writeFile(file, JSON.stringify({ base, version: 2, at: new Date().toISOString(), pages: urls.length, failed, sentences: [...set] }));
+  return set;
 }
 
 // Numbered outlines, drawn as boxes over the page (inline styles: a CSP may block <style>).

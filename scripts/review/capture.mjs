@@ -22,7 +22,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { textJs, diffText, newText, prodCorpus, drawJs, itemKey, norm, COLORS } from './text.mjs';
+import { textJs, diffText, newText, liveSentences, drawJs, itemKey, norm, COLORS } from './text.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -412,7 +412,7 @@ async function staleFiles(card, group, head) {
 const specHash = (card, bases) => createHash('sha256')
   .update(JSON.stringify([card.shots ?? [], card.anims ?? [], card.evidence ?? [], card.changes ?? [], card.text ?? [], bases, TEXT_VERSION]))
   .digest('hex').slice(0, 16);
-const TEXT_VERSION = 3; // bump when the text diff changes, so every card is taken again
+const TEXT_VERSION = 4; // bump when the text diff changes, so every card is taken again
 
 // ---------- capture one batch ----------
 const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
@@ -434,8 +434,17 @@ for (const g of manifest.groups) heads[g.id] = await headSha(g);
 const { cdp, close } = await launch();
 const outCards = [];
 let reused = 0;
-let corpusText = null; // the live site's text, read once per run when a card has a new page
-const corpus = async (base) => (corpusText ??= await prodCorpus(base, path.join(outDir, 'live-text.json')));
+let live = null; // the live site's sentences, read once per run when a card has a new page
+// Every fold-out opened first, so text behind one counts as on the live site; text that stays hidden
+// (e.g. a menu only drawn by script) is left out and so counts as new: when in doubt, new.
+const readLive = async (url) => {
+  const page = await openPage(cdp, url, 'desktop');
+  try {
+    await page.eval(`document.querySelectorAll('details').forEach((d) => (d.open = true))`);
+    return (await page.eval(textJs(null))).map((b) => b.t);
+  } finally { await page.close().catch(() => {}); }
+};
+const corpus = async (base) => (live ??= await liveSentences(base, path.join(outDir, 'live-text.json'), readLive));
 
 try {
   for (const [i, card] of manifest.cards.entries()) {
@@ -453,7 +462,7 @@ try {
     if (keep) {
       const fresh = old.hash === hash && (await staleFiles(old, g, heads[card.group]))?.length === 0;
       outCards.push({ ...card, shots: old.shots ?? [], anims: old.anims ?? [], evidence: old.evidence ?? [],
-        items: old.items ?? [], reused: old.reused ?? [], hash: old.hash, sha: fresh ? heads[card.group] : old.sha, capturedAt: old.capturedAt });
+        items: old.items ?? [], reused: old.reused ?? [], textCount: old.textCount, allText: old.allText, hash: old.hash, sha: fresh ? heads[card.group] : old.sha, capturedAt: old.capturedAt });
       continue;
     }
     console.log(`[${i + 1}/${manifest.cards.length}] ${card.id}`);
@@ -462,7 +471,8 @@ try {
     // every text change found in the shots, then the manifest's word pairs not already found.
     const items = new Map(); // itemKey -> item
     for (const ch of card.changes ?? []) items.set(`manual|${items.size}`, { n: items.size + 1, op: ch.type, text: ch.text, shots: [] });
-    const reused = new Set();
+    const reusedText = new Set(); // new pages: text already on the live site
+    const allText = []; // new pages: every text block in the shots, in reading order, for "Show all text"
 
     for (const [k, shot] of (card.shots ?? []).entries()) {
       const vp = shot.viewport ?? 'mobile';
@@ -503,7 +513,8 @@ try {
           else if (!bPath) {
             const r = newText(open.after.blocks, await corpus(manifest.before));
             found = r.items;
-            for (const t of r.reused) reused.add(t);
+            for (const t of r.reused) reusedText.add(t);
+            for (const b of r.all) if (!allText.some((x) => x.t === b.t)) allText.push(b);
           }
         }
         for (const f of found) {
@@ -618,16 +629,27 @@ try {
       const key = itemKey({ op, before: t.before, after: t.after });
       const it = items.get(key)
         // On a new page the same sentence was found as new text: show it as this word diff instead.
-        ?? [...items.values()].find((x) => x.op === 'new' && t.after && norm(x.after) === norm(t.after));
+        // On a new page the same text was found as new: show it as this word diff instead (the whole block,
+        // when the pair is part of a longer block).
+        ?? [...items.values()].find((x) => x.op === 'new' && t.after && norm(x.after).includes(norm(t.after)));
       if (it) {
-        if (it.op === 'new' && op === 'changed') Object.assign(it, { op, before: t.before, after: t.after, parts: undefined });
+        if (it.op === 'new' && op === 'changed') {
+          const after = norm(it.after);
+          Object.assign(it, { op, before: after.replace(norm(t.after), norm(t.before)), after, parts: undefined });
+        }
         it.note = t.note;
         continue;
       }
       items.set(key, { n: items.size + 1, op, before: t.before || undefined, after: t.after || undefined, btn: !!t.button, note: t.note, shots: [] });
     }
     out.items = [...items.values()].sort((a, b) => a.n - b.n);
-    out.reused = [...reused].filter((t) => norm(t).length > 1);
+    out.reused = [...reusedText].filter((t) => /\p{L}/u.test(t));
+    if (allText.length) {
+      // Counted per sentence over the text in the shots, so the card can say "12 new sentences, 40 reused".
+      const parts = allText.flatMap((b) => b.parts).filter((x) => /\p{L}/u.test(x.t));
+      out.textCount = { new: parts.filter((x) => x.new).length, reused: parts.filter((x) => !x.new).length };
+      out.allText = allText;
+    }
     outCards.push(out);
   }
 } finally {

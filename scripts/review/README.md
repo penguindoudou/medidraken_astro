@@ -55,8 +55,13 @@ whole page on both sides (one block per paragraph, heading, button or list item;
 What is left, where it touches the shot, becomes a numbered item at the top of the card: ✏️ changed
 (word diff), ➕ added (green), ➖ removed (red), 🔘 for a button. Matched blocks pair up when their words
 are similar; buttons in the shot pair up by order. A new page (`beforePath: null`) is checked against
-the live site's text instead (every page in its sitemap, cached a day in `live-text.json` in the output
-folder): sentences found nowhere on it are ➕ new, the rest is listed as reused. The same items are
+the live site instead: the visible text of every page in its sitemap, read in Chrome with every fold-out
+opened (cached a day in `live-text.json` in the output folder). A sentence counts as reused only if it is
+word for word one of the live site's sentences: case and punctuation count, only whitespace and quote
+styles are evened out. Anything else, including text that is only hidden on the live site, is ➕ new.
+When in doubt, new: nothing is hidden. The card says "N new sentences, M already on the live site", and
+"Show all text" lists every block in the pictures, new in green and reused in grey, for a spot check.
+`npm run review:test` proves this on fixture pages whose changes are known (`test/site/`). The same items are
 outlined on the shots with their numbers (green on the after side, red on the before side). The card's
 `changes` (🎨 design, 🖼 image, 🔘 button) come first, numbered 1…; a `mark` with `n` outlines one of them
 in pink with that number. `text` pairs are merged into a found item when it is the same change, else
@@ -141,8 +146,9 @@ One `.mjs` per batch in `manifests/`, default-exporting:
     Accept / Reject.
   - `shots`: `{ label, path, beforePath?, viewport: 'mobile'|'desktop', note?, steps?, diff?, crop?, <crop> }`.
     `beforePath: null` = after only. Labels name the page and the device ("the hero of the akupunktur
-    page (phone)"); the page adds "Screenshot:", "Before: live site" / "After: preview" and a link to
-    each source. Give a desktop shot too where the layout differs. `mark: [{selector, text?, nth?, all?, n?}]`
+    page (phone)"); the page adds "Screenshot:", "Before: live site" / "After: preview", a link to
+    each source and its version (the PR commit and when it was taken; "as of" for the live site), and
+    says so when a recording and a screenshot show the same page and version. Give a desktop shot too where the layout differs. `mark: [{selector, text?, nth?, all?, n?}]`
     outlines a design change in pink with number `n` (per side too, e.g. `after: { mark: [...] }`);
     text changes are outlined automatically. `text: false` skips the text diff. Crop:
     `selector` (+ `text` to pick the match containing that text, `nth`), `pad`, `extend` (px below the

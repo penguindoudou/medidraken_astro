@@ -113,6 +113,10 @@ figcaption small{font-weight:400;color:var(--muted);flex-basis:100%}
 .bn.removed{background:#c81e1e}.bn.design,.bn.image,.bn.button{background:#e6007e}
 .ic{flex:none;width:1.4em;text-align:center}
 .reusedtxt{color:var(--muted)}
+.count-line{margin:10px 0 0;font-size:14px;font-weight:600}
+ol.alltext{list-style:none;padding:10px 0 0;margin:8px 0 0;border-top:1px solid var(--rule);display:grid;gap:6px;font-size:15px}
+ol.alltext[hidden]{display:none}
+.same{display:block;font-weight:600;color:var(--teal);margin-top:4px}
 details.reused{margin-top:10px;font-size:14px}
 details.reused summary{cursor:pointer;color:var(--muted);font-weight:600;min-height:32px}
 details.reused ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
@@ -357,16 +361,30 @@ function changeList(c) {
     box.append(ol);
     if (items.length > SHOW) box.append(h('button', { type: 'button', class: 'btn small', style: 'margin-top:8px', onclick: (e) => { box.classList.add('all'); e.currentTarget.remove(); } }, `Show all ${items.length}`));
   }
-  if (c.reused?.length) box.append(h('details', { class: 'reused' }, h('summary', {}, `Also on this part of the page: ${c.reused.length} passage${c.reused.length > 1 ? 's' : ''} already on the live site (not new)`),
+  if (c.textCount) {
+    const t = c.textCount;
+    box.append(h('p', { class: 'count-line' }, `Text in these pictures: ${t.new} new sentence${t.new === 1 ? '' : 's'} (green), ${t.reused} already on the live site word for word (grey).`));
+  }
+  if (c.allText?.length) {
+    const all = h('ol', { class: 'alltext', hidden: true }, c.allText.map((b) => h('li', {}, b.parts.map((p, i) => [i ? ' ' : '', p.new ? h('ins', {}, p.t) : h('span', { class: 'reusedtxt' }, p.t)]))));
+    const btn = h('button', { type: 'button', class: 'btn small', 'aria-pressed': 'false', style: 'margin-top:8px' }, 'Show all text');
+    btn.addEventListener('click', () => { const on = all.hidden; all.hidden = !on; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Hide all text' : 'Show all text'; });
+    box.append(btn, all);
+  } else if (c.reused?.length) box.append(h('details', { class: 'reused' }, h('summary', {}, `Also on this part of the page: ${c.reused.length} passage${c.reused.length > 1 ? 's' : ''} already on the live site (not new)`),
     h('ul', {}, c.reused.map((t) => h('li', {}, t)))));
   return box;
 }
 const pathOf = (u) => { try { const x = new URL(u); return x.pathname + x.hash; } catch { return ''; } };
-function srcLine(parts) { // where a picture comes from, as links
+function srcLine(parts) { // where a picture comes from, as links, with its version: [label, url, version]
   const out = h('div', { class: 'src' });
-  for (const [label, url] of parts) if (safeUrl(url)) out.append(h('a', { href: url, target: '_blank', rel: 'noopener' }, `${label}: ${pathOf(url)} ↗`));
+  for (const [label, url, ver] of parts) if (safeUrl(url)) out.append(h('span', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, `${label}: ${pathOf(url)} ↗`), ver ? ` · ${ver}` : ''));
   return out.childNodes.length ? out : null;
 }
+const when = (d) => { try { return new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+const shortSha = (c) => (typeof c?.sha === 'string' ? c.sha.slice(0, 7) : '');
+const afterVer = (c) => [shortSha(c) && `version ${shortSha(c)}`, c?.capturedAt && `taken ${when(c.capturedAt)}`].filter(Boolean).join(', ');
+const liveVer = (c) => (c?.capturedAt ? `as of ${when(c.capturedAt)}` : '');
+const samePage = (a, b) => { try { const x = new URL(a), y = new URL(b); return x.origin === y.origin && x.pathname === y.pathname; } catch { return false; } };
 
 // One side of a shot: the picture, its "what changed" overlay, and an optional crop to the change.
 function shotBox(s, side, fig) {
@@ -402,7 +420,7 @@ function highlight(fig, on) {
   fig.classList.toggle('hl', on);
   fig.querySelector('.hlbtn')?.setAttribute('aria-pressed', String(on));
 }
-function pairFig(s, g) {
+function pairFig(s, g, c) {
   const solo = !s.before;
   const wide = matchMedia('(min-width:760px)').matches;
   const fig = h('figure', { class: 'pair' + (solo ? ' solo' : ''), 'data-show': solo ? 'after' : wide ? 'both' : 'after' });
@@ -434,7 +452,10 @@ function pairFig(s, g) {
   if (s.before) sides.append(h('div', { class: 'side before' }, h('span', {}, 'Before: live site'), shotBox(s, 'before', fig)));
   if (s.after) sides.append(h('div', { class: 'side after' }, h('span', {}, solo ? `New page: ${pv.replace(/^P/, 'p')}` : `After: ${pv.replace(/^P/, 'p')}`), shotBox(s, 'after', fig)));
   else sides.append(h('p', { class: 'detail' }, 'This capture failed; use the preview link.'));
-  fig.append(sides, srcLine([s.before ? ['Live site', s.beforeUrl] : null, [pv, s.afterUrl]].filter(Boolean)));
+  const src = srcLine([s.before ? ['Live site', s.beforeUrl, liveVer(c)] : null, [pv, s.afterUrl, afterVer(c)]].filter(Boolean));
+  const rec = (c?.anims ?? []).find((a) => samePage(a.url, s.afterUrl));
+  if (src && rec) src.append(h('span', { class: 'same' }, `Same page and same version (${shortSha(c) || 'same capture'}) as the recording above.`));
+  fig.append(sides, src);
   setShow(fig, fig.dataset.show);
   return fig;
 }
@@ -459,11 +480,14 @@ function bodyParts(c, g) {
   if (!c.items && c.text?.length) out.push(h('ul', { class: 'texts' }, c.text.map((t) =>
     h('li', {}, wordDiff(t.before, t.after), t.note ? h('small', {}, t.note) : null))));
   const pv = `Preview${prLabel(g) ? ` (${prLabel(g)})` : ''}`;
-  for (const a of c.anims ?? []) if (safeImg(a.file))
+  for (const a of c.anims ?? []) if (safeImg(a.file)) {
+    const src = srcLine([[pv, a.url, afterVer(c)]]);
+    if (src && (c.shots ?? []).some((s) => samePage(a.url, s.afterUrl))) src.append(h('span', { class: 'same' }, 'The screenshot below is of the same page and the same version.'));
     out.push(h('figure', { class: 'anim ' + (a.viewport ?? 'mobile') }, h('figcaption', {}, h('span', {}, `Recording: ${a.label}`),
       a.note ? h('small', {}, a.note) : null),
-      h('img', { src: safeImg(a.file), alt: `Recording: ${a.label}`, loading: 'lazy' }), srcLine([[pv, a.url]])));
-  for (const s of c.shots ?? []) if (s.before || s.after) out.push(pairFig(s, g));
+      h('img', { src: safeImg(a.file), alt: `Recording: ${a.label}`, loading: 'lazy' }), src));
+  }
+  for (const s of c.shots ?? []) if (s.before || s.after) out.push(pairFig(s, g, c));
   if (c.evidence?.length) out.push(h('div', { class: 'ev' }, c.evidence.map((e) =>
     h('div', {}, h('b', {}, e.label), h('div', { class: 'cols' },
       h('div', {}, h('span', {}, 'Before'), h('pre', {}, e.before ?? '–')),

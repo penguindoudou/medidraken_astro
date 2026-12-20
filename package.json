@@ -32,6 +32,7 @@
     "gsc:test:alert": "node scripts/gsc/tests/test-alert-ctr.mjs",
     "review:capture": "node scripts/review/capture.mjs",
     "review:board": "node scripts/review/capture.mjs --board",
+    "review:test": "node scripts/review/test/test-text.mjs",
     "serp:track": "node scripts/serp/track-serp.js",
     "serp:test": "node scripts/serp/tests/test-serp.mjs"
   },

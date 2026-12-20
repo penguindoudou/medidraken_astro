@@ -4,6 +4,9 @@
 const AKU = 'https://claude-akupunktur-vertical-04d28e-medidraken.simonsaysautomate.workers.dev';
 const KIT = 'https://claude-review-kit-leads-015ed2-medidraken.simonsaysautomate.workers.dev';
 const LIVE = 'https://www.medidraken.com';
+// PR #3 as of e3bcec0, before the hub hero changed to the acupuncture figure (Cloudflare version preview, pinned).
+const AKU_E3BCEC0 = 'https://45b69634-medidraken.simonsaysautomate.workers.dev';
+const SINCE = 'Changed since your first review (commit e3bcec0: checked against Google Maps and Sörmlandstrafiken).';
 const GEN = '/behandling/akupunktur/';
 const NYK = '/nykoping/behandling/akupunktur/';
 
@@ -33,6 +36,15 @@ export default {
       after: KIT,
       intro:
         'Short links for asking clients for a Google review, review links on the contact page, and counting of form sends and phone/email clicks.',
+    },
+    {
+      // Same PR as pr3; its own group only because "before" here is PR #3's earlier preview, not the live site.
+      id: 'pr3-hub-hero',
+      title: 'Akupunktur pages: hub photo',
+      pr: 'https://github.com/penguindoudou/medidraken_astro/pull/3',
+      before: AKU_E3BCEC0,
+      after: AKU,
+      intro: 'A change you asked for after the first review. "Before" is the earlier preview of these pages.',
     },
   ],
   cards: [
@@ -108,6 +120,12 @@ export default {
       detail: 'The recording and the screenshot come from the same page on the same preview (the Nyköping akupunktur page): the recording shows tapping the fold-out open, the screenshot shows it open in full.',
       link: NYK + '#hitta-hit',
       changes: [{ type: 'design', text: 'The three nearby stops sit together in one compact fold-out, "Hållplatser närmare", under the walking routes.' }],
+      text: [
+        { before: 'Stadsbuss från busstationen', after: 'Stadsbuss 3 från busstationen och Brandholmen', note: SINCE },
+        { before: 'Gå till hörnet vid Hospitalsgatan och följ den norrut förbi Stora torget.', after: 'Gå till Behmbrogatan och följ den norrut förbi Stora torget.', note: SINCE },
+        { before: 'Stadsbuss från centralstationen och regionbussar, t.ex. från Gnesta', after: 'Stadsbuss 1 från centralstationen, Oppeby, Harg och Bryngelstorp, och vissa regionbussar från Gnesta', note: SINCE },
+        { before: 'Stadsbussar och regionbussar, t.ex. från Gnesta och Trosa', after: 'Stadsbuss 1 och 2, bland annat från Arnö, Brandkärr och Oppeby, och regionbussar från Trosa och Tystberga', note: SINCE },
+      ],
       options: [
         { id: 'ok', label: 'Yes, they are right', rec: true },
         { id: 'fix', label: 'Something is wrong (comment)' },
@@ -147,7 +165,7 @@ export default {
       kind: 'question',
       title: 'Do you have better photos?',
       blocks: 'Replacing the stand-in photos on the town pages and hubs.',
-      why: 'The town hubs (/nykoping/, /gnesta/ and /oxelosund/) show a massage photo at the top as a stand-in, where a photo of each clinic’s entrance belongs: it is the first screenshot below. The town pages show Linnéa in a small portrait, about 96 px wide (second screenshot); a recent, larger photo of her would replace it.',
+      why: 'The town hubs (/nykoping/, /gnesta/ and /oxelosund/) show a stand-in photo at the top, where a photo of each clinic’s entrance belongs. It was a massage photo; at your request it is now the acupuncture figure (first screenshot; see the "hub photo" card). The town pages show Linnéa in a small portrait, about 96 px wide (second screenshot); a recent, larger photo of her would replace it.',
       link: '/gnesta/',
       answered: { on: '2026-12-20', words: 'no better photos for now; keep the current ones' },
       options: [
@@ -155,11 +173,11 @@ export default {
         { id: 'none', label: 'No, keep these' },
       ],
       changes: [
-        { type: 'image', text: 'Stand-in: the massage photo at the top of each town hub, where a photo of the clinic’s entrance belongs.' },
+        { type: 'image', text: 'Stand-in: the photo at the top of each town hub (now the acupuncture figure), where a photo of the clinic’s entrance belongs.' },
         { type: 'image', text: 'Linnéa’s small portrait on the town pages.' },
       ],
       shots: [
-        { label: 'the massage photo standing in at the top of /gnesta/ (phone)', path: '/gnesta/', beforePath: null, viewport: 'mobile', selector: 'section:has(h1)', text: false, mark: [{ selector: 'section:has(h1) img', n: 1 }] },
+        { label: 'the stand-in photo at the top of /gnesta/ (phone)', path: '/gnesta/', beforePath: null, viewport: 'mobile', selector: 'section:has(h1)', text: false, mark: [{ selector: 'section:has(h1) img', n: 1 }] },
         { label: 'Linnéa’s card on the Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#din-akupunktor', maxHeight: 900, text: false, mark: [{ selector: '#din-akupunktor img', n: 2 }] },
       ],
     },
@@ -333,6 +351,12 @@ export default {
       detail: 'The Google map is blank in screenshots only (headless browsers don’t draw it).',
       link: NYK + '#hitta-hit',
       changes: [{ type: 'design', text: 'Address, entrance photo and map first, then "Med bil" and "Med buss eller tåg"; your walking routes stay as fold-outs with maps.' }],
+      text: [
+        { before: 'Bussarna från bland annat Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare.', after: 'Vissa bussar från Gnesta och Trosa stannar vid Stockholmsvägen innan de kommer till busstationen, så där kan du kliva av närmare. Reseplaneraren visar om din buss gör det.', note: SINCE },
+        { before: 'Från Gnesta station (Mälartåg, eller pendeltåg från Stockholm med byte i Södertälje hamn) är det cirka 1 km, ungefär 15 minuters promenad.', after: 'Från Gnesta station (Mälartåg, eller pendeltåg från Stockholm med byte i Södertälje hamn) är det knappt 1 km, cirka 13 minuters promenad.', note: 'Gnesta town page, "Hitta hit". ' + SINCE },
+        { before: '', after: 'Närmaste busshållplats är Frejaskolan, cirka 4 minuters promenad.', note: 'Gnesta town page, "Hitta hit". ' + SINCE },
+        { before: 'Ja. Från Gnesta station, dit du kommer med Mälartåg eller pendeltåg från Stockholm (byte i Södertälje hamn), är det cirka 1 km, ungefär 15 minuters promenad.', after: 'Ja. Från Gnesta station, dit du kommer med Mälartåg eller pendeltåg från Stockholm (byte i Södertälje hamn), är det knappt 1 km, cirka 13 minuters promenad.', note: 'Gnesta town page, a question at the bottom. ' + SINCE },
+      ],
       shots: [
         { label: '"Hitta hit" on the Nyköping town page (desktop)', path: NYK, beforePath: null, viewport: 'desktop', selector: '#hitta-hit' },
         { label: '"Hitta hit" on the Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#hitta-hit', maxHeight: 2400 },
@@ -350,6 +374,7 @@ export default {
       detail:
         'Gnesta heading: "Akupunktur på hemmaplan i Gnesta" became "Akupunktur i lugn miljö i Gnesta", which reads more clearly and describes the calm treatment cottage. The Oxelösund heading no longer repeats the page title.',
       link: NYK + '#din-akupunktor',
+      text: [{ before: 'Kommer du med tåg är det ungefär 15 minuters promenad från Gnesta station.', after: 'Kommer du med tåg är det cirka 13 minuters promenad från Gnesta station.', note: SINCE }],
       shots: [
         { label: 'local intro, Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#din-akupunktor' },
         { label: 'local intro, Gnesta town page (phone)', path: '/gnesta/behandling/akupunktur/', beforePath: null, viewport: 'mobile', selector: '#din-akupunktor' },
@@ -388,12 +413,29 @@ export default {
       files: ["src/pages/[town]/index.astro", "src/content/local/hub/nykoping.md", "src/content/local/hub/gnesta.md", "src/content/local/hub/oxelosund.md"],
       kind: 'new',
       title: 'Town hubs /nykoping/, /gnesta/, /oxelosund/',
-      why: 'One page per town listing everything offered there, with a short intro, booking and directions. They name Linnéa for akupunktur, since she gives all akupunktur. The hero photo is the homepage massage photo until Gnesta and Oxelösund have entrance photos.',
+      why: 'One page per town listing everything offered there, with a short intro, booking and directions. They name Linnéa for akupunktur, since she gives all akupunktur. The hero shows the acupuncture figure until there are clinic photos (see the hub photo card).',
       link: '/nykoping/',
       shots: [
         { label: 'the new /nykoping/ hub, top part (phone)', path: '/nykoping/', beforePath: null, viewport: 'mobile', y: 0, height: 1700 },
         { label: 'the new /gnesta/ hub, first screen (desktop)', path: '/gnesta/', beforePath: null, viewport: 'desktop', fold: true },
         { label: 'the new /oxelosund/ hub, first screen (desktop)', path: '/oxelosund/', beforePath: null, viewport: 'desktop', fold: true },
+      ],
+    },
+
+    {
+      id: 'hub-hero-figure',
+      prRef: 'item 17',
+      group: 'pr3-hub-hero',
+      impact: 'look',
+      files: ["src/pages/[town]/index.astro"],
+      kind: 'change',
+      title: 'Town hubs show the acupuncture figure in the hero',
+      why: 'Your request: the massage photo went flat and blue under the navy wash. The acupuncture figure works with the blue, as on the akupunktur pages. All three hubs use it until there are clinic photos.',
+      link: '/gnesta/',
+      changes: [{ type: 'image', text: 'Hero photo of the town hubs: the massage photo is replaced by the acupuncture figure.' }],
+      shots: [
+        { label: 'first screen of the /gnesta/ hub (desktop)', path: '/gnesta/', viewport: 'desktop', fold: true, diff: false, after: { mark: [{ selector: 'section:has(h1) img', n: 1 }] } },
+        { label: 'the hero of the /gnesta/ hub (phone)', path: '/gnesta/', viewport: 'mobile', selector: 'section:has(h1)', diff: false, after: { mark: [{ selector: 'section:has(h1) img', n: 1 }] } },
       ],
     },
 
