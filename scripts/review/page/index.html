@@ -81,11 +81,11 @@ figcaption small{font-weight:400;color:var(--muted);flex-basis:100%}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg .both{display:none}
 @media(min-width:760px){.seg .both{display:inline-block}}
-.sides{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.sides{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
 .pair[data-show=both] .sides{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pair[data-show=after] .side.before,.pair[data-show=before] .side.after{display:none}
 .side{display:flex;flex-direction:column;align-items:center}
-.side>span{align-self:stretch;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.side>span{align-self:stretch;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.6em}
 .side.after>span{color:var(--teal)}
 .flipnote{font-weight:400}
 .shot{position:relative;width:100%;max-height:620px;overflow:hidden;border:1px solid var(--rule);border-radius:6px;background:#fff}
@@ -97,6 +97,27 @@ figcaption small{font-weight:400;color:var(--muted);flex-basis:100%}
 .shot.open .more{display:none}
 .solo .seg{display:none}
 .anim img{display:block;max-width:360px;width:100%;border:1px solid var(--rule);border-radius:6px}
+.anim.desktop img{max-width:960px}
+.src{font-size:13px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.src a{color:var(--muted)}
+.chg{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--soft)}
+.chg>b{display:block;font-size:14px;letter-spacing:.02em}
+.chg>small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.chg ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.chg li{display:flex;gap:8px;align-items:baseline;font-size:15px;line-height:1.45}
+.chg li>div{flex:1}
+.chg li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.chg li.more-item{display:none}.chg.all li.more-item{display:flex}
+.chg .lab{font-weight:600;white-space:nowrap}
+.bn{flex:none;min-width:24px;height:24px;padding:0 5px;border-radius:12px;color:#fff;font:700 13px/24px Inter,system-ui,sans-serif;text-align:center;background:#15803d;align-self:flex-start;margin-top:1px}
+.bn.removed{background:#c81e1e}.bn.design,.bn.image,.bn.button{background:#e6007e}
+.ic{flex:none;width:1.4em;text-align:center}
+.reusedtxt{color:var(--muted)}
+details.reused{margin-top:10px;font-size:14px}
+details.reused summary{cursor:pointer;color:var(--muted);font-weight:600;min-height:32px}
+details.reused ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.chat{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--ok-soft);border-left:4px solid var(--teal);max-width:75ch}
+.chat b{color:var(--teal)}
 .texts{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
 .texts li{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:16px}
 del{background:var(--del);color:var(--red);text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:3px;padding:0 2px}
@@ -139,7 +160,7 @@ details.row>div{padding:0 0 16px 40px}
 .final{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .final .btn.primary{min-height:56px;padding:8px 28px;font-size:18px}
 footer.end{padding:24px 0 80px;color:var(--muted);font-size:15px}
-.hide-done article.card.done:not(#card-routine),.hide-done article.card.rejected,.hide-done .todo.done{display:none}
+.hide-done article.card.done:not(.routine),.hide-done article.card.rejected,.hide-done .todo.done{display:none}
 .howto{background:var(--soft);border-left:4px solid var(--teal);border-radius:6px;padding:10px 14px;margin:16px 0 0;font-size:15px}
 .howto b{font-weight:700}
 .where{font-size:13px;color:var(--muted);margin-top:2px}
@@ -205,6 +226,7 @@ article.card.swipe-accept{background:var(--ok-soft)}article.card.swipe-reject{ba
  <a class="btn small sumlink" href="#summary" style="display:inline-flex;align-items:center;text-decoration:none">Summary</a>
 </div></div>
 <main class="wrap">
+ <p class="howto"><b>Reading a card.</b> It starts with a numbered list of everything it changes: 🎨 design, ✏️ text changed, ➕ text added, ➖ text removed, 🔘 button, 🖼 image. The same numbers sit on the outlines in the pictures: green is new or changed text, red is the old text on the "before" picture, pink is design. On a new page, only the sentences that aren’t on the live site yet are green.</p>
  <p class="howto"><b>What your answers do.</b> Accept: the change stays and goes live when its pull request is merged. Reject: Claude undoes the change. A comment goes to whoever fixes it. For a choice, Claude acts on the answer you tap. On a phone you can swipe a card right to accept (or take Claude’s pick) and left to reject; "Undo" at the top takes it back.</p>
  <p class="note" id="saveNote" hidden></p>
  <section class="part" id="choices"><h2>Choices that hold up work</h2><p>Each one waits on your answer. Claude’s recommendation is marked; take it for all of them at once, then change only the ones you disagree with.</p>
@@ -265,7 +287,12 @@ const prLabel = (g) => { const n = g?.pr?.match(/\/pull\/(\d+)/)?.[1]; return n 
 const refOf = (c) => [prLabel(groupOf(c)), c.prRef].filter(Boolean).join(' · '); // the PR description's numbers
 const isAR = (c) => !c.options && c.kind !== 'phone'; // plain Accept / Reject
 // An accept given on a shot that newer commits made outdated doesn't count until it is recaptured.
-const counts = (c) => { const s = state[keyOf(c)]; return !!s?.choice && !(c.outdated && s.choice !== 'reject'); };
+const counts = (c) => { const s = state[keyOf(c)]; return (!!s?.choice && !(c.outdated && s.choice !== 'reject')) || (!!c.answered && !s?.choice); };
+const answered = (c) => !!state[keyOf(c)]?.choice || !!c.answered; // answered on the page or in chat
+const byKey = {};
+const gkOf = (c) => `${c.batch}/${c.group}`;
+const fmtDay = (d) => { try { return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch { return d; } };
+const chatLabel = (c) => `Answered in chat (${fmtDay(c.answered.on)})`;
 const isNew = (key) => seen && !seen.has(key);
 
 // Word diff: old words struck through in red, new ones in green; unchanged words plain.
@@ -291,6 +318,54 @@ function wordDiff(a, b) {
   }
   flush();
   return out;
+}
+
+// Share of words two texts have in common (case aside); below half, a word diff reads as noise.
+function similar(a, b) {
+  const A = String(a).toLowerCase().split(/\s+/).filter(Boolean), B = String(b).toLowerCase().split(/\s+/).filter(Boolean);
+  const left = [...B]; let same = 0;
+  for (const w of A) { const i = left.indexOf(w); if (i >= 0) { same++; left.splice(i, 1); } }
+  return (2 * same) / Math.max(1, A.length + B.length) >= 0.5;
+}
+// The card's changes as a numbered list; the numbers match the outlines on the pictures.
+const OPS = { design: ['🎨', 'Design'], image: ['🖼', 'Image'], text: ['✏️', 'Text changed'], changed: ['✏️', 'Text changed'],
+  added: ['➕', 'Text added'], removed: ['➖', 'Text removed'], new: ['➕', 'New text'], button: ['🔘', 'Button'] };
+const BTN = { changed: 'Button reworded', added: 'Button added', removed: 'Button removed', new: 'New button' };
+function itemLine(it, more) {
+  let [icon, label] = OPS[it.op] ?? ['•', ''];
+  if (it.btn && BTN[it.op]) { icon = '🔘'; label = BTN[it.op]; }
+  let body;
+  if (it.op === 'changed') body = similar(it.before, it.after) ? wordDiff(it.before, it.after) : h('span', {}, h('del', {}, it.before), ' → ', h('ins', {}, it.after));
+  else if (it.op === 'added') body = h('ins', {}, it.after);
+  else if (it.op === 'removed') body = h('del', {}, it.before);
+  else if (it.op === 'new') body = h('span', {}, (it.parts ?? [{ t: it.after, new: true }]).map((p, i) => [i ? ' ' : '', p.new ? h('ins', {}, p.t) : h('span', { class: 'reusedtxt', title: 'Already on the live site' }, p.t)]));
+  else body = h('span', {}, it.text ?? '');
+  const quoted = /^(changed|added|removed|new)$/.test(it.op);
+  return h('li', { class: more ? 'more-item' : null }, h('span', { class: 'bn ' + it.op }, it.n), h('span', { class: 'ic', 'aria-hidden': 'true' }, icon),
+    h('div', {}, h('span', { class: 'lab' }, label + (quoted ? ': ' : ' · ')), body, it.note ? h('small', {}, it.note) : null));
+}
+const SHOW = 8;
+function changeList(c) {
+  const items = c.items ?? [];
+  if (!items.length && !(c.reused ?? []).length) return null;
+  const box = h('div', { class: 'chg' }, h('b', {}, items.length === 1 ? 'What this changes' : `What this changes (${items.length})`));
+  if (items.length) {
+    const kinds = new Set(items.map((i) => (i.op === 'removed' ? 'red' : /^(design|image|button)$/.test(i.op) ? 'pink' : 'green')));
+    const legend = [kinds.has('green') && 'green = new or changed text', kinds.has('red') && 'red = the old text, on the before picture', kinds.has('pink') && 'pink = design or images'].filter(Boolean);
+    if ((c.shots ?? []).some((s) => s.items?.length)) box.append(h('small', {}, `The numbers match the outlines on the pictures below (${legend.join(', ')}).`));
+    const ol = h('ol', {}, items.map((it, i) => itemLine(it, i >= SHOW)));
+    box.append(ol);
+    if (items.length > SHOW) box.append(h('button', { type: 'button', class: 'btn small', style: 'margin-top:8px', onclick: (e) => { box.classList.add('all'); e.currentTarget.remove(); } }, `Show all ${items.length}`));
+  }
+  if (c.reused?.length) box.append(h('details', { class: 'reused' }, h('summary', {}, `Also on this part of the page: ${c.reused.length} passage${c.reused.length > 1 ? 's' : ''} already on the live site (not new)`),
+    h('ul', {}, c.reused.map((t) => h('li', {}, t)))));
+  return box;
+}
+const pathOf = (u) => { try { const x = new URL(u); return x.pathname + x.hash; } catch { return ''; } };
+function srcLine(parts) { // where a picture comes from, as links
+  const out = h('div', { class: 'src' });
+  for (const [label, url] of parts) if (safeUrl(url)) out.append(h('a', { href: url, target: '_blank', rel: 'noopener' }, `${label}: ${pathOf(url)} ↗`));
+  return out.childNodes.length ? out : null;
 }
 
 // One side of a shot: the picture, its "what changed" overlay, and an optional crop to the change.
@@ -327,7 +402,7 @@ function highlight(fig, on) {
   fig.classList.toggle('hl', on);
   fig.querySelector('.hlbtn')?.setAttribute('aria-pressed', String(on));
 }
-function pairFig(s) {
+function pairFig(s, g) {
   const solo = !s.before;
   const wide = matchMedia('(min-width:760px)').matches;
   const fig = h('figure', { class: 'pair' + (solo ? ' solo' : ''), 'data-show': solo ? 'after' : wide ? 'both' : 'after' });
@@ -348,17 +423,18 @@ function pairFig(s) {
     });
     tools.append(b);
   }
-  fig.append(h('figcaption', {}, h('span', {}, s.label ?? ''), tools,
+  fig.append(h('figcaption', {}, h('span', {}, `Screenshot: ${s.label ?? ''}`), tools,
     h('small', {},
-      s.marked ? h('span', { class: 'legend mknote' }, 'Pink outline = what changed. ') : null,
+      s.items?.length ? h('span', { class: 'legend mknote' }, `Numbered outlines: ${s.items.join(', ')} in the list above. `) : null,
       canDiff ? h('span', { class: 'legend hlnote' }, 'Pink = the exact pixels that differ. ') : null,
       cropped ? h('span', { class: 'flipnote' }, 'Cropped to the change; "Whole shot" shows all of it. ') : null,
       !solo ? h('span', { class: 'flipnote' }, 'Tap the picture to flip between before and after. ') : null, s.note ?? '')));
   const sides = h('div', { class: 'sides' });
-  if (s.before) sides.append(h('div', { class: 'side before' }, h('span', {}, 'Before · live site'), shotBox(s, 'before', fig)));
-  if (s.after) sides.append(h('div', { class: 'side after' }, h('span', {}, solo ? 'New page · preview' : 'After · preview'), shotBox(s, 'after', fig)));
+  const pv = `Preview${prLabel(g) ? ` (${prLabel(g)})` : ''}`;
+  if (s.before) sides.append(h('div', { class: 'side before' }, h('span', {}, 'Before: live site'), shotBox(s, 'before', fig)));
+  if (s.after) sides.append(h('div', { class: 'side after' }, h('span', {}, solo ? `New page: ${pv.replace(/^P/, 'p')}` : `After: ${pv.replace(/^P/, 'p')}`), shotBox(s, 'after', fig)));
   else sides.append(h('p', { class: 'detail' }, 'This capture failed; use the preview link.'));
-  fig.append(sides);
+  fig.append(sides, srcLine([s.before ? ['Live site', s.beforeUrl] : null, [pv, s.afterUrl]].filter(Boolean)));
   setShow(fig, fig.dataset.show);
   return fig;
 }
@@ -371,17 +447,23 @@ function tags(c) {
 function bodyParts(c, g) {
   const out = [];
   if (c.outdated?.length) out.push(h('p', { class: 'stale' }, `Outdated: the pull request changed since these shots (${c.outdated.map((f) => f.split('/').pop()).join(', ')}). Claude will take them again; an Accept here counts once they are new.`));
+  const cl = changeList(c);
+  if (cl) out.push(cl);
+  if (c.answered) out.push(h('p', { class: 'chat' }, h('b', {}, `${chatLabel(c)}: `), `“${c.answered.words}”`,
+    c.answered.note ? ` ${c.answered.note}` : '', ' Tap an answer below only to change it.'));
   if (c.why) out.push(h('p', { class: 'why' }, c.why));
   if (c.detail) out.push(h('p', { class: 'detail' }, c.detail));
   const rec = c.options?.find((o) => o.rec);
-  if (rec) out.push(h('p', { class: 'recline' }, h('span', {}, 'Claude recommends'), rec.label));
-  if (c.blocks) out.push(h('p', { class: 'blocks' }, h('b', {}, 'Holds up: '), c.blocks));
-  if (c.text?.length) out.push(h('ul', { class: 'texts' }, c.text.map((t) =>
+  if (rec && !c.answered) out.push(h('p', { class: 'recline' }, h('span', {}, 'Claude recommends'), rec.label));
+  if (c.blocks && !c.answered) out.push(h('p', { class: 'blocks' }, h('b', {}, 'Holds up: '), c.blocks));
+  if (!c.items && c.text?.length) out.push(h('ul', { class: 'texts' }, c.text.map((t) =>
     h('li', {}, wordDiff(t.before, t.after), t.note ? h('small', {}, t.note) : null))));
+  const pv = `Preview${prLabel(g) ? ` (${prLabel(g)})` : ''}`;
   for (const a of c.anims ?? []) if (safeImg(a.file))
-    out.push(h('figure', { class: 'anim' }, h('figcaption', {}, h('span', {}, `Recording: ${a.label}`)),
-      h('img', { src: safeImg(a.file), alt: `Recording: ${a.label}`, loading: 'lazy' })));
-  for (const s of c.shots ?? []) if (s.before || s.after) out.push(pairFig(s));
+    out.push(h('figure', { class: 'anim ' + (a.viewport ?? 'mobile') }, h('figcaption', {}, h('span', {}, `Recording: ${a.label}`),
+      a.note ? h('small', {}, a.note) : null),
+      h('img', { src: safeImg(a.file), alt: `Recording: ${a.label}`, loading: 'lazy' }), srcLine([[pv, a.url]])));
+  for (const s of c.shots ?? []) if (s.before || s.after) out.push(pairFig(s, g));
   if (c.evidence?.length) out.push(h('div', { class: 'ev' }, c.evidence.map((e) =>
     h('div', {}, h('b', {}, e.label), h('div', { class: 'cols' },
       h('div', {}, h('span', {}, 'Before'), h('pre', {}, e.before ?? '–')),
@@ -465,12 +547,12 @@ function swipe(el, c) {
   el.addEventListener('touchend', end);
   el.addEventListener('touchcancel', reset);
 }
-function routineCard(items) {
-  const el = h('article', { class: 'card', id: 'card-routine' });
+function routineCard(items, gk, g) {
+  const el = h('article', { class: 'card routine', id: 'routine-' + gk, 'data-gk': gk });
   el.append(h('div', { class: 'head' }, h('div', {}, h('div', { class: 'tags' }, h('span', { class: 'kind' }, `${items.length} technical fixes`)),
-    h('h3', {}, 'Links, Google signals and small code fixes'))),
-    h('div', { class: 'final' }, h('button', { class: 'btn primary', type: 'button', id: 'acceptAll', onclick: acceptAll }, `Accept all ${items.length}`),
-      h('span', { class: 'status', id: 'allState' })));
+    h('h3', {}, [prLabel(g), g?.title].filter(Boolean).join(': ') || 'Links, Google signals and small code fixes'))),
+    h('div', { class: 'final' }, h('button', { class: 'btn primary', type: 'button', 'data-all': gk, onclick: () => acceptAll(gk) }, `Accept all ${items.length}`),
+      h('span', { class: 'status', id: 'allState-' + gk })));
   const rows = h('div', { class: 'rows' });
   for (const c of items) {
     rows.append(h('details', { class: 'row', id: 'card-' + keyOf(c) },
@@ -487,16 +569,19 @@ function paint(k) {
   const s = state[k] ?? {};
   const el = $('card-' + k); if (!el) return;
   for (const b of el.querySelectorAll('[data-opt]')) b.setAttribute('aria-pressed', String(b.dataset.opt === s.choice));
+  const c = byKey[k];
   el.classList.toggle('rejected', s.choice === 'reject');
-  el.classList.toggle('done', !!s.choice && s.choice !== 'reject');
+  el.classList.toggle('done', (!!s.choice && s.choice !== 'reject') || (!s.choice && !!c?.answered));
   const pill = $('pill-' + k); if (pill) pill.textContent = s.choice === 'reject' ? 'Rejected' : s.choice ? 'Accepted' : 'Open';
   const ta = $('comment-' + k);
   if (ta && document.activeElement !== ta && ta.value !== (s.comment ?? '')) ta.value = s.comment ?? '';
   const rs = $('reasons-' + k);
   if (rs) { rs.hidden = s.choice !== 'reject'; for (const b of rs.querySelectorAll('[data-reason]')) b.setAttribute('aria-pressed', String(b.dataset.reason === s.reason)); }
   const ans = $('ans-' + k);
-  if (ans) { ans.textContent = ''; ans.append(h('span', { class: 'a' }, s.choiceLabel ?? 'Unanswered'), s.reasonLabel ? ` (${s.reasonLabel})` : '', s.comment ? [' ', h('q', {}, s.comment)] : ''); }
-  if (!s.choice) collapse(k, false);
+  const chat = !s.choice && c?.answered;
+  if (ans) { ans.textContent = ''; ans.append(h('span', { class: 'a' }, chat ? chatLabel(c) : s.choiceLabel ?? 'Unanswered'), s.reasonLabel ? ` (${s.reasonLabel})` : '',
+    chat ? [' ', h('q', {}, c.answered.words)] : s.comment ? [' ', h('q', {}, s.comment)] : ''); }
+  if (!s.choice && !chat) collapse(k, false);
 }
 function progress() {
   const total = order.length, open = order.filter((c) => !counts(c));
@@ -505,17 +590,18 @@ function progress() {
   $('count').title = `${total - open.length} of ${total} answered`;
   $('meterFill').style.width = (total ? (100 * (total - open.length)) / total : 0) + '%';
   $('undo').hidden = !undoStack.length;
-  const recOpen = order.filter((c) => c.kind === 'question' && !state[keyOf(c)]?.choice && c.options?.some((o) => o.rec)).length;
+  const recOpen = order.filter((c) => c.kind === 'question' && !answered(c) && c.options?.some((o) => o.rec)).length;
   const rb = $('acceptRec');
   if (rb) { rb.disabled = !recOpen; rb.textContent = recOpen ? `Accept Claude’s pick for the ${recOpen} open` : 'All choices answered'; }
   for (const b of document.querySelectorAll('[data-bulk]')) {
     const n = bulkCards(b.dataset.bulk).length;
     b.disabled = !n; b.textContent = n ? `Accept all ${n} open in ${b.dataset.label}` : `All of ${b.dataset.label} answered`;
   }
-  const r = order.filter(isRoutine), rOpen = r.filter((c) => !state[keyOf(c)]?.choice).length;
-  const btn = $('acceptAll');
-  if (btn) { btn.disabled = !rOpen; btn.textContent = !rOpen ? 'All decided' : rOpen === r.length ? `Accept all ${r.length}` : `Accept the ${rOpen} open`; }
-  $('card-routine')?.classList.toggle('done', r.length > 0 && !rOpen);
+  for (const btn of document.querySelectorAll('[data-all]')) {
+    const r = order.filter((c) => isRoutine(c) && gkOf(c) === btn.dataset.all), rOpen = r.filter((c) => !state[keyOf(c)]?.choice).length;
+    btn.disabled = !rOpen; btn.textContent = !rOpen ? 'All decided' : rOpen === r.length ? `Accept all ${r.length}` : `Accept the ${rOpen} open`;
+    $('routine-' + btn.dataset.all)?.classList.toggle('done', r.length > 0 && !rOpen);
+  }
   summary();
 }
 const status = (k, txt, cls = '') => { const s = $('status-' + k); if (s) { s.textContent = txt; s.className = 'status ' + cls; } };
@@ -529,7 +615,7 @@ function undo() {
   }
   const el = $('card-' + keyOf(last[0].c));
   if (el?.tagName === 'DETAILS') el.open = true;
-  go(isRoutine(last[0].c) ? $('card-routine') : el);
+  go(isRoutine(last[0].c) ? $('routine-' + gkOf(last[0].c)) : el);
   progress();
 }
 function answer(c, o) { // set an answer without the tap-again-to-clear toggle
@@ -562,16 +648,16 @@ function bulk(cards, pick, note) {
   note.textContent = `Answered ${cards.length}. Change any of them, or tap "Undo".`;
   progress();
 }
-function acceptAll() {
-  bulk(order.filter((c) => isRoutine(c) && !state[keyOf(c)]?.choice), () => ACCEPT_REJECT[0], $('allState'));
+function acceptAll(gk) {
+  bulk(order.filter((c) => isRoutine(c) && gkOf(c) === gk && !state[keyOf(c)]?.choice), () => ACCEPT_REJECT[0], $('allState-' + gk));
   setTimeout(() => nextOpen(null), 400);
 }
 const bulkCards = (gk) => order.filter((c) => `${c.batch}/${c.group}` === gk && isAR(c) && !isRoutine(c) && !state[keyOf(c)]?.choice && !c.outdated?.length);
 function nextOpen(from) {
   const start = from ? order.indexOf(from) + 1 : 0;
-  const c = [...order.slice(start), ...order.slice(0, start)].find((x) => !state[keyOf(x)]?.choice);
+  const c = [...order.slice(start), ...order.slice(0, start)].find((x) => !answered(x));
   if (!c) return go($('summary'));
-  go(isRoutine(c) ? $('card-routine') : $('card-' + keyOf(c)));
+  go(isRoutine(c) ? $('routine-' + gkOf(c)) : $('card-' + keyOf(c)));
 }
 
 // Saved per card in decisions/<batch>--<card>, the same documents the per-batch pages used.
@@ -630,13 +716,14 @@ function toggleTodo(t) {
 function summary() {
   const list = $('sumList'); if (!list || !order.length) return;
   list.textContent = '';
-  const rank = (c) => { const s = state[keyOf(c)]?.choice; return !s ? 0 : s === 'reject' ? 1 : c.options ? 2 : 3; };
+  const rank = (c) => { const s = state[keyOf(c)]?.choice; return !answered(c) ? 0 : s === 'reject' ? 1 : c.options ? 2 : 3; };
   for (const c of [...order].sort((a, b) => rank(a) - rank(b) || numberOf(a) - numberOf(b))) {
     const k = keyOf(c), s = state[k] ?? {};
-    const cls = !s.choice ? 'und' : s.choice === 'reject' ? 'rej' : 'acc';
-    list.append(h('li', {}, h('span', { class: 'a ' + cls }, (s.choiceLabel ?? 'Unanswered') + (s.choice && !counts(c) ? ' (outdated shot)' : '')),
+    const chat = !s.choice && c.answered;
+    const cls = chat ? 'acc' : !s.choice ? 'und' : s.choice === 'reject' ? 'rej' : 'acc';
+    list.append(h('li', {}, h('span', { class: 'a ' + cls }, chat ? 'Answered in chat' : (s.choiceLabel ?? 'Unanswered') + (s.choice && !counts(c) ? ' (outdated shot)' : '')),
       h('span', {}, h('a', { href: '#card-' + k, onclick: () => { const d = $('card-' + k); if (d?.tagName === 'DETAILS') d.open = true; collapse(k, false); } }, `${numberOf(c)}. ${c.title}`),
-        refOf(c) ? h('small', {}, ` (${refOf(c)})`) : null, s.reasonLabel ? ` · ${s.reasonLabel}` : null, s.comment ? [' ', h('q', {}, s.comment)] : null)));
+        refOf(c) ? h('small', {}, ` (${refOf(c)})`) : null, s.reasonLabel ? ` · ${s.reasonLabel}` : null, chat ? [' ', h('q', {}, c.answered.words)] : s.comment ? [' ', h('q', {}, s.comment)] : null)));
   }
   const open = order.filter((c) => !counts(c)).length;
   const todosDone = (data.todos ?? []).filter((t) => todoState[t.id]?.done).length;
@@ -655,7 +742,8 @@ async function markDone() {
   const at = new Date().toISOString();
   const bodies = data.batches.map((b) => {
     const cards = order.filter((c) => c.batch === b.id), count = (f) => cards.filter((c) => f(state[keyOf(c)]?.choice)).length;
-    return { batch: b.id, done: !allDone, at, total: cards.length, decided: count((x) => !!x), rejected: count((x) => x === 'reject'), undecided: count((x) => !x) };
+    const decided = cards.filter(answered).length;
+    return { batch: b.id, done: !allDone, at, total: cards.length, decided, rejected: count((x) => x === 'reject'), undecided: cards.length - decided };
   });
   for (const body of bodies) doneDocs[body.batch] = body;
   summary(); store(LSD, doneDocs);
@@ -672,6 +760,7 @@ function render() {
   for (const b of data.batches) for (const g of b.groups) for (const c of data.cards.filter((x) => x.batch === b.id && x.group === g.id))
     (c.kind === 'question' ? choices : c.kind === 'phone' ? phone : isRoutine(c) ? routine : eye).push(c);
   order = [...choices, ...eye, ...routine, ...phone];
+  for (const c of order) byKey[keyOf(c)] = c;
 
   $('choiceCards').textContent = '';
   for (const c of choices) $('choiceCards').append(card(c, true));
@@ -695,14 +784,18 @@ function render() {
   $('eye').hidden = !eye.length;
 
   $('routineCard').textContent = '';
-  if (routine.length) $('routineCard').append(routineCard(routine)); else $('routine').hidden = true;
+  for (const b of data.batches) for (const g of b.groups) {
+    const items = routine.filter((c) => c.batch === b.id && c.group === g.id);
+    if (items.length) $('routineCard').append(routineCard(items, `${b.id}/${g.id}`, g));
+  }
+  $('routine').hidden = !routine.length;
 
   $('phoneCards').textContent = '';
   for (const c of phone) $('phoneCards').append(card(c, true));
   $('phone').hidden = !phone.length;
 
   renderTodos();
-  for (const c of order) { paint(keyOf(c)); if (state[keyOf(c)]?.choice) collapse(keyOf(c), true); }
+  for (const c of order) { paint(keyOf(c)); if (answered(c)) collapse(keyOf(c), true); }
   progress();
   store(LSSEEN, [...order.map(keyOf), ...(data.todos ?? []).map((t) => 'todo:' + t.id)]); // next visit's "New" badges
   const caps = data.batches.map((b) => b.captured).filter(Boolean).sort();
@@ -710,7 +803,7 @@ function render() {
 }
 
 // Keyboard: the current card is the first one whose bottom is below the sticky bar.
-const navItems = () => [...document.querySelectorAll('#choiceCards article.card, #eyeCards article.card, #card-routine, #phoneCards article.card, #todos, #summary')].filter((e) => e.offsetParent);
+const navItems = () => [...document.querySelectorAll('#choiceCards article.card, #eyeCards article.card, #routineCard article.card, #phoneCards article.card, #todos, #summary')].filter((e) => e.offsetParent);
 function current() {
   const top = document.querySelector('.bar').getBoundingClientRect().bottom + 24;
   return navItems().find((e) => e.getBoundingClientRect().bottom > top) ?? null;
@@ -722,7 +815,7 @@ addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); go(items[Math.max(0, Math.min(items.length - 1, i + (k === 'arrowright' ? 1 : -1)))]); return; }
   if (k === 'u') { e.preventDefault(); undo(); return; }
-  if (el.id === 'card-routine') { if (k === 'a') { e.preventDefault(); acceptAll(); } return; }
+  if (el.classList.contains('routine')) { if (k === 'a') { e.preventDefault(); acceptAll(el.dataset.gk); } return; }
   const c = data.cards.find((x) => 'card-' + keyOf(x) === el.id); if (!c) return;
   const opts = optsOf(c);
   let o = null;
@@ -742,7 +835,7 @@ addEventListener('scroll', () => {
 
 $('next').addEventListener('click', () => nextOpen(null));
 $('undo').addEventListener('click', undo);
-$('acceptRec').addEventListener('click', () => bulk(order.filter((c) => c.kind === 'question' && !state[keyOf(c)]?.choice && c.options?.some((o) => o.rec)),
+$('acceptRec').addEventListener('click', () => bulk(order.filter((c) => c.kind === 'question' && !answered(c) && c.options?.some((o) => o.rec)),
   (c) => c.options.find((o) => o.rec), $('recState')));
 $('onlyOpen').addEventListener('click', (e) => {
   const on = document.body.classList.toggle('hide-done');
@@ -750,6 +843,7 @@ $('onlyOpen').addEventListener('click', (e) => {
 });
 function answersText() {
   const lines = order.map((c) => { const s = state[keyOf(c)] ?? {};
+    if (!s.choice && c.answered) return `${numberOf(c)}. ${c.title}${refOf(c) ? ` (${refOf(c)})` : ''}: ${chatLabel(c)} · "${c.answered.words}"`;
     return `${numberOf(c)}. ${c.title}${refOf(c) ? ` (${refOf(c)})` : ''}: ${s.choiceLabel ?? 'unanswered'}${s.reasonLabel ? ` (${s.reasonLabel})` : ''}${s.comment ? ` · "${s.comment}"` : ''}`; });
   const ticked = (data.todos ?? []).filter((t) => todoState[t.id]?.done);
   if (ticked.length) lines.push('', 'To-dos done:', ...ticked.map((t) => `- ${t.text}`));
@@ -762,7 +856,7 @@ $('copy').addEventListener('click', async () => {
 addEventListener('claude:export', (e) => {
   e.detail.setRows('main', [
     ...order.map((c) => ({ Number: String(numberOf(c)), Item: c.title, Kind: KIND[c.kind] ?? c.kind,
-      Answer: state[keyOf(c)]?.choiceLabel ?? 'unanswered', Comment: state[keyOf(c)]?.comment ?? '' })),
+      Answer: state[keyOf(c)]?.choiceLabel ?? (c.answered ? chatLabel(c) : 'unanswered'), Comment: state[keyOf(c)]?.comment || c.answered?.words || '' })),
     ...(data.todos ?? []).map((t) => ({ Number: '', Item: t.text, Kind: `To-do (${t.who})`, Answer: todoState[t.id]?.done ? 'done' : 'open', Comment: '' })),
   ]);
 });
