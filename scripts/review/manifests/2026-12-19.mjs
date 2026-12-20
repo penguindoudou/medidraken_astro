@@ -7,7 +7,15 @@ const LIVE = 'https://www.medidraken.com';
 // PR #3 as of e3bcec0, before the hub hero changed to the acupuncture figure (Cloudflare version preview, pinned).
 const AKU_E3BCEC0 = 'https://45b69634-medidraken.simonsaysautomate.workers.dev';
 const SINCE = 'Changed since your first review (commit e3bcec0: checked against Google Maps and Sörmlandstrafiken).';
-const AFTER_COMMENT = 'Changed after your comment on this card (commit 5f07d5d): "i eller runt" instead of "med omnejd", symptoms grouped as on the rest of the site.';
+const AFTER_COMMENT = 'Changed after your comment on this card: "i <ort> eller i närheten" instead of "med omnejd" (commit 8864b3a).';
+// PR #3 as of 5f07d5d, the version Simon commented on before items 18 and 19 (Cloudflare version preview, pinned).
+const AKU_5F07D5D = 'https://2dcc0d2c-medidraken.simonsaysautomate.workers.dev';
+// Recordings: a pink dot where the finger taps, drawn on the page and scrolling with it (Simon, 20 Dec: show the tap).
+const TAP_DOT = (selector) =>
+  `(()=>{const t=document.querySelector('${selector}');t.scrollIntoView({block:'center'});const r=t.getBoundingClientRect();` +
+  `const d=document.createElement('div');d.style.cssText='position:absolute;z-index:9999;pointer-events:none;width:46px;height:46px;border-radius:50%;` +
+  `background:rgba(230,0,122,.3);border:3px solid #e6007a;left:'+(r.left+r.width/2+scrollX-23)+'px;top:'+(r.top+r.height/2+scrollY-23)+'px';` +
+  `document.body.appendChild(d)})()`;
 const GEN = '/behandling/akupunktur/';
 const NYK = '/nykoping/behandling/akupunktur/';
 
@@ -46,6 +54,15 @@ export default {
       before: AKU_E3BCEC0,
       after: AKU,
       intro: 'A change you asked for after the first review. "Before" is the earlier preview of these pages.',
+    },
+    {
+      // Same PR as pr3; its own group only because "before" here is the version Simon commented on, not the live site.
+      id: 'pr3-after-comments',
+      title: 'Akupunktur town pages: after your comments',
+      pr: 'https://github.com/penguindoudou/medidraken_astro/pull/3',
+      before: AKU_5F07D5D,
+      after: AKU,
+      intro: 'Changes you asked for in your comments on this page. "Before" is the preview you commented on.',
     },
   ],
   cards: [
@@ -294,11 +311,13 @@ export default {
         { label: 'the new Nyköping akupunktur page, top part (phone)', path: NYK, beforePath: null, viewport: 'mobile', y: 0, height: 2600 },
         { label: 'the new Nyköping akupunktur page, top part (desktop)', path: NYK, beforePath: null, viewport: 'desktop', y: 0, height: 2000 },
       ],
-      // The town intros as of 5f07d5d, after Simon's comment here; Gnesta and Oxelösund aren't in the pictures.
+      // The town intros' first sentence after Simon's comments here (8864b3a); the rest of each intro is now the
+      // symptom links and facts panel of item 18 (card town-intro-light). Gnesta and Oxelösund aren't in the pictures.
       text: [
-        { before: 'De flesta av våra klienter kommer från Nyköping med omnejd, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil. Här behandlar Linnéa Mao bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur. Vid behov kompletteras behandlingen med öronakupunktur eller värmande moxa.', after: 'De flesta av våra klienter bor i eller runt Nyköping, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil. Här behandlar Linnéa Mao bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur. Vid behov kompletteras behandlingen med öronakupunktur eller värmande moxa.', note: AFTER_COMMENT },
-        { before: 'Här tar vi emot dig som bor i Gnesta med omnejd och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje. Linnéa Mao behandlar bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.', after: 'Här tar vi emot dig som bor i eller runt Gnesta och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje. Linnéa Mao behandlar bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.', note: `Gnesta page, not in the pictures. ${AFTER_COMMENT}` },
-        { before: 'Mottagningen i Oxelösund är till för dig som bor i Oxelösund med omnejd. Linnéa Mao behandlar bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.', after: 'Mottagningen i Oxelösund är till för dig som bor i eller runt Oxelösund. Linnéa Mao behandlar bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.', note: `Oxelösund page, not in the pictures. ${AFTER_COMMENT}` },
+        { before: 'De flesta av våra klienter kommer från Nyköping med omnejd, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil.', after: 'De flesta av våra klienter bor i Nyköping eller i närheten, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil.', note: AFTER_COMMENT },
+        { before: 'Här tar vi emot dig som bor i Gnesta med omnejd och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje.', after: 'Här tar vi emot dig som bor i Gnesta eller i närheten och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje.', note: `Gnesta page, not in the pictures. ${AFTER_COMMENT}` },
+        { before: 'Mottagningen i Oxelösund är till för dig som bor i Oxelösund med omnejd.', after: 'Mottagningen i Oxelösund är till för dig som bor i Oxelösund eller i närheten.', note: `Oxelösund page, not in the pictures. ${AFTER_COMMENT}` },
+        { before: 'Här behandlar Linnéa Mao bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur.', after: 'Linnéa Mao behandlar bland annat: Ryggont · Värk i nacke och axlar · Huvudvärk · Stress · Sömnproblem', note: 'All three town pages, after your comments here: the symptoms as the site groups them, now a row of links to their pages (see the card "Town intros: lighter, with symptom links and a facts panel", item 18).' },
       ],
     },
     {
@@ -377,11 +396,11 @@ export default {
       files: ["src/content/local/akupunktur/nykoping.md", "src/content/local/akupunktur/gnesta.md", "src/content/local/akupunktur/oxelosund.md"],
       kind: 'new',
       title: 'Town pages: more local text',
-      why: 'One new paragraph per town and a new Nyköping question, all from facts already on file (Stadsbron, Stora torget, walking times; the Gnesta treatment cottage and parking; Oxelösund location and free parking).',
+      why: 'Local facts per town and a new Nyköping question, all from facts already on file (Stadsbron, Stora torget, walking times; the Gnesta treatment cottage and parking; Oxelösund location and free parking). Since your comment they are a short facts panel beside the intro (item 18).',
       detail:
         'Gnesta heading: "Akupunktur på hemmaplan i Gnesta" became "Akupunktur i lugn miljö i Gnesta", which reads more clearly and describes the calm treatment cottage. The Oxelösund heading no longer repeats the page title.',
       link: NYK + '#din-akupunktor',
-      text: [{ before: 'Kommer du med tåg är det ungefär 15 minuters promenad från Gnesta station.', after: 'Kommer du med tåg är det cirka 13 minuters promenad från Gnesta station.', note: SINCE }],
+      text: [{ before: 'Kommer du med tåg är det ungefär 15 minuters promenad från Gnesta station.', after: 'Cirka 13 minuters promenad från Gnesta station', note: `Gnesta page, facts panel (item 18). ${SINCE}` }],
       shots: [
         { label: 'local intro, Nyköping town page (phone)', path: NYK, beforePath: null, viewport: 'mobile', selector: '#din-akupunktor' },
         { label: 'local intro, Gnesta town page (phone)', path: '/gnesta/behandling/akupunktur/', beforePath: null, viewport: 'mobile', selector: '#din-akupunktor' },
@@ -443,6 +462,72 @@ export default {
       shots: [
         { label: 'first screen of the /gnesta/ hub (desktop)', path: '/gnesta/', viewport: 'desktop', fold: true, diff: false, after: { mark: [{ selector: 'section:has(h1) img', n: 1 }] } },
         { label: 'the hero of the /gnesta/ hub (phone)', path: '/gnesta/', viewport: 'mobile', selector: 'section:has(h1)', diff: false, after: { mark: [{ selector: 'section:has(h1) img', n: 1 }] } },
+      ],
+    },
+
+    // ---------------- PR #3: after Simon's comments (items 18, 19) ----------------
+    {
+      id: 'town-intro-light',
+      prRef: 'item 18',
+      group: 'pr3-after-comments',
+      impact: 'conversion',
+      wording: true,
+      files: ['src/components/services/akupunktur/AkupunkturTownIntro.astro', 'src/pages/[town]/behandling/akupunktur.astro', 'src/content/local/akupunktur/nykoping.md', 'src/content/local/akupunktur/gnesta.md', 'src/content/local/akupunktur/oxelosund.md'],
+      kind: 'change',
+      title: 'Town intros: lighter, with symptom links and a facts panel',
+      why: 'Your comment: the text under "Akupunktur mitt i Nyköping" was a bit of a wall of text. Now a short lead, what Linnéa treats as links with the site’s symptom icons, and the practical facts in a small panel with icons. Same facts, and the same town, treatment and symptom words for Google.',
+      detail: 'Your wording is shortened into the facts panel; every change is listed on the card. Gnesta drops "på tomten" (the panel describes only the treatment cottage). The Nyköping facts no longer name Västra Storgatan.',
+      link: NYK + '#din-akupunktor',
+      changes: [
+        { type: 'design', text: 'One short lead paragraph instead of three.' },
+        { type: 'button', text: 'Five symptom links with icons: Ryggont, Värk i nacke och axlar, Huvudvärk, Stress, Sömnproblem; each opens that symptom’s page.' },
+        { type: 'design', text: 'Practical facts (where, walk, parking, booking) in a small panel with icons; two columns on a computer.' },
+      ],
+      shots: [
+        { label: 'intro beside Linnéa’s card, Nyköping town page (phone)', path: NYK, viewport: 'mobile', selector: '#din-akupunktor', diff: false, after: { mark: [{ selector: '#din-akupunktor ul', n: 2 }, { selector: '#din-akupunktor ul', nth: 1, n: 3 }] } },
+        { label: 'intro beside Linnéa’s card, Nyköping town page (desktop)', path: NYK, viewport: 'desktop', selector: '#din-akupunktor', diff: false, after: { mark: [{ selector: '#din-akupunktor ul', n: 2 }, { selector: '#din-akupunktor ul', nth: 1, n: 3 }] } },
+        { label: 'intro, Gnesta town page (phone)', path: '/gnesta/behandling/akupunktur/', viewport: 'mobile', selector: '#din-akupunktor', diff: false },
+        { label: 'intro, Oxelösund town page (phone)', path: '/oxelosund/behandling/akupunktur/', viewport: 'mobile', selector: '#din-akupunktor', diff: false },
+      ],
+    },
+    {
+      id: 'fetch-fold-compact',
+      prRef: 'item 19',
+      group: 'pr3-after-comments',
+      impact: 'look',
+      wording: true,
+      files: ['src/components/ui/FetchFold.astro', 'src/components/services/akupunktur/AkupunkturHowItWorks.astro'],
+      kind: 'change',
+      title: '"Hur fungerar akupunktur?" opens smaller and scrolls into view',
+      why: 'Your comment: what opened was big and not on screen, so you had to scroll. Now the steps are short rows with the icon beside the heading, and the page scrolls by itself so the opened text starts just under the menu. On a computer all of it fits on one screen.',
+      detail: 'Opened height on the Nyköping page: phone 1237 → 816 px, computer 606 → 480 px. The text still loads when opened, so the town pages don’t repeat the general page. The general akupunktur page is unchanged.',
+      link: NYK + '#besvar',
+      changes: [
+        { type: 'design', text: 'The three steps as compact rows, icon beside each heading; less space around them.' },
+        { type: 'design', text: 'On open, the page scrolls smoothly so the opened text starts just under the menu (instantly for people who turned off animations).' },
+        { type: 'button', text: 'New link at the bottom: "Läs mer om akupunktur →" to the general akupunktur page.' },
+      ],
+      // The text diff pairs the fold's old line with the intro's new sentence (similar words); say what really changed.
+      text: [
+        { before: 'Ibland kompletterar vi behandlingen med öronakupunktur eller värmande moxa.', after: 'Vid behov kompletteras akupunkturen med öronakupunktur eller värmande moxa.', note: 'Two separate changes: in this fold-out the line under "Kompletterande TCM-metoder vid behov" is now "Öronakupunktur och värmande moxa."; the "Vid behov …" sentence is the town intro’s (item 18).' },
+      ],
+      shots: [
+        { label: 'what you see right after tapping it, Nyköping town page (phone)', path: NYK, viewport: 'mobile', fold: true, diff: false, steps: [{ click: { selector: '[data-fold-toggle]' }, after: 1800 }], note: 'Before: the text opened below the toggle and ran off the screen. After: the page has scrolled so the text starts under the menu.' },
+        { label: 'what you see right after clicking it, Nyköping town page (desktop)', path: NYK, viewport: 'desktop', fold: true, diff: false, steps: [{ click: { selector: '[data-fold-toggle]' }, after: 1800 }] },
+        { label: 'the whole opened section, Nyköping town page (phone)', path: NYK, viewport: 'mobile', selector: '[data-fetch-fold]', diff: false, steps: [{ click: { selector: '[data-fold-toggle]' }, after: 1800 }] },
+      ],
+      anims: [
+        {
+          label: 'tapping "Hur fungerar akupunktur?" on the Nyköping town page (phone; the pink dot is the finger)',
+          path: NYK,
+          viewport: 'mobile',
+          hold: 1800,
+          steps: [
+            { eval: TAP_DOT('[data-fold-toggle]'), after: 400, frame: true },
+            { click: { selector: '[data-fold-toggle]' }, frames: 12, every: 110 },
+            { wait: 500, frame: true },
+          ],
+        },
       ],
     },
 
