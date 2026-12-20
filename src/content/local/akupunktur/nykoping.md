@@ -20,7 +20,7 @@ faq:
     answer: "Från Nyköpings centralstation är det cirka 19 minuters promenad och från busstationen cirka 13 minuter. Det finns också busshållplatser närmare mottagningen. Vägbeskrivningar finns under Hitta hit på den här sidan."
 ---
 
-De flesta av våra klienter kommer från Nyköping med omnejd, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil. Här behandlar Linnéa Mao bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur. Vid behov kompletteras behandlingen med öronakupunktur eller värmande moxa.
+De flesta av våra klienter bor i eller runt Nyköping, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil. Här behandlar Linnéa Mao bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur. Vid behov kompletteras behandlingen med öronakupunktur eller värmande moxa.
 
 Mottagningen ligger på Östra Storgatan, direkt vid Stadsbron där gågatan Västra Storgatan fortsätter över ån. Till Stora torget och Sankt Nicolai kyrka är det bara ett par minuters promenad. Från centralstationen går du hit på cirka 19 minuter och från busstationen på cirka 13. Kommer du med bil är vårt tips att parkera vid Culturum.
 

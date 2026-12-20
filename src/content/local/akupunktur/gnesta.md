@@ -18,7 +18,7 @@ faq:
     answer: "Vi erbjuder vanligtvis tider alla dagar i veckan mellan kl. 09:00 och 20:00, alltid efter överenskommelse. Vi är flexibla, så hör av dig så hittar vi tillsammans en tid som passar dig."
 ---
 
-Här tar vi emot dig som bor i Gnesta med omnejd och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje. Linnéa Mao behandlar bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.
+Här tar vi emot dig som bor i eller runt Gnesta och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje. Linnéa Mao behandlar bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.
 
 Behandlingarna ges oftast i vår egen behandlingsstuga på tomten, i en lugn och avskild miljö. Du parkerar direkt utanför och knackar på huvudentrén när du kommer. Kommer du med tåg är det cirka 13 minuters promenad från Gnesta station.
 

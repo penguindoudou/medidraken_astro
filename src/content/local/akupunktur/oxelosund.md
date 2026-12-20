@@ -20,7 +20,7 @@ faq:
     answer: "Ja, alla våra behandlingar är godkända för friskvårdsbidrag."
 ---
 
-Mottagningen i Oxelösund är till för dig som bor i Oxelösund med omnejd. Linnéa Mao behandlar bland annat smärta i rygg, nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.
+Mottagningen i Oxelösund är till för dig som bor i eller runt Oxelösund. Linnéa Mao behandlar bland annat ryggont, värk i nacke och axlar, huvudvärk, stress och sömnproblem med akupunktur, vid behov kompletterat med öronakupunktur eller värmande moxa.
 
 Mottagningen ligger en kort promenad nordost om centrum, nära brandstationen. Vi har en egen stor parkering precis utanför där du parkerar gratis under besöket.
 
