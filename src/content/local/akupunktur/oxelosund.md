@@ -27,4 +27,4 @@ faq:
     answer: "Ja, alla våra behandlingar är godkända för friskvårdsbidrag."
 ---
 
-Mottagningen i Oxelösund är till för dig som bor i eller runt Oxelösund.
+Mottagningen i Oxelösund är till för dig som bor i Oxelösund eller i närheten.

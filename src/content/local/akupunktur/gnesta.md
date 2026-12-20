@@ -27,4 +27,4 @@ faq:
     answer: "Vi erbjuder vanligtvis tider alla dagar i veckan mellan kl. 09:00 och 20:00, alltid efter överenskommelse. Vi är flexibla, så hör av dig så hittar vi tillsammans en tid som passar dig."
 ---
 
-Här tar vi emot dig som bor i eller runt Gnesta och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje.
+Här tar vi emot dig som bor i Gnesta eller i närheten och vill få din behandling nära hemmet, utan att behöva åka till Nyköping eller Södertälje.

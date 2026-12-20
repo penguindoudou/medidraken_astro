@@ -29,4 +29,4 @@ faq:
     answer: "Från Nyköpings centralstation är det cirka 19 minuters promenad och från busstationen cirka 13 minuter. Det finns också busshållplatser närmare mottagningen. Vägbeskrivningar finns under Hitta hit på den här sidan."
 ---
 
-De flesta av våra klienter bor i eller runt Nyköping, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil.
+De flesta av våra klienter bor i Nyköping eller i närheten, och mottagningen ligger centralt så att den är lätt att nå till fots, med buss eller bil.
