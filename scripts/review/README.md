@@ -54,8 +54,9 @@ whole page on both sides (one block per paragraph, heading, button or list item;
 `sr-only` is left out, but text in a closed fold-out, `<details>` or a script accordion (`x-show`), is read and placed at it, marked "inside a
 closed fold-out"; a block counts if it has a letter or a digit, so a changed phone number or opening
 hours is listed) and matches it across the whole page, so text that only moved is not reported.
-Fold-out text whose exact wording is also on the other side, there in an accordion closed by script,
-only moved between two kinds of fold-out and is not listed either.
+A fold-out block that is, whole and word for word, a hidden block on the other side only moved
+between two kinds of fold-out and is not listed either; a short answer that is only part of an old
+hidden block ("Ja" against "Ja, vi har …") is a change and is listed.
 What is left, where it touches the shot, becomes a numbered item at the top of the card: ✏️ changed
 (word diff), ➕ added (green), ➖ removed (red), 🔘 for a button. Matched blocks pair up when their words
 are similar; buttons in the shot pair up by order. A new page (`beforePath: null`) is checked against
@@ -84,7 +85,8 @@ to it, with "Whole shot" to see all of it (`crop: false` turns that off).
 
 **Leftovers.** At start, capture.mjs deletes folders in the OS temp dir named exactly
 `review-chrome-XXXXXX` or `review-frames-XXXXXX` (its own temp folders, left by an interrupted run)
-that are older than 2 days, and nothing else. Ctrl-C or a kill also stops its Chrome.
+that are older than 2 days, and nothing else. Ctrl-C or a kill also stops its Chrome. At the end of a
+run it asks Chrome to quit and waits for it to exit before removing the profile folder.
 
 ## Publish
 
@@ -164,8 +166,11 @@ One `.mjs` per batch in `manifests/`, default-exporting:
     overrides go in `before: {…}` / `after: {…}` (e.g. a different selector on the live site). With
     `text`, the deepest element containing it matches, so `{ selector: '#boka *', text: 'Ge bort' }`
     finds that exact line.
-  - `anims` (recordings, after side only): `{ label, path, viewport, width?, ms?, steps }`. A step
-    may take a frame (`frame: true`) or several (`frames: n, every: ms`) after it runs.
+  - `anims` (recordings, after side only): `{ label, path, viewport, width?, ms?, hold?, steps }`. A step
+    may take a frame (`frame: true`) or several (`frames: n, every: ms`) after it runs. They play at
+    about half speed (`ms`, default 280 per frame) and pause on each `frame: true` key frame (`hold`,
+    default 1200); the first frame shows 1.5 s and the last 3 s (Simon, 20 Dec: too fast to follow).
+    Each recording has a "Try it yourself on the preview" button next to it.
   - `steps` (shots and anims): `{ scrollTo: px | {selector,text,offset}, smooth }`,
     `{ scrollBy: px, smooth }`, `{ click | hover | tap: {selector,text} }`, `{ eval: 'js' }`,
     `{ wait: ms }` before and `{ after: ms }` after.

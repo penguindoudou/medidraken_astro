@@ -8,7 +8,8 @@
 //    and text behind a fold-out don't).
 // 3. before/after: a block of digits only (a phone number) that changed, new opening hours, and a
 //    changed answer inside a closed fold-out are all listed, also when it was in a script accordion
-//    before; an answer that only moved from a script accordion into a fold-out, word for word, is not.
+//    before; an answer that only moved from a script accordion, or from a hidden block, into a fold-out,
+//    word for word and whole, is not (a short answer that is only part of an old hidden block is).
 // 4. a new page: a word pair in a block with another new sentence keeps the block "new" (the pair shown
 //    beside it); a pair that is its block's only change becomes a word diff; digits-only text and text in
 //    a closed fold-out are new. Exit code 1 if anything differs.
@@ -87,6 +88,9 @@ try {
     ['added', null, '09–20', false],
     ['changed', 'Svaret med Stor Bokstav här.', 'Svaret med stor bokstav här.', true], // was in a script accordion
     ['changed', 'Cirka en timme.', 'Ungefär en timme.', true],
+    ['added', null, 'Parkering?', false],
+    ['added', null, 'Ja', true], // only part of a hidden block before ("Ja, vi har …"): a change
+    ['added', null, 'Visa mer', false], // its answer was a whole hidden block before, word for word: not listed
   ]);
   check('new page: pairs, digits only, closed fold-out', card('cases').items.map((i) => [i.op, i.before ?? null, i.after ?? null, i.pair ?? null, !!i.fold, i.note ?? null]), [
     ['new', null, 'Bussen stannar vid Stationen. En helt ny mening här.', { before: 'Torget', after: 'Stationen' }, false, 'p1'],

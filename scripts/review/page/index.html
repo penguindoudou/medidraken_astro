@@ -316,7 +316,11 @@ function wordDiff(a, b) {
   };
   let i = 0, j = 0;
   while (i < n || j < m) {
-    if (i < n && j < m && A[i] === B[j]) { flush(); out.append(A[i]); i++; j++; }
+    if (i < n && j < m && A[i] === B[j]) {
+      // A space between two changed words joins them, so "kommer från" → "bor i" reads as one change.
+      if (!A[i].trim() && (del.length || ins.length)) { del.push(A[i]); ins.push(B[j]); i++; j++; continue; }
+      flush(); out.append(A[i]); i++; j++;
+    }
     else if (j >= m || (i < n && dp[i + 1][j] >= dp[i][j + 1])) del.push(A[i++]);
     else ins.push(B[j++]);
   }
@@ -485,8 +489,11 @@ function bodyParts(c, g) {
   for (const a of c.anims ?? []) if (safeImg(a.file)) {
     const src = srcLine([[pv, a.url, afterVer(c)]]);
     if (src && (c.shots ?? []).some((s) => samePage(a.url, s.afterUrl))) src.append(h('span', { class: 'same' }, 'The screenshot below is of the same page and the same version.'));
-    out.push(h('figure', { class: 'anim ' + (a.viewport ?? 'mobile') }, h('figcaption', {}, h('span', {}, `Recording: ${a.label}`),
-      a.note ? h('small', {}, a.note) : null),
+    // The preview link sits right by the recording: trying the page yourself is often clearer (Simon, 20 Dec).
+    const tryIt = safeUrl(a.url) ? h('a', { class: 'btn small', href: a.url, target: '_blank', rel: 'noopener' }, 'Try it yourself on the preview ↗') : null;
+    const note = [a.note, a.slow ? 'Plays at about half speed, with a pause before each step.' : ''].filter(Boolean).join(' ');
+    out.push(h('figure', { class: 'anim ' + (a.viewport ?? 'mobile') }, h('figcaption', {}, h('span', {}, `Recording: ${a.label}`), tryIt,
+      note ? h('small', {}, note) : null),
       h('img', { src: safeImg(a.file), alt: `Recording: ${a.label}`, loading: 'lazy' }), src));
   }
   for (const s of c.shots ?? []) if (s.before || s.after) out.push(pairFig(s, g, c));
