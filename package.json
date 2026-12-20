@@ -30,7 +30,11 @@
     "gsc:prune:run": "node scripts/gsc/prune-snapshots.js --confirm",
     "gsc:test:redirects": "node scripts/gsc/tests/test-redirects-map.js",
     "gsc:test:alert": "node scripts/gsc/tests/test-alert-ctr.mjs",
-    "test:location": "node --test scripts/tests/location.test.ts"
+    "test:location": "node --test scripts/tests/location.test.ts",
+    "review:capture": "node scripts/review/capture.mjs",
+    "review:board": "node scripts/review/capture.mjs --board",
+    "serp:track": "node scripts/serp/track-serp.js",
+    "serp:test": "node scripts/serp/tests/test-serp.mjs"
   },
   "overrides": {
     "vite": "^8.1.3"

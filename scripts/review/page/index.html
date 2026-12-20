@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medidraken: waiting for you</title>
+<meta name="claude:search" content="A standing page of everything waiting for the site owner: choices that hold up work with a recommended answer, website changes as before/after screenshot cards (changed area outlined or highlighted pixel by pixel, cropped to the change, word-by-word text diffs, short recordings) with Accept, Reject and a comment, routine technical fixes with Accept all, checks to do on a real phone, and to-dos per person with a done toggle. Like a pull-request review, an approval checklist and a task list in one, built for a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8ecec);--muted:light-dark(#525a62,#9aa6a8);
+ --rule:light-dark(#dde1e4,#25333a);--card:light-dark(#ffffff,#121c1f);--soft:light-dark(#f3f6f6,#16242a);
+ --teal:light-dark(#0b5d63,#5cc0c6);--teal-ink:light-dark(#ffffff,#0d1416);--band:#0b5d63;
+ --red:light-dark(#a3271f,#ff8f86);--del:light-dark(#fbe3e1,#4a1f1c);--ins:light-dark(#dcf3e3,#143a22);--insink:light-dark(#11612f,#8fe0a8);
+ --mark:#e6007e;--ok-soft:light-dark(#e4f1f1,#123033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:64px}
+a{color:var(--teal)}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.12;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{background:var(--band);color:#fff;padding:34px 0 26px}
+header.top h1{font-size:clamp(30px,5vw,46px)}
+header.top p{max-width:70ch;margin:10px 0 0;color:#d7ecec}
+.keys{display:none;font-size:14px}
+@media(hover:hover) and (min-width:900px){.keys{display:block}}
+kbd{font:600 13px Inter,system-ui,sans-serif;border:1px solid rgba(255,255,255,.5);border-radius:4px;padding:0 5px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.bar .wrap{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-block:8px 11px}
+.count{font-weight:700}
+.meter{flex:1 1 120px;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+@media(max-width:600px){.meter{position:absolute;inset:auto 0 0 0;height:4px;border-radius:0}.count{margin-right:auto;font-size:14px}.bar .wrap{gap:6px}.bar .btn.small{padding:4px 7px;font-size:13px;min-height:36px}}
+.meter i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.btn.small{min-height:38px;padding:4px 10px;font-size:14px}
+.btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);font-weight:700}
+.btn:disabled{opacity:.55;cursor:default}
+.btn[aria-pressed=true]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.note{background:var(--soft);border-radius:8px;padding:10px 14px;margin:16px 0 0;font-size:15px}
+.note[hidden]{display:none}
+section.part{padding:30px 0 6px}
+section.part[hidden]{display:none}
+section.part>h2{font-size:clamp(28px,4.4vw,40px)}
+section.part>p{color:var(--muted);max-width:75ch;margin:8px 0 0}
+.prhead{margin:26px 0 0;padding-top:14px;border-top:3px solid var(--ink)}
+.prhead h3{font-size:clamp(21px,3vw,27px)}
+.prhead p{color:var(--muted);max-width:75ch;margin:6px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-weight:500;font-size:15px}
+.links span{overflow-wrap:anywhere}
+article.card{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:20px;margin:20px 0;}
+article.card.done{border-color:var(--teal)}
+article.card.rejected{border-color:var(--red)}
+article.card.current{box-shadow:0 0 0 3px var(--ok-soft)}
+.head{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.done>.head .num,.row.done .num{background:var(--teal);color:var(--teal-ink)}
+.rejected>.head .num,.row.rejected .num{background:var(--red);color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:600}
+.kind{color:var(--muted)}
+.kind.question{color:var(--teal)}
+.tag{padding:1px 8px;border-radius:10px;background:var(--soft)}
+.tag.seo{background:light-dark(#e6eefc,#18263f);color:light-dark(#1d4ed8,#9cbcff)}
+.tag.conversion{background:light-dark(#fff1dc,#3a2a12);color:light-dark(#9a5300,#ffc27a)}
+.tag.look{background:light-dark(#f3e8fd,#2d1d3d);color:light-dark(#7a2fb5,#d7a8ff)}
+.tag.fix{background:var(--soft);color:var(--muted)}
+.tag.wording{background:var(--del);color:var(--red)}
+.head h3{font-size:clamp(20px,2.6vw,25px);margin-top:4px}
+.why{margin:12px 0 0;max-width:75ch}
+.detail{margin:8px 0 0;color:var(--muted);font-size:15px;max-width:75ch}
+figure{margin:18px 0 0}
+figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin-bottom:8px}
+figcaption small{font-weight:400;color:var(--muted);flex-basis:100%}
+.legend{color:var(--mark);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);min-height:42px;padding:4px 14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg .both{display:none}
+@media(min-width:760px){.seg .both{display:inline-block}}
+.sides{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.pair[data-show=both] .sides{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair[data-show=after] .side.before,.pair[data-show=before] .side.after{display:none}
+.side{display:flex;flex-direction:column;align-items:center}
+.side>span{align-self:stretch;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.side.after>span{color:var(--teal)}
+.flipnote{font-weight:400}
+.shot{position:relative;width:100%;max-height:620px;overflow:hidden;border:1px solid var(--rule);border-radius:6px;background:#fff}
+.shot.mobile{max-width:375px}
+.shot img{display:block;width:100%;height:auto}
+.pair:not(.solo):not([data-show=both]) .shot{cursor:pointer}
+.shot.open{max-height:none}
+.more{position:absolute;inset:auto 0 0 0;padding:48px 0 10px;text-align:center;background:linear-gradient(transparent,rgba(255,255,255,.95) 60%);border:0;color:#0b5d63;font-weight:700;width:100%;min-height:44px}
+.shot.open .more{display:none}
+.solo .seg{display:none}
+.anim img{display:block;max-width:360px;width:100%;border:1px solid var(--rule);border-radius:6px}
+.texts{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.texts li{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:16px}
+del{background:var(--del);color:var(--red);text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:3px;padding:0 2px}
+ins{background:var(--ins);color:var(--insink);text-decoration:none;font-weight:600;border-radius:3px;padding:0 2px}
+.texts small{display:block;color:var(--muted);margin-top:4px;font-size:14px}
+.ev{margin:16px 0 0;display:grid;gap:10px}
+.ev>div{border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.ev b{display:block;font-size:14px;margin-bottom:6px}
+.ev .cols{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){.ev .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ev span{font-size:13px;font-weight:600;color:var(--muted)}
+.ev .cols>div:last-child span{color:var(--teal)}
+.ev pre{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.decide{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices .btn{flex:1 1 150px;min-height:52px;font-weight:600;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px}
+@media(max-width:600px){.choices .btn{flex-basis:100%;min-height:56px;font-size:17px}}
+.choices .accept[aria-pressed=true]{background:var(--teal)}
+.choices .reject[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.rec{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--ok-soft);color:var(--teal);white-space:nowrap}
+[aria-pressed=true] .rec{background:rgba(255,255,255,.2);color:inherit}
+textarea{display:block;width:100%;margin-top:10px;min-height:52px;font:16px/1.4 Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.status{font-size:13px;color:var(--muted);margin-top:6px;min-height:1.2em}
+.rows{margin-top:16px;border-top:1px solid var(--rule)}
+details.row{border-bottom:1px solid var(--rule);}
+details.row>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:12px 0;cursor:pointer;min-height:56px}
+details.row>summary::-webkit-details-marker{display:none}
+details.row .num{width:30px;height:30px;font-size:14px}
+details.row .t{flex:1;font-weight:600}
+details.row .t small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.pill{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.row.done .pill{color:var(--teal)}.row.rejected .pill{color:var(--red)}
+details.row>div{padding:0 0 16px 40px}
+@media(max-width:600px){details.row>div{padding-left:0}}
+.sum{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.sum li{display:flex;gap:10px;align-items:baseline}
+.sum .a{font-weight:700;flex:none;width:8.5em}
+.sum .rej{color:var(--red)}.sum .acc{color:var(--teal)}.sum .und{color:var(--muted)}
+.sum q{color:var(--muted)}
+.final{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.final .btn.primary{min-height:56px;padding:8px 28px;font-size:18px}
+footer.end{padding:24px 0 80px;color:var(--muted);font-size:15px}
+.hide-done article.card.done:not(#card-routine),.hide-done article.card.rejected,.hide-done .todo.done{display:none}
+.howto{background:var(--soft);border-left:4px solid var(--teal);border-radius:6px;padding:10px 14px;margin:16px 0 0;font-size:15px}
+.howto b{font-weight:700}
+.where{font-size:13px;color:var(--muted);margin-top:2px}
+.recline{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--ok-soft);font-weight:600;max-width:75ch}
+.recline span{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--teal);margin-right:6px}
+.blocks{margin:8px 0 0;font-size:15px;max-width:75ch}
+.blocks b{color:var(--muted);font-weight:600}
+.kind.phone{color:light-dark(#9a5300,#ffc27a)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.view{overflow:hidden}
+.frame{position:relative}
+.frame img.diff{position:absolute;left:0;top:0;width:100%;height:auto;display:none;pointer-events:none}
+.hl .frame img.base{filter:grayscale(1) opacity(.4)}
+.hl .frame img.diff{display:block}
+.shot.cropped{max-height:none}
+.shot.cropped .more{display:none}
+.legend.hlnote{display:none}.hl .legend.hlnote{display:inline}.hl .legend.mknote{display:none}
+.todos{margin-top:16px}
+.todos h3{font-size:clamp(20px,2.6vw,24px);margin-top:18px}
+.todos h3 small{display:block;font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin-top:4px}
+.todo{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.todo .tick{flex:none;width:44px;height:44px;border-radius:8px;border:2px solid var(--rule);background:var(--card);color:var(--teal-ink);font-weight:700;font-size:22px;line-height:1;display:grid;place-items:center}
+.todo .tick[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
+.todo>div{flex:1}
+.todo p{margin:10px 0 0}
+.todo.done p{color:var(--muted);text-decoration:line-through}
+.todo .status{margin:2px 0 0}
+.newb{font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--mark);color:#fff}
+.answerline{display:none;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;font-weight:600}
+.answerline q{font-weight:400;color:var(--muted)}
+article.card.collapsed{padding-block:14px}
+article.card.collapsed>:not(.head):not(.answerline){display:none}
+article.card.collapsed .answerline{display:flex}
+article.card.collapsed .head{cursor:pointer}
+.done .answerline .a{color:var(--teal)}.rejected .answerline .a{color:var(--red)}
+.stale{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--del);color:var(--red);font-weight:600;font-size:15px}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px}
+.reasons[hidden]{display:none}
+.chip{min-height:40px;padding:4px 12px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-size:14px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.status.ok{color:var(--teal);font-weight:600}.status.err{color:var(--red);font-weight:600}
+article.card{touch-action:pan-y pinch-zoom;transition:transform .2s,background-color .2s}
+article.card.swiping{transition:none}
+article.card.swipe-accept{background:var(--ok-soft)}article.card.swipe-reject{background:var(--del)}
+.bulk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#undo[hidden]{display:none}
+@media(max-width:420px){.bar .sumlink{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <h1 id="title">Waiting for you</h1>
+ <p id="intro">Loading…</p>
+ <p class="keys">Keys: <kbd>A</kbd> accept (or the recommended answer) · <kbd>R</kbd> reject · <kbd>1</kbd>–<kbd>4</kbd> answers · <kbd>C</kbd> comment · <kbd>←</kbd> <kbd>→</kbd> previous / next · <kbd>F</kbd> flip before/after · <kbd>H</kbd> highlight what changed · <kbd>U</kbd> undo</p>
+</div></header>
+<div class="bar"><div class="wrap">
+ <span class="count" id="count">0 of 0 answered</span>
+ <span class="meter"><i id="meterFill"></i></span>
+ <button class="btn small" id="undo" hidden title="Undo your last answer (U)">Undo</button>
+ <button class="btn small" id="next" title="Next unanswered">Next</button>
+ <button class="btn small" id="onlyOpen" aria-pressed="false">Hide done</button>
+ <a class="btn small sumlink" href="#summary" style="display:inline-flex;align-items:center;text-decoration:none">Summary</a>
+</div></div>
+<main class="wrap">
+ <p class="howto"><b>What your answers do.</b> Accept: the change stays and goes live when its pull request is merged. Reject: Claude undoes the change. A comment goes to whoever fixes it. For a choice, Claude acts on the answer you tap. On a phone you can swipe a card right to accept (or take Claude’s pick) and left to reject; "Undo" at the top takes it back.</p>
+ <p class="note" id="saveNote" hidden></p>
+ <section class="part" id="choices"><h2>Choices that hold up work</h2><p>Each one waits on your answer. Claude’s recommendation is marked; take it for all of them at once, then change only the ones you disagree with.</p>
+  <div class="bulk"><button class="btn primary" type="button" id="acceptRec">Accept Claude’s pick</button><span class="status" id="recState" aria-live="polite"></span></div><div id="choiceCards"></div></section>
+ <section class="part" id="eye"><h2>Site changes</h2><p id="eyeIntro"></p><div id="eyeCards"></div></section>
+ <section class="part" id="routine"><h2>Routine technical fixes</h2><p>Not visible on the page. Each one fixes a link or tells Google something. Accept them all at once, or open one to reject it.</p><div id="routineCard"></div></section>
+ <section class="part" id="phone"><h2>Phone checks</h2><p>Things to look at on your own phone; a screenshot can’t show them. No "accept all" here: each one needs a look.</p><div id="phoneCards"></div></section>
+ <section class="part" id="todos"><h2>To-dos</h2><p>Only what needs a person. Tick one when it’s done.</p><div class="todos" id="todoList"></div></section>
+ <section class="part" id="summary"><h2>Your answers</h2><p id="sumIntro"></p><ul class="sum" id="sumList"></ul>
+  <div class="final"><button class="btn primary" id="doneBtn">Done: send my answers</button><span id="doneState" class="status"></span></div>
+ </section>
+</main>
+<footer class="end"><div class="wrap">
+ <p id="captured"></p>
+ <button class="btn" id="copy">Copy all answers as text</button> <span id="copied" class="status"></span>
+</div></footer>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const KIND = { question: 'Your call', change: 'Change', new: 'New page', wording: 'Your wording', fix: 'Technical fix', phone: 'Phone check' };
+const IMPACT = { seo: 'SEO', conversion: 'Bookings', look: 'Look', fix: 'Fix' };
+const ACCEPT_REJECT = [{ id: 'accept', label: 'Accept' }, { id: 'reject', label: 'Reject' }];
+const PHONE_OPTS = [{ id: 'ok', label: 'Looks right' }, { id: 'off', label: 'Something is off (comment)' }];
+let data = null, db = null, dbOk = false, order = [];
+const state = {};     // card key (<batch>--<card>) -> {choice, choiceLabel, comment, at}
+const todoState = {}; // todo id -> {done, at}
+const doneDocs = {};  // batch id -> reviews/<batch>
+const writing = {};   // one write at a time per document
+const LS = 'board-answers', LST = 'board-todos', LSD = 'board-done', LSSEEN = 'board-seen';
+const REASONS = [{ id: 'wording', label: 'Wording' }, { id: 'looks', label: 'Looks' }, { id: 'wrong-info', label: 'Wrong info' }, { id: 'not-now', label: 'Not now' }];
+const SECONDS = { question: 30, change: 20, new: 20, wording: 20, fix: 5, phone: 60 }; // rough time per open card
+const undoStack = []; // each entry: [{c, prev}], one per tap (Accept all is one entry)
+let seen = null;      // keys shown at the last visit, for the "New" badge (null on the first visit)
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go = (el) => el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+const safeUrl = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null);
+const safeImg = (u) => (typeof u === 'string' && /^img\/[\w.-]+$/.test(u) ? u : null);
+const keyOf = (c) => `${c.batch}--${c.id}`;
+const batchOf = (c) => data.batches.find((b) => b.id === c.batch);
+const groupOf = (c) => batchOf(c)?.groups.find((g) => g.id === c.group);
+const numberOf = (c) => order.indexOf(c) + 1;
+const isRoutine = (c) => c.kind === 'fix';
+const optsOf = (c) => c.options ?? (c.kind === 'phone' ? PHONE_OPTS : ACCEPT_REJECT);
+const prLabel = (g) => { const n = g?.pr?.match(/\/pull\/(\d+)/)?.[1]; return n ? `PR #${n}` : ''; };
+const refOf = (c) => [prLabel(groupOf(c)), c.prRef].filter(Boolean).join(' · '); // the PR description's numbers
+const isAR = (c) => !c.options && c.kind !== 'phone'; // plain Accept / Reject
+// An accept given on a shot that newer commits made outdated doesn't count until it is recaptured.
+const counts = (c) => { const s = state[keyOf(c)]; return !!s?.choice && !(c.outdated && s.choice !== 'reject'); };
+const isNew = (key) => seen && !seen.has(key);
+
+// Word diff: old words struck through in red, new ones in green; unchanged words plain.
+function wordDiff(a, b) {
+  const A = String(a).split(/(\s+)/), B = String(b).split(/(\s+)/), n = A.length, m = B.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = h('div', {}); let del = [], ins = [];
+  const flush = () => {
+    const d = del.join(''), s = ins.join('');
+    if (/^\s/.test(d || s)) out.append(' ');
+    if (d.trim()) out.append(h('del', {}, d.trim()));
+    if (s.trim()) { if (d.trim()) out.append(' '); out.append(h('ins', {}, s.trim())); }
+    if (/\s$/.test(s || d)) out.append(' ');
+    del = []; ins = [];
+  };
+  let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && A[i] === B[j]) { flush(); out.append(A[i]); i++; j++; }
+    else if (j >= m || (i < n && dp[i + 1][j] >= dp[i][j + 1])) del.push(A[i++]);
+    else ins.push(B[j++]);
+  }
+  flush();
+  return out;
+}
+
+// One side of a shot: the picture, its "what changed" overlay, and an optional crop to the change.
+function shotBox(s, side, fig) {
+  const src = s[side], diff = safeImg(s[side + 'Diff']), crop = s[side + 'Crop'], size = s.size?.[side];
+  const frame = h('div', { class: 'frame' }, h('img', { class: 'base', src: safeImg(src), alt: '', loading: 'lazy' }),
+    diff ? h('img', { class: 'diff', src: diff, alt: '', loading: 'lazy' }) : null);
+  const view = h('div', { class: 'view' }, frame);
+  const box = h('div', { class: 'shot ' + s.viewport }, view);
+  if (crop && size) {
+    box.classList.add('cropped');
+    box.cropTo = (on) => {
+      box.classList.toggle('cropped', on);
+      view.style.aspectRatio = on ? `${size[0]} / ${crop.h}` : '';
+      frame.style.marginTop = on ? `${(-100 * crop.y) / size[0]}%` : '';
+      if (!on) box.classList.add('open');
+    };
+    box.cropTo(true);
+  }
+  box.append(h('button', { class: 'more', type: 'button', onclick: (e) => { e.stopPropagation(); box.classList.add('open'); } }, 'Show all'));
+  frame.querySelector('img').addEventListener('load', () => { if (box.scrollHeight <= box.clientHeight + 4) box.classList.add('open'); });
+  box.addEventListener('click', () => flip(fig));
+  return box;
+}
+function setShow(fig, show) {
+  fig.dataset.show = show;
+  for (const b of fig.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.side === show));
+}
+function flip(fig) { // tap-to-flip in the same frame
+  if (!fig || fig.classList.contains('solo') || fig.dataset.show === 'both') return;
+  setShow(fig, fig.dataset.show === 'after' ? 'before' : 'after');
+}
+function highlight(fig, on) {
+  fig.classList.toggle('hl', on);
+  fig.querySelector('.hlbtn')?.setAttribute('aria-pressed', String(on));
+}
+function pairFig(s) {
+  const solo = !s.before;
+  const wide = matchMedia('(min-width:760px)').matches;
+  const fig = h('figure', { class: 'pair' + (solo ? ' solo' : ''), 'data-show': solo ? 'after' : wide ? 'both' : 'after' });
+  const seg = h('span', { class: 'seg', role: 'group', 'aria-label': 'Show before, after or both' });
+  for (const [side, label] of [['before', 'Before'], ['after', 'After'], ['both', 'Side by side']])
+    seg.append(h('button', { type: 'button', class: side, 'data-side': side, onclick: () => setShow(fig, side) }, label));
+  const tools = h('span', { class: 'tools' }, seg);
+  const canDiff = !solo && safeImg(s.afterDiff) && safeImg(s.beforeDiff);
+  if (canDiff) tools.append(h('button', { type: 'button', class: 'btn small hlbtn', 'aria-pressed': 'false',
+    onclick: () => highlight(fig, !fig.classList.contains('hl')) }, 'Highlight what changed'));
+  const cropped = !solo && s.beforeCrop && s.afterCrop && s.size;
+  if (cropped) {
+    const b = h('button', { type: 'button', class: 'btn small', 'aria-pressed': 'false' }, 'Whole shot');
+    b.addEventListener('click', () => {
+      const whole = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(whole));
+      for (const box of fig.querySelectorAll('.shot')) box.cropTo?.(!whole);
+    });
+    tools.append(b);
+  }
+  fig.append(h('figcaption', {}, h('span', {}, s.label ?? ''), tools,
+    h('small', {},
+      s.marked ? h('span', { class: 'legend mknote' }, 'Pink outline = what changed. ') : null,
+      canDiff ? h('span', { class: 'legend hlnote' }, 'Pink = the exact pixels that differ. ') : null,
+      cropped ? h('span', { class: 'flipnote' }, 'Cropped to the change; "Whole shot" shows all of it. ') : null,
+      !solo ? h('span', { class: 'flipnote' }, 'Tap the picture to flip between before and after. ') : null, s.note ?? '')));
+  const sides = h('div', { class: 'sides' });
+  if (s.before) sides.append(h('div', { class: 'side before' }, h('span', {}, 'Before · live site'), shotBox(s, 'before', fig)));
+  if (s.after) sides.append(h('div', { class: 'side after' }, h('span', {}, solo ? 'New page · preview' : 'After · preview'), shotBox(s, 'after', fig)));
+  else sides.append(h('p', { class: 'detail' }, 'This capture failed; use the preview link.'));
+  fig.append(sides);
+  setShow(fig, fig.dataset.show);
+  return fig;
+}
+
+function tags(c) {
+  return h('div', { class: 'tags' }, h('span', { class: 'kind ' + c.kind }, KIND[c.kind] ?? c.kind),
+    c.impact ? h('span', { class: 'tag ' + c.impact }, IMPACT[c.impact] ?? c.impact) : null,
+    c.wording ? h('span', { class: 'tag wording' }, 'Changes your wording') : null);
+}
+function bodyParts(c, g) {
+  const out = [];
+  if (c.outdated?.length) out.push(h('p', { class: 'stale' }, `Outdated: the pull request changed since these shots (${c.outdated.map((f) => f.split('/').pop()).join(', ')}). Claude will take them again; an Accept here counts once they are new.`));
+  if (c.why) out.push(h('p', { class: 'why' }, c.why));
+  if (c.detail) out.push(h('p', { class: 'detail' }, c.detail));
+  const rec = c.options?.find((o) => o.rec);
+  if (rec) out.push(h('p', { class: 'recline' }, h('span', {}, 'Claude recommends'), rec.label));
+  if (c.blocks) out.push(h('p', { class: 'blocks' }, h('b', {}, 'Holds up: '), c.blocks));
+  if (c.text?.length) out.push(h('ul', { class: 'texts' }, c.text.map((t) =>
+    h('li', {}, wordDiff(t.before, t.after), t.note ? h('small', {}, t.note) : null))));
+  for (const a of c.anims ?? []) if (safeImg(a.file))
+    out.push(h('figure', { class: 'anim' }, h('figcaption', {}, h('span', {}, `Recording: ${a.label}`)),
+      h('img', { src: safeImg(a.file), alt: `Recording: ${a.label}`, loading: 'lazy' })));
+  for (const s of c.shots ?? []) if (s.before || s.after) out.push(pairFig(s));
+  if (c.evidence?.length) out.push(h('div', { class: 'ev' }, c.evidence.map((e) =>
+    h('div', {}, h('b', {}, e.label), h('div', { class: 'cols' },
+      h('div', {}, h('span', {}, 'Before'), h('pre', {}, e.before ?? '–')),
+      h('div', {}, h('span', {}, 'After'), h('pre', {}, e.after ?? '–')))))));
+  const links = h('div', { class: 'links' });
+  const after = safeUrl(g?.after);
+  const real = c.link && after ? after + c.link : (c.shots ?? []).find((s) => s.afterUrl)?.afterUrl ?? (c.anims ?? []).find((a) => a.url)?.url;
+  if (safeUrl(real)) links.append(h('a', { href: real, target: '_blank', rel: 'noopener', title: real }, `See it on the preview (${new URL(real).pathname}${new URL(real).hash}) ↗`));
+  const live = (c.shots ?? []).find((s) => s.beforeUrl)?.beforeUrl;
+  if (safeUrl(live)) links.append(h('a', { href: live, target: '_blank', rel: 'noopener' }, 'Live site today ↗'));
+  for (const l of c.links ?? []) if (safeUrl(l.url)) links.append(h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.label + ' ↗'));
+  const fl = (c.fileLinks ?? []).filter((f) => safeUrl(f.url));
+  if (fl.length) links.append(h('span', {}, 'Code: ', fl.map((f, i) => [i ? ', ' : '', h('a', { href: f.url, target: '_blank', rel: 'noopener', title: f.file }, f.file.split('/').pop())])));
+  else if (safeUrl(c.prFiles)) links.append(h('a', { href: c.prFiles, target: '_blank', rel: 'noopener' }, 'Code changes in the PR ↗'));
+  out.push(links);
+  return out;
+}
+function decideBox(c, compact) {
+  const k = keyOf(c);
+  const choices = h('div', { class: 'choices', role: 'group', 'aria-label': 'Your answer' });
+  for (const o of optsOf(c)) {
+    const cls = 'btn ' + (o.id === 'accept' ? 'accept' : o.id === 'reject' ? 'reject' : '');
+    choices.append(h('button', { type: 'button', class: cls, 'data-opt': o.id, 'aria-pressed': 'false', onclick: () => choose(c, o, !compact) },
+      h('span', {}, o.label), o.rec ? h('span', { class: 'rec' }, 'Claude’s pick') : null));
+  }
+  const ta = h('textarea', { id: 'comment-' + k, placeholder: 'Comment (optional). Your keyboard’s microphone lets you speak it.', 'aria-label': `Comment on ${numberOf(c)}` });
+  let t;
+  ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => comment(c, ta.value), 900); status(k, 'Typing…'); });
+  ta.addEventListener('blur', () => { clearTimeout(t); if ((state[k]?.comment ?? '') !== ta.value) comment(c, ta.value); });
+  const reasons = isAR(c) ? h('div', { class: 'reasons', id: 'reasons-' + k, hidden: true, role: 'group', 'aria-label': 'Why reject (optional)' }, 'Why (optional):',
+    REASONS.map((r) => h('button', { type: 'button', class: 'chip', 'data-reason': r.id, 'aria-pressed': 'false', onclick: () => reason(c, r) }, r.label))) : null;
+  return h('div', { class: 'decide' }, choices, reasons, ta, h('div', { class: 'status', id: 'status-' + k, 'aria-live': 'polite' }));
+}
+function card(c, where) {
+  const k = keyOf(c);
+  const el = h('article', { class: 'card', id: 'card-' + k });
+  const g = groupOf(c);
+  const head = h('div', { class: 'head' }, h('span', { class: 'num' }, numberOf(c)),
+    h('div', {}, h('div', { class: 'tags' }, tags(c), isNew(k) ? h('span', { class: 'newb' }, 'New') : null), h('h3', {}, c.title),
+      h('div', { class: 'where' }, [refOf(c), where ? g?.title : null].filter(Boolean).join(' · '))));
+  head.addEventListener('click', () => { if (el.classList.contains('collapsed')) collapse(k, false); });
+  el.append(head, h('div', { class: 'answerline' }, h('span', { id: 'ans-' + k }), h('button', { type: 'button', class: 'btn small', onclick: () => collapse(k, false) }, 'Change')),
+    ...bodyParts(c, g), decideBox(c, false));
+  swipe(el, c);
+  return el;
+}
+function collapse(k, on) {
+  const el = $('card-' + k); if (!el || el.tagName !== 'ARTICLE') return;
+  el.classList.toggle('collapsed', on);
+}
+// Phone gestures: right = accept (or Claude's pick), left = reject. Buttons and keys do the same.
+function swipe(el, c) {
+  let x0 = null, y0 = 0, dx = 0, horiz = false;
+  const right = () => (isAR(c) ? optsOf(c)[0] : optsOf(c).find((o) => o.rec));
+  const left = () => (isAR(c) ? optsOf(c)[1] : c.kind === 'phone' && optsOf(c).length === 2 ? optsOf(c).find((o) => !o.rec) : null);
+  const reset = () => { el.style.transform = ''; el.classList.remove('swiping', 'swipe-accept', 'swipe-reject'); x0 = null; };
+  el.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    if (e.touches.length > 1 || el.classList.contains('collapsed') || e.target.closest('textarea,button,a,summary,.seg')
+      || t.clientX < 24 || t.clientX > innerWidth - 24) return; // the edges belong to the browser's back gesture
+    x0 = t.clientX; y0 = t.clientY; dx = 0; horiz = false;
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (x0 == null) return;
+    const t = e.touches[0]; dx = t.clientX - x0;
+    if (!horiz && Math.abs(t.clientY - y0) > 14 && Math.abs(t.clientY - y0) > Math.abs(dx)) return reset(); // a scroll
+    if (!horiz && Math.abs(dx) > 14) horiz = true;
+    if (!horiz) return;
+    const o = dx > 0 ? right() : left();
+    el.classList.add('swiping');
+    el.style.transform = o ? `translateX(${Math.max(-90, Math.min(90, dx * 0.5))}px)` : '';
+    el.classList.toggle('swipe-accept', !!o && dx > 90);
+    el.classList.toggle('swipe-reject', !!o && dx < -90);
+  }, { passive: true });
+  const end = () => {
+    if (x0 == null) return;
+    const o = horiz && Math.abs(dx) > 90 ? (dx > 0 ? right() : left()) : null;
+    reset();
+    if (o && state[keyOf(c)]?.choice !== o.id) choose(c, o, true);
+  };
+  el.addEventListener('touchend', end);
+  el.addEventListener('touchcancel', reset);
+}
+function routineCard(items) {
+  const el = h('article', { class: 'card', id: 'card-routine' });
+  el.append(h('div', { class: 'head' }, h('div', {}, h('div', { class: 'tags' }, h('span', { class: 'kind' }, `${items.length} technical fixes`)),
+    h('h3', {}, 'Links, Google signals and small code fixes'))),
+    h('div', { class: 'final' }, h('button', { class: 'btn primary', type: 'button', id: 'acceptAll', onclick: acceptAll }, `Accept all ${items.length}`),
+      h('span', { class: 'status', id: 'allState' })));
+  const rows = h('div', { class: 'rows' });
+  for (const c of items) {
+    rows.append(h('details', { class: 'row', id: 'card-' + keyOf(c) },
+      h('summary', {}, h('span', { class: 'num' }, numberOf(c)),
+        h('span', { class: 't' }, c.title, isNew(keyOf(c)) ? [' ', h('span', { class: 'newb' }, 'New')] : null, h('small', {}, [refOf(c), IMPACT[c.impact]].filter(Boolean).join(' · '))),
+        h('span', { class: 'pill', id: 'pill-' + keyOf(c) }, 'Open')),
+      h('div', {}, ...bodyParts(c, groupOf(c)), decideBox(c, true))));
+  }
+  el.append(rows);
+  return el;
+}
+
+function paint(k) {
+  const s = state[k] ?? {};
+  const el = $('card-' + k); if (!el) return;
+  for (const b of el.querySelectorAll('[data-opt]')) b.setAttribute('aria-pressed', String(b.dataset.opt === s.choice));
+  el.classList.toggle('rejected', s.choice === 'reject');
+  el.classList.toggle('done', !!s.choice && s.choice !== 'reject');
+  const pill = $('pill-' + k); if (pill) pill.textContent = s.choice === 'reject' ? 'Rejected' : s.choice ? 'Accepted' : 'Open';
+  const ta = $('comment-' + k);
+  if (ta && document.activeElement !== ta && ta.value !== (s.comment ?? '')) ta.value = s.comment ?? '';
+  const rs = $('reasons-' + k);
+  if (rs) { rs.hidden = s.choice !== 'reject'; for (const b of rs.querySelectorAll('[data-reason]')) b.setAttribute('aria-pressed', String(b.dataset.reason === s.reason)); }
+  const ans = $('ans-' + k);
+  if (ans) { ans.textContent = ''; ans.append(h('span', { class: 'a' }, s.choiceLabel ?? 'Unanswered'), s.reasonLabel ? ` (${s.reasonLabel})` : '', s.comment ? [' ', h('q', {}, s.comment)] : ''); }
+  if (!s.choice) collapse(k, false);
+}
+function progress() {
+  const total = order.length, open = order.filter((c) => !counts(c));
+  const secs = open.reduce((t, c) => t + (SECONDS[c.kind] ?? 20), 0);
+  $('count').textContent = open.length ? `${open.length} open · ~${Math.max(1, Math.round(secs / 60))} min` : 'All answered';
+  $('count').title = `${total - open.length} of ${total} answered`;
+  $('meterFill').style.width = (total ? (100 * (total - open.length)) / total : 0) + '%';
+  $('undo').hidden = !undoStack.length;
+  const recOpen = order.filter((c) => c.kind === 'question' && !state[keyOf(c)]?.choice && c.options?.some((o) => o.rec)).length;
+  const rb = $('acceptRec');
+  if (rb) { rb.disabled = !recOpen; rb.textContent = recOpen ? `Accept Claude’s pick for the ${recOpen} open` : 'All choices answered'; }
+  for (const b of document.querySelectorAll('[data-bulk]')) {
+    const n = bulkCards(b.dataset.bulk).length;
+    b.disabled = !n; b.textContent = n ? `Accept all ${n} open in ${b.dataset.label}` : `All of ${b.dataset.label} answered`;
+  }
+  const r = order.filter(isRoutine), rOpen = r.filter((c) => !state[keyOf(c)]?.choice).length;
+  const btn = $('acceptAll');
+  if (btn) { btn.disabled = !rOpen; btn.textContent = !rOpen ? 'All decided' : rOpen === r.length ? `Accept all ${r.length}` : `Accept the ${rOpen} open`; }
+  $('card-routine')?.classList.toggle('done', r.length > 0 && !rOpen);
+  summary();
+}
+const status = (k, txt, cls = '') => { const s = $('status-' + k); if (s) { s.textContent = txt; s.className = 'status ' + cls; } };
+
+function remember(cards) { undoStack.push(cards.map((c) => ({ c, prev: state[keyOf(c)] ? { ...state[keyOf(c)] } : null }))); }
+function undo() {
+  const last = undoStack.pop(); if (!last) return;
+  for (const { c, prev } of last) {
+    save(c, { ...(prev ?? { choice: null, choiceLabel: null, comment: state[keyOf(c)]?.comment ?? '' }) });
+    collapse(keyOf(c), false);
+  }
+  const el = $('card-' + keyOf(last[0].c));
+  if (el?.tagName === 'DETAILS') el.open = true;
+  go(isRoutine(last[0].c) ? $('card-routine') : el);
+  progress();
+}
+function answer(c, o) { // set an answer without the tap-again-to-clear toggle
+  const k = keyOf(c), cur = state[k] ?? {};
+  const next = { ...cur, choice: o.id, choiceLabel: o.label };
+  if (o.id !== 'reject') { delete next.reason; delete next.reasonLabel; }
+  save(c, next);
+}
+function choose(c, o, advance) {
+  const k = keyOf(c), cur = state[k] ?? {};
+  const off = cur.choice === o.id; // tapping the chosen answer again clears it
+  remember([c]);
+  if (off) save(c, { ...cur, choice: null, choiceLabel: null, reason: null, reasonLabel: null }); else answer(c, o);
+  if (off || !advance) return;
+  if (o.id === 'reject' || /comment/i.test(o.label)) { // a reason helps here: stay
+    $('comment-' + k)?.focus({ preventScroll: true });
+    status(k, 'Saved ✓ Add why, if you like.', 'ok');
+  } else setTimeout(() => { collapse(k, true); nextOpen(c); }, 350);
+}
+function reason(c, r) {
+  const k = keyOf(c), cur = state[k] ?? {};
+  const off = cur.reason === r.id;
+  save(c, { ...cur, reason: off ? null : r.id, reasonLabel: off ? null : r.label });
+}
+function comment(c, text) { save(c, { ...(state[keyOf(c)] ?? {}), comment: text }); }
+function bulk(cards, pick, note) {
+  if (!cards.length) return;
+  remember(cards);
+  for (const c of cards) { answer(c, pick(c)); collapse(keyOf(c), !isRoutine(c)); }
+  note.textContent = `Answered ${cards.length}. Change any of them, or tap "Undo".`;
+  progress();
+}
+function acceptAll() {
+  bulk(order.filter((c) => isRoutine(c) && !state[keyOf(c)]?.choice), () => ACCEPT_REJECT[0], $('allState'));
+  setTimeout(() => nextOpen(null), 400);
+}
+const bulkCards = (gk) => order.filter((c) => `${c.batch}/${c.group}` === gk && isAR(c) && !isRoutine(c) && !state[keyOf(c)]?.choice && !c.outdated?.length);
+function nextOpen(from) {
+  const start = from ? order.indexOf(from) + 1 : 0;
+  const c = [...order.slice(start), ...order.slice(0, start)].find((x) => !state[keyOf(x)]?.choice);
+  if (!c) return go($('summary'));
+  go(isRoutine(c) ? $('card-routine') : $('card-' + keyOf(c)));
+}
+
+// Saved per card in decisions/<batch>--<card>, the same documents the per-batch pages used.
+function save(c, next) {
+  const k = keyOf(c);
+  next.at = new Date().toISOString();
+  state[k] = next;
+  paint(k); progress();
+  store(LS, state);
+  if (!dbOk) { status(k, 'Saved in this browser only: it is sent when the connection is back', 'err'); return; }
+  status(k, 'Saving…');
+  const body = { batch: c.batch, card: c.id, n: numberOf(c), ref: refOf(c), title: c.title, group: c.group, kind: c.kind, impact: c.impact ?? null,
+    choice: next.choice ?? null, choiceLabel: next.choiceLabel ?? null, reason: next.reason ?? null, reasonLabel: next.reasonLabel ?? null,
+    comment: next.comment ?? '', sha: c.sha ?? null, outdated: !!c.outdated?.length, at: next.at };
+  writing[k] = (writing[k] ?? Promise.resolve()).then(() =>
+    db.doc(`decisions/${k}`).set(body)
+      .then(() => status(k, 'Saved ✓', 'ok'))
+      .catch((e) => status(k, `Not saved (${e?.code ?? 'error'}). It stays in this browser; copy your answers at the bottom.`, 'err')));
+}
+
+// ---------- to-dos (todos/<id>) ----------
+function renderTodos() {
+  const root = $('todoList'); root.textContent = '';
+  const todos = data.todos ?? [];
+  if (!todos.length) { $('todos').hidden = true; return; }
+  const people = [...new Set(todos.map((t) => t.who))];
+  for (const who of people) {
+    const items = todos.filter((t) => t.who === who);
+    root.append(h('h3', {}, `For ${who}`, items[0].note ? h('small', {}, items[0].note) : null));
+    for (const t of items) {
+      const tick = h('button', { type: 'button', class: 'tick', 'aria-pressed': 'false', 'aria-label': `Done: ${t.text}`, onclick: () => toggleTodo(t) }, '✓');
+      root.append(h('div', { class: 'todo', id: 'todo-' + t.id }, tick, h('div', {}, h('p', {}, isNew('todo:' + t.id) ? [h('span', { class: 'newb' }, 'New'), ' '] : null, t.text), h('div', { class: 'status', id: 'tstatus-' + t.id, 'aria-live': 'polite' }))));
+    }
+  }
+  for (const t of todos) paintTodo(t.id);
+}
+function paintTodo(id) {
+  const el = $('todo-' + id); if (!el) return;
+  const on = !!todoState[id]?.done;
+  el.classList.toggle('done', on);
+  el.querySelector('.tick').setAttribute('aria-pressed', String(on));
+}
+function toggleTodo(t) {
+  const next = { done: !todoState[t.id]?.done, at: new Date().toISOString() };
+  todoState[t.id] = next; paintTodo(t.id); store(LST, todoState); summary();
+  const st = $('tstatus-' + t.id);
+  if (!dbOk) { st.textContent = 'Saved in this browser only'; return; }
+  st.textContent = 'Saving…';
+  const k = 'todo:' + t.id;
+  writing[k] = (writing[k] ?? Promise.resolve()).then(() =>
+    db.doc(`todos/${t.id}`).set({ id: t.id, who: t.who, text: t.text, done: next.done, at: next.at })
+      .then(() => { st.textContent = next.done ? 'Saved as done ✓' : 'Saved as not done ✓'; st.className = 'status ok'; })
+      .catch((e) => { st.textContent = `Not saved (${e?.code ?? 'error'})`; st.className = 'status err'; }));
+}
+
+function summary() {
+  const list = $('sumList'); if (!list || !order.length) return;
+  list.textContent = '';
+  const rank = (c) => { const s = state[keyOf(c)]?.choice; return !s ? 0 : s === 'reject' ? 1 : c.options ? 2 : 3; };
+  for (const c of [...order].sort((a, b) => rank(a) - rank(b) || numberOf(a) - numberOf(b))) {
+    const k = keyOf(c), s = state[k] ?? {};
+    const cls = !s.choice ? 'und' : s.choice === 'reject' ? 'rej' : 'acc';
+    list.append(h('li', {}, h('span', { class: 'a ' + cls }, (s.choiceLabel ?? 'Unanswered') + (s.choice && !counts(c) ? ' (outdated shot)' : '')),
+      h('span', {}, h('a', { href: '#card-' + k, onclick: () => { const d = $('card-' + k); if (d?.tagName === 'DETAILS') d.open = true; collapse(k, false); } }, `${numberOf(c)}. ${c.title}`),
+        refOf(c) ? h('small', {}, ` (${refOf(c)})`) : null, s.reasonLabel ? ` · ${s.reasonLabel}` : null, s.comment ? [' ', h('q', {}, s.comment)] : null)));
+  }
+  const open = order.filter((c) => !counts(c)).length;
+  const todosDone = (data.todos ?? []).filter((t) => todoState[t.id]?.done).length;
+  $('sumIntro').textContent = (open
+    ? `${open} still unanswered. You can send now; the unanswered ones stay open.`
+    : 'Everything is answered. Tap Done so Claude knows you have finished.')
+    + (data.todos?.length ? ` To-dos ticked: ${todosDone} of ${data.todos.length}.` : '');
+  const allDone = data.batches.length && data.batches.every((b) => doneDocs[b.id]?.done);
+  $('doneBtn').textContent = allDone ? 'Done ✓ (tap to reopen)' : 'Done: send my answers';
+  const at = allDone && data.batches.map((b) => doneDocs[b.id].at).sort().pop();
+  $('doneState').textContent = at ? `Marked done ${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.` : '';
+}
+// Marks each batch on the page done (reviews/<batch>), or reopens them all.
+async function markDone() {
+  const allDone = data.batches.every((b) => doneDocs[b.id]?.done);
+  const at = new Date().toISOString();
+  const bodies = data.batches.map((b) => {
+    const cards = order.filter((c) => c.batch === b.id), count = (f) => cards.filter((c) => f(state[keyOf(c)]?.choice)).length;
+    return { batch: b.id, done: !allDone, at, total: cards.length, decided: count((x) => !!x), rejected: count((x) => x === 'reject'), undecided: count((x) => !x) };
+  });
+  for (const body of bodies) doneDocs[body.batch] = body;
+  summary(); store(LSD, doneDocs);
+  if (!dbOk) { $('doneState').textContent = 'Saved in this browser only: use "Copy all answers as text" and paste it to Claude.'; return; }
+  try { await Promise.all(bodies.map((body) => db.doc(`reviews/${body.batch}`).set(body))); if (!allDone) $('doneState').textContent += ' Sent. Thank you.'; }
+  catch (e) { $('doneState').textContent = `Not sent (${e?.code ?? 'error'}): copy your answers below.`; }
+}
+$('doneBtn').addEventListener('click', markDone);
+
+function render() {
+  $('title').textContent = data.title ?? 'Waiting for you';
+  $('intro').textContent = data.intro ?? '';
+  const choices = [], eye = [], routine = [], phone = [];
+  for (const b of data.batches) for (const g of b.groups) for (const c of data.cards.filter((x) => x.batch === b.id && x.group === g.id))
+    (c.kind === 'question' ? choices : c.kind === 'phone' ? phone : isRoutine(c) ? routine : eye).push(c);
+  order = [...choices, ...eye, ...routine, ...phone];
+
+  $('choiceCards').textContent = '';
+  for (const c of choices) $('choiceCards').append(card(c, true));
+  $('choices').hidden = !choices.length;
+
+  $('eyeIntro').textContent = `${eye.length} changes, most important first. Accept moves you on to the next one.`;
+  const root = $('eyeCards'); root.textContent = '';
+  for (const b of data.batches) for (const g of b.groups) {
+    const cards = eye.filter((c) => c.batch === b.id && c.group === g.id);
+    if (!cards.length) continue;
+    const links = h('div', { class: 'links' });
+    if (safeUrl(g.after)) links.append(h('a', { href: g.after, target: '_blank', rel: 'noopener' }, 'Open the preview ↗'));
+    if (safeUrl(g.pr)) links.append(h('a', { href: g.pr, target: '_blank', rel: 'noopener' }, 'The pull request ↗'));
+    const gk = `${b.id}/${g.id}`, note = h('span', { class: 'status', 'aria-live': 'polite' });
+    const bulkBtn = h('button', { type: 'button', class: 'btn', 'data-bulk': gk, 'data-label': prLabel(g) || 'this group',
+      onclick: () => bulk(bulkCards(gk), () => ACCEPT_REJECT[0], note) }, 'Accept all');
+    root.append(h('div', { class: 'prhead', id: `group-${b.id}-${g.id}` }, h('h3', {}, [prLabel(g), g.title].filter(Boolean).join(': ')), g.intro ? h('p', {}, g.intro) : null, links,
+      cards.some(isAR) ? h('div', { class: 'bulk' }, bulkBtn, note) : null));
+    for (const c of cards) root.append(card(c, false));
+  }
+  $('eye').hidden = !eye.length;
+
+  $('routineCard').textContent = '';
+  if (routine.length) $('routineCard').append(routineCard(routine)); else $('routine').hidden = true;
+
+  $('phoneCards').textContent = '';
+  for (const c of phone) $('phoneCards').append(card(c, true));
+  $('phone').hidden = !phone.length;
+
+  renderTodos();
+  for (const c of order) { paint(keyOf(c)); if (state[keyOf(c)]?.choice) collapse(keyOf(c), true); }
+  progress();
+  store(LSSEEN, [...order.map(keyOf), ...(data.todos ?? []).map((t) => 'todo:' + t.id)]); // next visit's "New" badges
+  const caps = data.batches.map((b) => b.captured).filter(Boolean).sort();
+  if (caps.length) $('captured').textContent = `Screenshots taken ${new Date(caps.pop()).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. "Before" is the live site, "After" the preview.`;
+}
+
+// Keyboard: the current card is the first one whose bottom is below the sticky bar.
+const navItems = () => [...document.querySelectorAll('#choiceCards article.card, #eyeCards article.card, #card-routine, #phoneCards article.card, #todos, #summary')].filter((e) => e.offsetParent);
+function current() {
+  const top = document.querySelector('.bar').getBoundingClientRect().bottom + 24;
+  return navItems().find((e) => e.getBoundingClientRect().bottom > top) ?? null;
+}
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) return;
+  const el = current(); if (!el || !data) return;
+  const items = navItems(), i = items.indexOf(el);
+  const k = e.key.toLowerCase();
+  if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); go(items[Math.max(0, Math.min(items.length - 1, i + (k === 'arrowright' ? 1 : -1)))]); return; }
+  if (k === 'u') { e.preventDefault(); undo(); return; }
+  if (el.id === 'card-routine') { if (k === 'a') { e.preventDefault(); acceptAll(); } return; }
+  const c = data.cards.find((x) => 'card-' + keyOf(x) === el.id); if (!c) return;
+  const opts = optsOf(c);
+  let o = null;
+  if (k === 'a') o = opts.find((x) => x.rec) ?? opts[0];
+  else if (k === 'r' && !c.options && c.kind !== 'phone') o = opts[1];
+  else if (/^[1-9]$/.test(k)) o = opts[Number(k) - 1];
+  else if (k === 'c') { e.preventDefault(); $('comment-' + keyOf(c))?.focus(); return; }
+  else if (k === 'f') { el.querySelectorAll('figure.pair:not(.solo)').forEach((f) => { if (f.dataset.show === 'both') setShow(f, 'before'); else flip(f); }); return; }
+  else if (k === 'h') { el.querySelectorAll('figure.pair .hlbtn').forEach((b) => highlight(b.closest('figure'), !b.closest('figure').classList.contains('hl'))); return; }
+  if (o) { e.preventDefault(); if (state[keyOf(c)]?.choice !== o.id) choose(c, o, true); }
+});
+addEventListener('scroll', () => {
+  const el = current();
+  for (const a of document.querySelectorAll('article.card.current')) if (a !== el) a.classList.remove('current');
+  if (el?.tagName === 'ARTICLE') el.classList.add('current');
+}, { passive: true });
+
+$('next').addEventListener('click', () => nextOpen(null));
+$('undo').addEventListener('click', undo);
+$('acceptRec').addEventListener('click', () => bulk(order.filter((c) => c.kind === 'question' && !state[keyOf(c)]?.choice && c.options?.some((o) => o.rec)),
+  (c) => c.options.find((o) => o.rec), $('recState')));
+$('onlyOpen').addEventListener('click', (e) => {
+  const on = document.body.classList.toggle('hide-done');
+  e.currentTarget.setAttribute('aria-pressed', String(on));
+});
+function answersText() {
+  const lines = order.map((c) => { const s = state[keyOf(c)] ?? {};
+    return `${numberOf(c)}. ${c.title}${refOf(c) ? ` (${refOf(c)})` : ''}: ${s.choiceLabel ?? 'unanswered'}${s.reasonLabel ? ` (${s.reasonLabel})` : ''}${s.comment ? ` · "${s.comment}"` : ''}`; });
+  const ticked = (data.todos ?? []).filter((t) => todoState[t.id]?.done);
+  if (ticked.length) lines.push('', 'To-dos done:', ...ticked.map((t) => `- ${t.text}`));
+  return lines.join('\n') + (data.batches.every((b) => doneDocs[b.id]?.done) ? '\n\nReview marked done.' : '');
+}
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(answersText()); $('copied').textContent = 'Copied.'; }
+  catch { $('copied').textContent = 'Copy was blocked: select the text in the box below.'; $('copy').after(h('pre', { class: 'note' }, answersText())); }
+});
+addEventListener('claude:export', (e) => {
+  e.detail.setRows('main', [
+    ...order.map((c) => ({ Number: String(numberOf(c)), Item: c.title, Kind: KIND[c.kind] ?? c.kind,
+      Answer: state[keyOf(c)]?.choiceLabel ?? 'unanswered', Comment: state[keyOf(c)]?.comment ?? '' })),
+    ...(data.todos ?? []).map((t) => ({ Number: '', Item: t.text, Kind: `To-do (${t.who})`, Answer: todoState[t.id]?.done ? 'done' : 'open', Comment: '' })),
+  ]);
+});
+
+async function connect() {
+  const note = $('saveNote');
+  const timer = setTimeout(() => { note.hidden = false; note.textContent = 'Still connecting to saved answers… you can start; answers are kept in this browser meanwhile.'; }, 10000);
+  try { db = await window.claude?.use?.('db'); } catch { db = null; }
+  if (!db) {
+    clearTimeout(timer); note.hidden = false;
+    note.textContent = 'Answers are saved in this browser only, not where Claude can read them. When done, use "Copy all answers as text" at the bottom and paste it to Claude.';
+    return;
+  }
+  const fail = (err) => {
+    clearTimeout(timer); dbOk = false; note.hidden = false;
+    note.textContent = `Saved answers can't be reached (${err?.code ?? 'error'}). Answers stay in this browser; copy them at the bottom when done.`;
+  };
+  const online = (snap) => { if (!snap.metadata.fromCache) { clearTimeout(timer); note.hidden = true; } dbOk = true; };
+  for (const b of data.batches) {
+    let first = true;
+    db.collection('decisions').where('batch', '==', b.id).onSnapshot((snap) => {
+      online(snap);
+      for (const d of snap.docs) {
+        const v = d.data(); if (!v || typeof v.card !== 'string') continue;
+        const k = `${b.id}--${v.card}`, local = state[k];
+        if (local?.at && v.at && local.at > v.at) continue; // a newer local edit is on its way
+        const wasOpen = !state[k]?.choice;
+        state[k] = { choice: v.choice ?? null, choiceLabel: v.choiceLabel ?? null, reason: v.reason ?? null, reasonLabel: v.reasonLabel ?? null,
+          comment: typeof v.comment === 'string' ? v.comment : '', at: v.at };
+        paint(k);
+        if (first && wasOpen && v.choice) collapse(k, true); // answered elsewhere: fold it away
+      }
+      if (first && !snap.metadata.fromCache) { // answers given while saving was unavailable: send them now
+        first = false;
+        const stored = new Map(snap.docs.map((d) => [d.data()?.card, d.data()?.at]));
+        for (const c of order.filter((x) => x.batch === b.id)) {
+          const s = state[keyOf(c)];
+          if (!s?.at || (stored.has(c.id) && stored.get(c.id) >= s.at)) continue;
+          save(c, { ...s });
+        }
+      }
+      progress();
+    }, fail);
+    db.doc(`reviews/${b.id}`).onSnapshot((snap) => { if (snap.exists) { doneDocs[b.id] = snap.data(); summary(); } }, () => {});
+  }
+  let firstTodos = true;
+  db.collection('todos').onSnapshot((snap) => {
+    online(snap);
+    for (const d of snap.docs) {
+      const v = d.data(); if (!v || typeof v.id !== 'string') continue;
+      if (todoState[v.id]?.at && v.at && todoState[v.id].at > v.at) continue;
+      todoState[v.id] = { done: !!v.done, at: v.at }; paintTodo(v.id);
+    }
+    if (firstTodos && !snap.metadata.fromCache) { // ticks made while saving was unavailable
+      firstTodos = false;
+      const stored = new Map(snap.docs.map((d) => [d.data()?.id, d.data()?.at]));
+      for (const t of data.todos ?? []) {
+        const s = todoState[t.id];
+        if (!s?.at || (stored.has(t.id) && stored.get(t.id) >= s.at)) continue;
+        db.doc(`todos/${t.id}`).set({ id: t.id, who: t.who, text: t.text, done: s.done, at: s.at }).catch(() => {});
+      }
+    }
+    summary();
+  }, fail);
+}
+
+fetch('data.json').then((r) => r.json()).then((d) => {
+  data = d;
+  try {
+    Object.assign(state, JSON.parse(localStorage.getItem(LS) || '{}'));
+    Object.assign(todoState, JSON.parse(localStorage.getItem(LST) || '{}'));
+    Object.assign(doneDocs, JSON.parse(localStorage.getItem(LSD) || '{}'));
+    const s = JSON.parse(localStorage.getItem(LSSEEN) || 'null');
+    if (Array.isArray(s)) seen = new Set(s);
+  } catch {}
+  render();
+  connect();
+}).catch(() => { $('intro').textContent = 'The page could not be loaded. Reload it.'; });
+}
+</script>
+</body>
+</html>
