@@ -35,7 +35,7 @@ Out of scope because another session is rebuilding them on `claude/akupunktur-ve
 2. ➡️ **Clinic and organisation schema** (`BaseLayout.astro` on `main`, `src/lib/location-schema.ts` on the akupunktur branch). These matter for local results:
    - `WebSite.potentialAction` is a `SearchAction` to `/?s=…`, but the site has no search. Remove it.
    - The Johannes `ContactPoint` says `"contactOption": "TollFree"` for a mobile number. Remove it.
-   - `openingHoursSpecification` says 09:00–20:00 every day for all three clinics. Simon decided on 2026-12-20 that this stays (see `decisions.md`). What's left: check that the three Google Business Profiles show the same hours, since Google trusts neither when they disagree.
+   - `openingHoursSpecification` says 09:00–20:00 every day for all three clinics. Simon decided on 2026-12-20 that this stays, and the three Google Business Profiles show the same hours (checked 2026-12-20, see `decisions.md`). Nothing left to do.
    - `medicalSpecialty: ["Acupuncture", …]`: those values are not in schema.org's `MedicalSpecialty` list, so validators warn. Leave it out, or use only listed values.
    - Booking `urlTemplate` is `/kontakt` (a redirect). Use `/kontakt/`.
    - Every clinic's `url` is the homepage. Once the town hubs exist, point each clinic at its hub (`/nykoping/` …).
