@@ -11,7 +11,7 @@ import LocationSwitcher from '../../components/local/LocationSwitcher.astro';
 import LocationInfo from '../../components/local/LocationInfo.astro';
 import { TOWN_SLUGS, locations, services, type Service, type TownSlug } from '../../data/locations.ts';
 import { bookingHref, hubHref, townHref, townsFor } from '../../lib/location.ts';
-import heroImage from '../../assets/images/tuina_girl_wide2.png';
+import heroImage from '../../assets/images/hero_aku8.png';
 
 export const prerender = true;
 
@@ -46,7 +46,7 @@ const groups: { title: string; note?: string; items: Service[] }[] = [
 ---
 
 <BaseLayout title={page.title} description={page.description} location={town}>
-    <Hero image={heroImage} imageAlt="Massagebehandling på britsen" imagePosition="70% center"
+    <Hero image={heroImage} imageAlt="Akupunkturdocka med meridianer och akupunkturpunkter framför bambu" imagePosition="85% center"
         eyebrow={page.heroSubtitle} title={page.h1} lead={page.heroText} bookingHref={ctaHref}
         trust={['Akupunktur av TCM-läkare Linnéa Mao', 'Godkänt för friskvårdsbidrag', ...(page.trustPoint ? [page.trustPoint] : [])]}>
         <ClinicCard slot="aside" town={town} note={page.clinicNote} />
