@@ -28,3 +28,7 @@ Adapted from Simon's `recorder/CLAUDE.md`. The main difference: this is a live b
 - Preview: `npx wrangler versions upload --preview-alias <name>`, or Cloudflare's branch builds. Never run `wrangler versions deploy` without Simon's OK.
 - Leads come from the contact forms, which post to a Telegram group (`src/lib/form-guard.ts`).
 - `npm run gsc:*` uses local credentials (`.env`), so it runs locally only.
+
+## Simon's overview page
+
+GitHub is the one source of truth, for local and cloud sessions alike: never finish with work that is only local; push it to its branch. When `plans/growth/todos.md` changes, a PR opens or merges, or you have acted on his review answers, end by updating this project's part of his private overview page, and another project's only if your work changed it: "Other projects" in `tools/review/README.md` of his recorder repo (`penguindoudou/meeting-recorder`, private), project `medidraken`. If you cannot reach that repo (try `add_repo` first), say so in one line and go on.
